@@ -11,6 +11,7 @@ export interface UIModalState {
   isSellOpen: boolean
   isProfileOpen: boolean
   profileTab: 'profile' | 'orders' | 'wishlist'
+  quickViewProduct: any | null
 }
 
 export interface UIModalDispatch {
@@ -23,6 +24,9 @@ export interface UIModalDispatch {
   setIsProfileOpen: (open: boolean | ((prev: boolean) => boolean)) => void
   setProfileTab: (tab: 'profile' | 'orders' | 'wishlist') => void
   openProfile: (tab?: 'profile' | 'orders' | 'wishlist') => void
+  setQuickViewProduct: (product: any | null) => void
+  openQuickView: (product: any) => void
+  closeQuickView: () => void
   closeAllModals: () => void
 }
 
@@ -40,6 +44,15 @@ export function UIModalProvider({ children }: { children: React.ReactNode }) {
   const [isSellOpen, setIsSellOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [profileTab, setProfileTab] = useState<'profile' | 'orders' | 'wishlist'>('profile')
+  const [quickViewProduct, setQuickViewProduct] = useState<any | null>(null)
+
+  const openQuickView = useCallback((product: any) => {
+    setQuickViewProduct(product)
+  }, [])
+
+  const closeQuickView = useCallback(() => {
+    setQuickViewProduct(null)
+  }, [])
 
   const openProfile = useCallback((tab: 'profile' | 'orders' | 'wishlist' = 'profile') => {
     setProfileTab(tab)
@@ -62,6 +75,7 @@ export function UIModalProvider({ children }: { children: React.ReactNode }) {
     setIsQuickSearchOpen(false)
     setIsSellOpen(false)
     setIsProfileOpen(false)
+    setQuickViewProduct(null)
   }, [])
 
   // Dispatch functions are referentially stable across the lifetime of the application
@@ -76,9 +90,12 @@ export function UIModalProvider({ children }: { children: React.ReactNode }) {
       setIsProfileOpen,
       setProfileTab,
       openProfile,
+      setQuickViewProduct,
+      openQuickView,
+      closeQuickView,
       closeAllModals,
     }),
-    [openProfile, closeAllModals]
+    [openProfile, openQuickView, closeQuickView, closeAllModals]
   )
 
   const stateValue = useMemo<UIModalState>(
@@ -91,6 +108,7 @@ export function UIModalProvider({ children }: { children: React.ReactNode }) {
       isSellOpen,
       isProfileOpen,
       profileTab,
+      quickViewProduct,
     }),
     [
       isCartOpen,
@@ -101,6 +119,7 @@ export function UIModalProvider({ children }: { children: React.ReactNode }) {
       isSellOpen,
       isProfileOpen,
       profileTab,
+      quickViewProduct,
     ]
   )
 

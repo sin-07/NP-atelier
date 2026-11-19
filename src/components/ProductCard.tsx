@@ -4,6 +4,7 @@ import { Eye, Heart, MessageCircle, Minus, Plus, ShoppingBag, Star, Sparkles } f
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
 import { Product } from '../data/products'
 import { useMarketplace } from '../context/MarketplaceContext'
+import { useUIModals } from '../context/UIModalContext'
 import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
 
 export interface ProductCardProps {
@@ -45,6 +46,7 @@ function ProductCard({
   className = '',
 }: ProductCardProps) {
   const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme } = useMarketplace()
+  const { openQuickView } = useUIModals()
   const [plusPop, setPlusPop] = useState(false)
 
   const isCardComingSoon = Boolean(
@@ -102,9 +104,22 @@ function ProductCard({
     onWishlistToggle?.(targetId)
   }
 
-  const handleQuickViewClick = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    onQuickView?.(product)
+  const handleQuickViewClick = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation()
+    if (onQuickView) {
+      onQuickView(product)
+    } else {
+      openQuickView(product)
+    }
+  }
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    // If user clicked inside an interactive button, input, or link, do not trigger quick view
+    const target = e.target as HTMLElement
+    if (target.closest('button') || target.closest('input') || target.closest('a')) {
+      return
+    }
+    handleQuickViewClick(e)
   }
 
   const curr = branding?.currency || '₹'
@@ -158,7 +173,8 @@ function ProductCard({
 
   return (
     <article
-      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden ${
+      onClick={handleCardClick}
+      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer ${
         isCompact
           ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5'
           : 'rounded-[1.25rem] sm:rounded-[1.65rem] p-2.5 sm:p-3'
@@ -171,9 +187,10 @@ function ProductCard({
       <div>
         {/* Image Showcase Frame */}
         <div
+          onClick={handleCardClick}
           className={`relative ${
             isCompact ? 'aspect-square sm:aspect-[4/3.8]' : 'aspect-square sm:aspect-[4/4.3]'
-          } w-full overflow-hidden rounded-xl sm:rounded-2xl border ${
+          } w-full overflow-hidden rounded-xl sm:rounded-2xl border cursor-pointer ${
             useAquaticPalette ? 'bg-[#E2F0FA] border-sky-200/80' : 'bg-[#EDE4DD] border-[#8C6D46]/20'
           }`}
         >
@@ -279,7 +296,7 @@ function ProductCard({
               aria-pressed={isWishlisted}
               aria-label={`Save ${product.title} to wishlist`}
               onClick={handleWishlistClick}
-              className={`grid h-6 w-6 sm:h-7.5 sm:w-7.5 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 sm:hover:border-rose-500 sm:hover:text-rose-500 cursor-pointer ${
+              className={`grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 sm:hover:border-rose-500 sm:hover:text-rose-500 cursor-pointer ${
                 useAquaticPalette
                   ? 'bg-white/95 border-sky-300/75 text-[#0A2540]'
                   : 'bg-[#FCF9F4]/95 border-[#8C6D46]/30 text-[#141210]'
@@ -299,7 +316,7 @@ function ProductCard({
               type="button"
               aria-label={`Quick view ${product.title}`}
               onClick={handleQuickViewClick}
-              className={`grid h-6 w-6 sm:h-7.5 sm:w-7.5 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 cursor-pointer ${
+              className={`grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 cursor-pointer ${
                 useAquaticPalette
                   ? 'bg-white/95 border-sky-300/75 text-[#0A2540] sm:hover:border-emerald-500 sm:hover:text-emerald-700'
                   : 'bg-[#FCF9F4]/95 border-[#8C6D46]/30 text-[#141210] sm:hover:border-[#B8925A] sm:hover:text-[#7A5B32]'
@@ -311,7 +328,10 @@ function ProductCard({
         </div>
 
         {/* Product Details */}
-        <div className={`px-0.5 space-y-0.5 sm:space-y-1 ${isCompact ? 'mt-1.5' : 'mt-2'}`}>
+        <div
+          onClick={handleCardClick}
+          className={`px-0.5 space-y-0.5 sm:space-y-1 cursor-pointer ${isCompact ? 'mt-1.5' : 'mt-2'}`}
+        >
           {/* Category & Rating Row */}
           <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px]">
             <span
@@ -438,7 +458,7 @@ function ProductCard({
               <button
                 type="button"
                 onClick={handleWhatsAppAction}
-                className="w-full h-8.5 sm:h-9 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 border border-emerald-500 text-white text-xs font-bold transition-all shadow-sm cursor-pointer active:scale-98"
+                className="w-full h-9 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 border border-emerald-500 text-white text-xs font-bold transition-all shadow-sm cursor-pointer active:scale-98"
                 title={`Inquire about ${product.title} on WhatsApp (${contactPhone})`}
               >
                 <WhatsAppIcon className="h-4 w-4 text-white shrink-0" />
@@ -448,7 +468,7 @@ function ProductCard({
               <>
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className={`w-full sm:flex-1 sm:min-w-0 h-8.5 sm:h-9 flex items-center justify-between rounded-full border p-0.5 shadow-xs select-none transition-all duration-200 ${
+                  className={`w-full sm:flex-1 sm:min-w-0 h-9 flex items-center justify-between rounded-full border p-1 shadow-xs select-none transition-all duration-200 ${
                     useAquaticPalette
                       ? 'bg-[#EBF6FD] border-rose-400/70'
                       : 'bg-[#EFE8DC] border-[#B8925A]'
@@ -471,7 +491,7 @@ function ProductCard({
 
                   <div className="flex items-center gap-1.5 px-2 justify-center flex-1 min-w-0">
                     <span
-                      className={`inline-flex items-center justify-center min-w-[20px] px-1.5 py-0.2 rounded-full text-[11px] font-black font-mono shadow-xs ${
+                      className={`inline-flex items-center justify-center min-w-[20px] px-1.5 py-0.5 rounded-full text-[11px] font-black font-mono shadow-xs ${
                         useAquaticPalette ? 'bg-[#E11D48] text-white' : 'bg-[#D4AF78] text-[#141210]'
                       }`}
                     >
@@ -505,15 +525,15 @@ function ProductCard({
                 <button
                   type="button"
                   onClick={handleWhatsAppAction}
-                  className="w-full sm:w-auto h-8 sm:h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-all duration-200 active:scale-95 flex items-center justify-center gap-1.5 px-3 shadow-xs cursor-pointer sm:shrink-0 group/wa"
+                  className="w-full sm:flex-1 sm:min-w-0 h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-all duration-200 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 px-3 font-bold text-xs shadow-xs cursor-pointer group/wa"
                   title={`Order ${product.title} on WhatsApp (${contactPhone})`}
                   aria-label={`Order ${product.title} on WhatsApp`}
                 >
                   <WhatsAppIcon className="h-3.5 w-3.5 text-white group-hover/wa:scale-110 transition-transform shrink-0" />
-                  <span className="text-xs font-bold text-white whitespace-nowrap sm:hidden">
+                  <span className="font-bold text-white whitespace-nowrap truncate sm:hidden">
                     Order on WhatsApp
                   </span>
-                  <span className="text-[11px] font-bold text-white whitespace-nowrap hidden sm:inline">
+                  <span className="font-bold text-white whitespace-nowrap truncate hidden sm:inline">
                     WhatsApp
                   </span>
                 </button>
@@ -523,7 +543,7 @@ function ProductCard({
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className={`w-full sm:flex-1 sm:min-w-0 h-8.5 sm:h-9 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 font-extrabold text-xs transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                  className={`w-full sm:flex-1 sm:min-w-0 h-9 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 font-bold text-xs transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                     useAquaticPalette
                       ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] hover:brightness-105 border-rose-500/60 text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]'
                       : 'bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] hover:brightness-105 border-[#F5DC9A]/60 text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)]'
@@ -531,25 +551,25 @@ function ProductCard({
                   title={`Add ${product.title} to Bag`}
                 >
                   <ShoppingBag
-                    className={`h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:scale-110 shrink-0 stroke-[2.5] ${
+                    className={`h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:scale-110 shrink-0 stroke-[2.2] ${
                       useAquaticPalette ? 'text-white' : 'text-[#141210]'
                     }`}
                   />
-                  <span className="font-extrabold whitespace-nowrap truncate">Add to Bag</span>
+                  <span className="font-bold whitespace-nowrap truncate">Add to Bag</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handleWhatsAppAction}
-                  className="w-full sm:w-auto h-8 sm:h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-all duration-200 active:scale-95 flex items-center justify-center gap-1.5 px-3 shadow-xs cursor-pointer sm:shrink-0 group/wa"
+                  className="w-full sm:flex-1 sm:min-w-0 h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-all duration-200 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 px-3 font-bold text-xs shadow-xs cursor-pointer group/wa"
                   title={`Order ${product.title} on WhatsApp (${contactPhone})`}
                   aria-label={`Order ${product.title} on WhatsApp`}
                 >
                   <WhatsAppIcon className="h-3.5 w-3.5 text-white group-hover/wa:scale-110 transition-transform shrink-0" />
-                  <span className="text-xs font-bold text-white whitespace-nowrap sm:hidden">
+                  <span className="font-bold text-white whitespace-nowrap truncate sm:hidden">
                     Order on WhatsApp
                   </span>
-                  <span className="text-[11px] font-bold text-white whitespace-nowrap hidden sm:inline">
+                  <span className="font-bold text-white whitespace-nowrap truncate hidden sm:inline">
                     WhatsApp
                   </span>
                 </button>

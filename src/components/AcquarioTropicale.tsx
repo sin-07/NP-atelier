@@ -27,6 +27,7 @@ import {
   Product,
 } from '../data/products'
 import { useMarketplace } from '../context/MarketplaceContext'
+import { useUIModals } from '../context/UIModalContext'
 import { fallbackAquariumImage } from '../utils/fallbackImage'
 import { AQUATIC_CONTACT_EMAIL } from '../utils/worldTheme'
 
@@ -157,6 +158,7 @@ export default function AcquarioTropicale() {
     isWishlisted,
     setIsCartOpen,
   } = useMarketplace()
+  const { openQuickView } = useUIModals()
 
   const [stageTab, setStageTab] = useState<StageTabKey>('fish')
   const [activeCategory, setActiveCategory] = useState('All')
@@ -715,6 +717,7 @@ export default function AcquarioTropicale() {
                   isComingSoon={true}
                   isWishlisted={isWishlisted(product.id ?? product._id)}
                   onWishlistToggle={() => toggleWishlist(product.id ?? product._id)}
+                  onQuickView={openQuickView}
                   onAddToCart={() => {
                     addToCart(product, 1)
                     setIsCartOpen(true)

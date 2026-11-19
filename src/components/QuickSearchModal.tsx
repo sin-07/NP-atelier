@@ -21,7 +21,7 @@ const SEARCH_CATEGORIES = [
 ]
 
 export default function QuickSearchModal() {
-  const { isQuickSearchOpen, setIsQuickSearchOpen } = useUIModals()
+  const { isQuickSearchOpen, setIsQuickSearchOpen, openQuickView } = useUIModals()
   const {
     products,
     addToCart,
@@ -214,7 +214,11 @@ export default function QuickSearchModal() {
                   {searchResults.map((product: any) => (
                     <div
                       key={product.id}
-                      className={`group flex items-center justify-between rounded-2xl border p-2.5 sm:p-3 transition duration-150 hover:shadow-xs ${
+                      onClick={() => {
+                        setIsQuickSearchOpen(false)
+                        openQuickView(product)
+                      }}
+                      className={`group flex items-center justify-between rounded-2xl border p-2.5 sm:p-3 transition duration-150 hover:shadow-xs cursor-pointer ${
                         isAquaticTheme
                           ? 'border-sky-300/65 bg-white hover:border-emerald-500 hover:bg-[#F5FAFF]'
                           : 'border-[#6D5738]/20 bg-[#FCF9F4] hover:border-[#B68D52]/65 hover:bg-[#FAF6EF]'

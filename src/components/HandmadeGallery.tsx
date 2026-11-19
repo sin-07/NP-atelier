@@ -39,6 +39,7 @@ import {
 } from '../data/products'
 import { useGsapReveal } from '../hooks/useGsapReveal'
 import { useMarketplace } from '../context/MarketplaceContext'
+import { useUIModals } from '../context/UIModalContext'
 import { fallbackCraftImage } from '../utils/fallbackImage'
 import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
@@ -92,6 +93,7 @@ export default function HandmadeGallery() {
     setIsCartOpen,
     addReview,
   } = useMarketplace()
+  const { openQuickView } = useUIModals()
 
   const [activeCategory, setActiveCategory] = useState('All')
   const [activeBadge, setActiveBadge] = useState('All')
@@ -99,31 +101,6 @@ export default function HandmadeGallery() {
   const [searchTerm, setSearchTerm] = useState('')
   const deferredSearchTerm = useDeferredValue(searchTerm)
   const [layoutMode, setLayoutMode] = useState('grid')
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null)
-  const [quickViewQuantity, setQuickViewQuantity] = useState(1)
-  const [activeQuickTab, setActiveQuickTab] = useState('details')
-
-  const handleQuickViewWhatsApp = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    e.preventDefault()
-    if (!quickViewProduct) return
-    const contactPhone = branding?.contactPhone || '919341297124'
-    const waMessage = buildSingleProductWhatsAppMessage({
-      title: quickViewProduct.title,
-      price: quickViewProduct.price,
-      quantity: quickViewQuantity,
-      category: quickViewProduct.category,
-      department: quickViewProduct.department,
-      image: quickViewProduct.image,
-      description: quickViewProduct.description,
-    })
-    sendWhatsAppOrder({
-      phone: contactPhone,
-      message: waMessage,
-      imageUrl: quickViewProduct.image,
-      imageFilename: `${(quickViewProduct.title || 'product').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}.jpg`,
-    })
-  }
 
   // Smart Pagination & Load More States to prevent endless scrolling fatigue
   const [currentPage, setCurrentPage] = useState(1)
@@ -160,25 +137,7 @@ export default function HandmadeGallery() {
     setVisibleCount(12)
   }
 
-  // Review Form in Quick View
-  const [reviewName, setReviewName] = useState('')
-  const [reviewRating, setReviewRating] = useState(5)
-  const [reviewComment, setReviewComment] = useState('')
 
-  // Prevent background page double-scrolling when Quick View is open
-  useEffect(() => {
-    if (quickViewProduct) {
-      lockScroll()
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setQuickViewProduct(null)
-      }
-      window.addEventListener('keydown', handleKeyDown)
-      return () => {
-        unlockScroll()
-        window.removeEventListener('keydown', handleKeyDown)
-      }
-    }
-  }, [quickViewProduct])
 
   // Determine which showcase cards to show based strictly on crafts
   const currentCategoryGroups = useMemo(() => {
@@ -310,21 +269,6 @@ export default function HandmadeGallery() {
     setVisibleCount((prev) => Math.min(prev + 12, totalItems))
   }
 
-  const handlePostReview = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!quickViewProduct || !reviewName.trim()) return
-
-    addReview(quickViewProduct.id, {
-      name: reviewName.trim(),
-      rating: reviewRating,
-      comment: reviewComment.trim(),
-    })
-
-    setReviewName('')
-    setReviewComment('')
-    setReviewRating(5)
-  }
-
   const handleWishlistToggle = useCallback(
     (id: string | number) => {
       toggleWishlist(id)
@@ -333,10 +277,8 @@ export default function HandmadeGallery() {
   )
 
   const handleQuickView = useCallback((prod: Product) => {
-    setQuickViewProduct(prod)
-    setQuickViewQuantity(1)
-    setActiveQuickTab('details')
-  }, [])
+    openQuickView(prod)
+  }, [openQuickView])
 
   const handleAddToCart = useCallback(
     (p: any, qty?: number) => {
@@ -865,315 +807,6 @@ export default function HandmadeGallery() {
           </div>
         </section>
       </div>
-
-      {/* Expanded Quick View Modal */}
-      <AnimatePresence>
-        {quickViewProduct ? (
-          <motion.div
-            key="quick-view-modal-backdrop"
-            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-[#141210]/55 backdrop-blur-sm p-0 sm:p-4 overflow-hidden touch-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            onClick={() => setQuickViewProduct(null)}
-          >
-            <motion.div
-              key="quick-view-modal-card"
-              className="relative my-0 sm:my-8 w-full max-w-3xl max-h-[92vh] sidebar-scroller rounded-t-[2.2rem] sm:rounded-[2.2rem] bg-[#FCF9F4] border border-[#6D5738]/30 shadow-[0_25px_60px_rgba(44,34,20,0.28)] transform-gpu will-change-transform touch-auto overscroll-contain"
-              initial={{ scale: 0.95, y: 16 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.95, y: 16 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                aria-label="Close quick view"
-                onClick={() => setQuickViewProduct(null)}
-                className="absolute right-4 top-4 z-20 grid h-10 w-10 place-items-center rounded-full border border-[#6D5738]/30 bg-[#EFE8DC] text-[#141210] shadow-sm transition hover:bg-[#E5DCCD] hover:border-[#B68D52] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-
-              <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
-                {/* Product Image Side */}
-                <div className="relative min-h-[300px] bg-[#EFE8DC] lg:min-h-[500px]">
-                  <img
-                    src={quickViewProduct.image}
-                    alt={quickViewProduct.title}
-                    onError={(e) => {
-                      e.currentTarget.src = fallbackCraftImage
-                    }}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="absolute left-4 top-4 flex flex-col gap-1.5">
-                    {(quickViewProduct.badges || ['Handmade']).map((b) => (
-                      <span
-                        key={b}
-                        className="rounded-full bg-[#141210]/85 border border-[#D4AF78]/40 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E5C18A] shadow-sm"
-                      >
-                        {b}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Stock status badge */}
-                  <div className="absolute bottom-4 left-4">
-                    <span className="rounded-full bg-[#141210]/85 border border-emerald-400/50 text-emerald-300 px-3 py-1 text-[10px] font-bold shadow-md">
-                      ● {quickViewProduct.stock ?? 20} in stock
-                    </span>
-                  </div>
-                </div>
-
-                {/* Details & Interactive Tabs */}
-                <div className="flex flex-col justify-between p-6 sm:p-8">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-[#7A5B32]">
-                        {quickViewProduct.category}
-                      </span>
-                      {quickViewProduct.department === 'aquarium' && (
-                        <span className="rounded-full bg-[#EFE8DC] border border-[#6D5738]/25 px-2 py-0.5 text-[9px] font-bold text-[#7A5B32]">
-                          Aquatic Specimen
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="mt-1 font-tagline text-2xl font-bold text-[#141210] sm:text-3xl">
-                      {quickViewProduct.title}
-                    </h3>
-
-                    <div className="mt-3 flex items-center justify-between border-b border-[#6D5738]/20 pb-4">
-                      <div>
-                        <span className="text-2xl font-extrabold text-[#141210]">
-                          {String(quickViewProduct.price).startsWith('₹')
-                            ? quickViewProduct.price
-                            : `₹${quickViewProduct.price}`}
-                        </span>
-                        <span className="ml-2 text-xs text-[#5C4D3C]">Direct Studio Dispatch</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 fill-[#B68D52] text-[#B68D52]" />
-                        <span className="text-sm font-bold text-[#141210]">
-                          {quickViewProduct.rating ?? '4.9'}
-                        </span>
-                        <span className="text-xs text-[#5C4D3C]">({quickViewProduct.reviews ?? 48})</span>
-                      </div>
-                    </div>
-
-                    {/* Quick Tabs */}
-                    <div className="mt-4 flex border-b border-[#6D5738]/20">
-                      {[
-                        { id: 'details', label: 'Story & Description' },
-                        quickViewProduct.aquaticSpecs
-                          ? { id: 'specs', label: 'Aquatic Parameters' }
-                          : { id: 'materials', label: 'Materials' },
-                        { id: 'reviews', label: 'Customer Reviews' },
-                      ].map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setActiveQuickTab(tab.id)}
-                          className={`border-b-2 px-3 sm:px-4 py-2 text-xs font-bold transition cursor-pointer ${
-                            activeQuickTab === tab.id
-                              ? 'border-[#7A5B32] text-[#7A5B32]'
-                              : 'border-transparent text-[#5C4D3C] hover:text-[#141210]'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    {/* Tab Content */}
-                    <div className="mt-4 min-h-[140px] text-xs leading-relaxed text-[#5C4D3C]">
-                      {activeQuickTab === 'details' && (
-                        <div className="space-y-3">
-                          <p>{quickViewProduct.description}</p>
-                          {quickViewProduct.department === 'aquarium' && (
-                            <div className="flex items-center gap-2 rounded-xl bg-[#F5F0E8] border border-[#6D5738]/25 p-2.5 text-[#141210] font-semibold">
-                              <ShieldCheck className="h-4 w-4 text-[#7A5B32] shrink-0" />
-                              <span>Live Arrival Guarantee: Oxygenated bagging + climate controlled thermal transit pack.</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {activeQuickTab === 'specs' && quickViewProduct.aquaticSpecs && (
-                        <div className="grid grid-cols-2 gap-2 text-xs">
-                          {quickViewProduct.aquaticSpecs.waterType && (
-                            <div className="rounded-xl bg-[#F5F0E8] border border-[#6D5738]/20 p-2.5">
-                              <span className="text-[10px] font-bold text-[#5C4D3C] uppercase block">Water Type</span>
-                              <span className="font-bold text-[#141210]">{quickViewProduct.aquaticSpecs.waterType}</span>
-                            </div>
-                          )}
-                          {quickViewProduct.aquaticSpecs.careLevel && (
-                            <div className="rounded-xl bg-[#F5F0E8] border border-[#6D5738]/20 p-2.5">
-                              <span className="text-[10px] font-bold text-[#5C4D3C] uppercase block">Care Level</span>
-                              <span className="font-bold text-[#141210]">{quickViewProduct.aquaticSpecs.careLevel}</span>
-                            </div>
-                          )}
-                          {quickViewProduct.aquaticSpecs.temperament && (
-                            <div className="rounded-xl bg-[#F5F0E8] border border-[#6D5738]/20 p-2.5">
-                              <span className="text-[10px] font-bold text-[#5C4D3C] uppercase block">Temperament</span>
-                              <span className="font-bold text-[#141210]">{quickViewProduct.aquaticSpecs.temperament}</span>
-                            </div>
-                          )}
-                          {quickViewProduct.aquaticSpecs.tankSize && (
-                            <div className="rounded-xl bg-[#F5F0E8] border border-[#6D5738]/20 p-2.5">
-                              <span className="text-[10px] font-bold text-[#5C4D3C] uppercase block">Minimum Tank</span>
-                              <span className="font-bold text-[#141210]">{quickViewProduct.aquaticSpecs.tankSize}</span>
-                            </div>
-                          )}
-                          {quickViewProduct.aquaticSpecs.diet && (
-                            <div className="col-span-2 rounded-xl bg-[#F5F0E8] border border-[#6D5738]/20 p-2.5">
-                              <span className="text-[10px] font-bold text-[#5C4D3C] uppercase block">Diet / Nutrition</span>
-                              <span className="font-bold text-[#141210]">{quickViewProduct.aquaticSpecs.diet}</span>
-                            </div>
-                          )}
-                          {quickViewProduct.aquaticSpecs.dimensions && (
-                            <div className="col-span-2 rounded-xl bg-[#F5F0E8] border border-[#6D5738]/20 p-2.5">
-                              <span className="text-[10px] font-bold text-[#5C4D3C] uppercase block">Dimensions / Flow</span>
-                              <span className="font-bold text-[#141210]">{quickViewProduct.aquaticSpecs.dimensions}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {activeQuickTab === 'materials' && (
-                        <ul className="space-y-1.5 list-disc pl-4 text-xs text-[#5C4D3C]">
-                          <li>Handcrafted with studio-grade natural resins, organic soy waxes, and pure silk threads.</li>
-                          <li>100% genuine pressed wild botanicals sealed with crystal clarity.</li>
-                          <li>Recyclable, plastic-free boutique packaging and personalized gift notes.</li>
-                        </ul>
-                      )}
-
-                      {activeQuickTab === 'reviews' && (
-                        <div className="space-y-3">
-                          <div className="rounded-xl border border-[#6D5738]/20 bg-[#F5F0E8] p-2.5">
-                            <div className="flex items-center justify-between">
-                              <span className="font-bold text-[#141210]">Verified Buyer</span>
-                              <div className="flex text-[#B68D52]">
-                                {Array.from({ length: 5 }).map((_, i) => (
-                                  <Star key={i} className="h-3 w-3 fill-[#B68D52]" />
-                                ))}
-                              </div>
-                            </div>
-                            <p className="mt-1 text-xs text-[#5C4D3C]">
-                              "Outstanding quality. Exceeded expectations in every detail!"
-                            </p>
-                          </div>
-
-                          {/* Post Review Form */}
-                          <form onSubmit={handlePostReview} className="space-y-2 rounded-xl border border-[#6D5738]/20 bg-[#F5F0E8] p-3">
-                            <p className="text-xs font-bold text-[#141210]">Leave a Review</p>
-                            <div className="flex gap-2">
-                              <input
-                                required
-                                value={reviewName}
-                                onChange={(e) => setReviewName(e.target.value)}
-                                placeholder="Your Name"
-                                className="h-8 flex-1 rounded-lg border border-[#6D5738]/30 bg-[#FCF9F4] px-2.5 text-xs text-[#141210] placeholder:text-[#5C4D3C]/50 outline-none focus:border-[#B68D52]"
-                              />
-                              <select
-                                value={reviewRating}
-                                onChange={(e) => setReviewRating(Number(e.target.value))}
-                                className="h-8 rounded-lg border border-[#6D5738]/30 bg-[#FCF9F4] px-2 text-xs text-[#141210] outline-none focus:border-[#B68D52]"
-                              >
-                                <option value={5}>5 Stars (Excellent)</option>
-                                <option value={4}>4 Stars (Very Good)</option>
-                                <option value={3}>3 Stars (Average)</option>
-                              </select>
-                            </div>
-                            <input
-                              value={reviewComment}
-                              onChange={(e) => setReviewComment(e.target.value)}
-                              placeholder="Write your review notes..."
-                              className="h-8 w-full rounded-lg border border-[#6D5738]/30 bg-[#FCF9F4] px-2.5 text-xs text-[#141210] placeholder:text-[#5C4D3C]/50 outline-none focus:border-[#B68D52]"
-                            />
-                            <button
-                              type="submit"
-                              className="rounded-lg bg-[#D4AF78] px-3 py-1 text-xs font-bold text-[#141210] transition hover:bg-[#E5C18A] shadow-sm cursor-pointer"
-                            >
-                              Submit Review
-                            </button>
-                          </form>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Quantity & CTAs */}
-                  <div className="mt-6 border-t border-[#6D5738]/20 pt-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-2 rounded-full border border-[#6D5738]/30 bg-[#F5F0E8] px-3 py-1.5 shadow-sm">
-                        <button
-                          type="button"
-                          onClick={() => setQuickViewQuantity((q) => Math.max(1, q - 1))}
-                          className="grid h-6 w-6 place-items-center rounded-full bg-[#EFE8DC] text-[#7A5B32] transition hover:bg-[#E5DCCD] cursor-pointer"
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="min-w-6 text-center text-sm font-bold text-[#141210]">
-                          {quickViewQuantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setQuickViewQuantity((q) => q + 1)}
-                          className="grid h-6 w-6 place-items-center rounded-full bg-[#EFE8DC] text-[#7A5B32] transition hover:bg-[#E5DCCD] cursor-pointer"
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          addToCart(quickViewProduct, quickViewQuantity)
-                          setQuickViewProduct(null)
-                        }}
-                        className="btn-primary flex-1 py-3 text-xs justify-center"
-                      >
-                        Add {quickViewQuantity} to Bag
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          toggleWishlist(quickViewProduct.id)
-                        }}
-                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#6D5738]/30 bg-[#F5F0E8] text-[#141210] transition cursor-pointer ${
-                          isWishlisted(quickViewProduct.id)
-                            ? 'border-rose-400 text-rose-500'
-                            : 'hover:border-[#B68D52]'
-                        }`}
-                        title="Save to wishlist"
-                      >
-                        <Heart
-                          className={`h-5 w-5 ${
-                            isWishlisted(quickViewProduct.id) ? 'fill-rose-500 text-rose-500' : ''
-                          }`}
-                        />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleQuickViewWhatsApp}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-emerald-600/35 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-500 transition shadow-xs cursor-pointer"
-                        title="Order via WhatsApp with Photo Preview (+91 93412 97124)"
-                      >
-                        <MessageCircle className="h-5 w-5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </section>
   )
 }

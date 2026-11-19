@@ -6,10 +6,12 @@ import CheckoutModal from './CheckoutModal'
 import QuickSearchModal from './QuickSearchModal'
 import AuthModal from './AuthModal'
 import SellCraftModal from './SellCraftModal'
+import ProductQuickViewModal from './ProductQuickViewModal'
 
 export default function GlobalModals() {
   return (
     <>
+      <ProductQuickViewModal />
       <CartSidebar />
       <WishlistSidebar />
       <CheckoutModal />
