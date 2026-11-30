@@ -31,6 +31,7 @@ import {
   AlertCircle,
   LogIn,
   UserPlus,
+  RefreshCw,
 } from 'lucide-react'
 import { useMarketplace, DEFAULT_PATRON_USER } from '../../context/MarketplaceContext'
 import { lookupPincode } from '../../utils/pincodeLookup'
@@ -180,12 +181,40 @@ function ProfileContent() {
     }, 250)
   }
 
-  // Filter orders placed by this customer
+  // Filter orders placed by this customer (by local order IDs, email, or phone)
   const userOrders = useMemo(() => {
-    const targetEmail = (currentUser.email || '').toLowerCase().trim()
+    let myIds: string[] = []
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = window.localStorage.getItem('ateliernp-my-order-ids')
+        if (raw) myIds = JSON.parse(raw)
+      } catch {}
+    }
+
+    const targetEmail = (currentUser?.email || '').toLowerCase().trim()
+    const targetPhone = (currentUser?.phone || '').replace(/[^0-9]/g, '')
+    const isCustomEmail = Boolean(targetEmail && targetEmail !== 'patron@npatelier.in')
+
     return orders.filter((order: any) => {
+      // 1. Matched by device / session order ID placed by this buyer
+      if (order.orderId && myIds.includes(order.orderId)) {
+        return true
+      }
+
       const custEmail = (order.customer?.userEmail || order.customer?.email || '').toLowerCase().trim()
-      return custEmail === targetEmail || !custEmail || targetEmail === 'patron@npatelier.in'
+      const custPhone = (order.customer?.phone || '').replace(/[^0-9]/g, '')
+
+      // 2. Match by user registered/provided email
+      if (isCustomEmail && custEmail && custEmail === targetEmail) {
+        return true
+      }
+
+      // 3. Match by customer phone number
+      if (targetPhone && custPhone && custPhone === targetPhone) {
+        return true
+      }
+
+      return false
     })
   }, [orders, currentUser])
 
@@ -720,13 +749,32 @@ function ProfileContent() {
                   Track live status, shipping schedules, and direct WhatsApp concierge updates.
                 </p>
               </div>
-              <Link
-                href="/#collection"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] px-4 py-2 text-xs font-bold text-[#7A5B32] hover:border-[#8C6834] hover:bg-[#EFE8DC] transition"
-              >
-                <Compass className="h-3.5 w-3.5 text-[#7A5B32]" />
-                <span>Explore More Drops</span>
-              </Link>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (refreshOrders) {
+                      await refreshOrders()
+                      showToast({
+                        title: 'Orders Synchronized',
+                        message: 'Your bespoke order history has been refreshed.',
+                        type: 'info',
+                      })
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] px-3.5 py-2 text-xs font-bold text-[#7A5B32] hover:bg-[#EFE8DC] transition shadow-xs"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-[#7A5B32]" />
+                  <span>Refresh</span>
+                </button>
+                <Link
+                  href="/#collection"
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] px-4 py-2 text-xs font-bold text-[#7A5B32] hover:border-[#8C6834] hover:bg-[#EFE8DC] transition"
+                >
+                  <Compass className="h-3.5 w-3.5 text-[#7A5B32]" />
+                  <span>Explore Drops</span>
+                </Link>
+              </div>
             </div>
 
             {userOrders.length === 0 ? (

@@ -20,7 +20,7 @@ import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/w
 
 export default function ProductQuickViewModal() {
   const { quickViewProduct, closeQuickView } = useUIModals()
-  const { addToCart, toggleWishlist, isWishlisted, branding, addReview } = useMarketplace()
+  const { addToCart, toggleWishlist, isWishlisted, branding, addReview, recordDirectWhatsAppOrder } = useMarketplace()
 
   const [mounted, setMounted] = useState(false)
   const [quantity, setQuantity] = useState(1)
@@ -112,12 +112,27 @@ export default function ProductQuickViewModal() {
       ? Math.round(((origNumericVal - numericVal) / origNumericVal) * 100)
       : null
 
-  const handleWhatsAppOrder = (e: React.MouseEvent) => {
+  const handleWhatsAppOrder = async (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
     if (!quickViewProduct) return
     const contactPhone = (branding?.contactPhone || '919341297124').replace(/[^0-9]/g, '')
     const storeName = branding?.siteName || (isAquarium ? 'Acquario Tropicale' : 'NP Atelier')
+
+    let orderRef = ''
+    if (recordDirectWhatsAppOrder) {
+      try {
+        const order = await recordDirectWhatsAppOrder({
+          product: quickViewProduct,
+          quantity,
+        })
+        if (order?.orderId) {
+          orderRef = order.orderId
+        }
+      } catch (err) {
+        console.warn('Could not record direct WhatsApp order:', err)
+      }
+    }
 
     const waMessage = buildSingleProductWhatsAppMessage({
       storeName,
@@ -128,6 +143,7 @@ export default function ProductQuickViewModal() {
       department: quickViewProduct.department,
       image: quickViewProduct.image,
       description: quickViewProduct.description,
+      orderId: orderRef,
     })
 
     sendWhatsAppOrder({

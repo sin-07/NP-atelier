@@ -19,6 +19,7 @@ export function getAbsoluteImageUrl(imgSrc?: string): string {
 export interface SingleProductOrderParams {
   storeName?: string
   contactPhone?: string
+  orderId?: string
   title: string
   price: string | number
   quantity?: number
@@ -37,7 +38,7 @@ export function buildSingleProductWhatsAppMessage(params: SingleProductOrderPara
 
   if (params.isComingSoon) {
     return `*✦ NOTIFY ON LAUNCH INQUIRY ✦*
-*Store:* ${store}
+${params.orderId ? `*Inquiry Ref:* #${params.orderId}\n` : ''}*Store:* ${store}
 *Item:* ${params.title}
 *Price:* ${params.price}
 *Department:* ${dept}
@@ -46,13 +47,13 @@ _Hi ${store}, please notify me when "${params.title}" launches and becomes avail
   }
 
   return `*✦ NEW PRODUCT ORDER ✦*
-*Store:* ${store}
+${params.orderId ? `*Order Reference:* #${params.orderId}\n` : ''}*Store:* ${store}
 *Item:* ${params.title}
 *Price:* ${params.price}${qty > 1 ? ` (Qty: ${qty})` : ''}
 *Category:* ${params.category || 'Handmade Craft'}
 *Department:* ${dept}
 ${imgUrl ? `📸 *Product Photo Preview:* ${imgUrl}\n` : ''}
-_Hi ${store}, I would like to order this item directly. Please confirm availability & dispatch tracking details!_`
+_Hi ${store}, I would like to order this item directly${params.orderId ? ` (Ref: #${params.orderId})` : ''}. Please confirm availability & dispatch tracking details!_`
 }
 
 export interface MultiItemCartOrderParams {

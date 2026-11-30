@@ -45,7 +45,7 @@ function ProductCard({
   onBuyNow,
   className = '',
 }: ProductCardProps) {
-  const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme } = useMarketplace()
+  const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme, recordDirectWhatsAppOrder } = useMarketplace()
   const { openQuickView } = useUIModals()
   const [plusPop, setPlusPop] = useState(false)
 
@@ -148,10 +148,25 @@ function ProductCard({
   const contactPhone = (branding?.contactPhone || '+91 93412 97124').replace(/[^0-9]/g, '')
   const storeName = branding?.siteName || 'NP Atelier'
 
-  const handleWhatsAppAction = (e: React.MouseEvent) => {
+  const handleWhatsAppAction = async (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
     const targetPhone = contactPhone || '919341297124'
+    let orderRef = ''
+    if (!isCardComingSoon && recordDirectWhatsAppOrder) {
+      try {
+        const order = await recordDirectWhatsAppOrder({
+          product,
+          quantity: activeQuantity > 1 ? activeQuantity : 1,
+        })
+        if (order?.orderId) {
+          orderRef = order.orderId
+        }
+      } catch (err) {
+        console.warn('Could not pre-record whatsapp order:', err)
+      }
+    }
+
     const waMessage = buildSingleProductWhatsAppMessage({
       storeName,
       title: product.title,
@@ -162,6 +177,7 @@ function ProductCard({
       image: product.image,
       isComingSoon: isCardComingSoon,
       description: product.description,
+      orderId: orderRef,
     })
     sendWhatsAppOrder({
       phone: targetPhone,

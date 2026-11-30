@@ -183,6 +183,12 @@ export default function AdminPage() {
     }
   }, [deliverySettings])
 
+  useEffect(() => {
+    if (activeTab === 'orders' && refreshOrders) {
+      refreshOrders()
+    }
+  }, [activeTab, refreshOrders])
+
   const handleSaveDeliveryCharges = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
     setIsSavingDelivery(true)
@@ -527,16 +533,43 @@ export default function AdminPage() {
     if (!file) return
 
     setIsUploadingImage(true)
-    const formData = new FormData()
-    formData.append('file', file)
-
     try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      if (data.success && data.url) {
+      let data: any = null
+      // 1. Try standard multipart FormData upload
+      try {
+        const formData = new FormData()
+        formData.append('file', file)
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        })
+        if (res.ok) {
+          data = await res.json()
+        }
+      } catch (uploadErr) {
+        console.warn('Multipart upload attempt failed, falling back to dataUrl:', uploadErr)
+      }
+
+      // 2. If multipart upload failed or returned unsuccess, fallback to base64
+      if (!data?.success) {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result as string)
+          reader.onerror = reject
+          reader.readAsDataURL(file)
+        })
+
+        const res2 = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl }),
+        })
+        if (res2.ok) {
+          data = await res2.json()
+        }
+      }
+
+      if (data?.success && data?.url) {
         setProductForm((prev) => ({ ...prev, image: data.url }))
         showToast({
           title: 'Image Uploaded',
@@ -544,7 +577,7 @@ export default function AdminPage() {
           type: 'success',
         })
       } else {
-        throw new Error(data.error || 'Upload failed')
+        throw new Error(data?.error || 'Upload failed. Please check file format.')
       }
     } catch (err: any) {
       showToast({
@@ -554,6 +587,7 @@ export default function AdminPage() {
       })
     } finally {
       setIsUploadingImage(false)
+      if (e.target) e.target.value = ''
     }
   }
 
@@ -580,16 +614,43 @@ export default function AdminPage() {
     if (!file) return
 
     setIsUploadingLogo(true)
-    const formData = new FormData()
-    formData.append('file', file)
-
     try {
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      if (data.success && data.url) {
+      let data: any = null
+      // 1. Try standard multipart FormData upload
+      try {
+        const formData = new FormData()
+        formData.append('file', file)
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        })
+        if (res.ok) {
+          data = await res.json()
+        }
+      } catch (uploadErr) {
+        console.warn('Multipart logo upload attempt failed, falling back to dataUrl:', uploadErr)
+      }
+
+      // 2. If multipart upload failed or returned unsuccess, fallback to base64
+      if (!data?.success) {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result as string)
+          reader.onerror = reject
+          reader.readAsDataURL(file)
+        })
+
+        const res2 = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl }),
+        })
+        if (res2.ok) {
+          data = await res2.json()
+        }
+      }
+
+      if (data?.success && data?.url) {
         setBrandingForm((prev) => ({
           ...prev,
           logoImageUrl: data.url,
@@ -601,7 +662,7 @@ export default function AdminPage() {
           type: 'success',
         })
       } else {
-        throw new Error(data.error || 'Upload failed')
+        throw new Error(data?.error || 'Upload failed')
       }
     } catch (err: any) {
       showToast({
@@ -611,6 +672,7 @@ export default function AdminPage() {
       })
     } finally {
       setIsUploadingLogo(false)
+      if (e.target) e.target.value = ''
     }
   }
 
@@ -2548,13 +2610,32 @@ export default function AdminPage() {
         {activeTab === 'orders' && (
           <div className="space-y-4 sm:space-y-6">
             <div className="glass-card overflow-hidden">
-              <div className="border-b border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3.5 sm:p-4">
-                <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
-                  All Customer Orders ({orders.length})
-                </h3>
-                <p className="text-[11px] sm:text-xs text-[#5C4D3C]">
-                  Manage craft packing, oxygenated aquatic bagging, and shipment tracking
-                </p>
+              <div className="border-b border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
+                    All Customer Orders ({orders.length})
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-[#5C4D3C]">
+                    Manage craft packing, oxygenated aquatic bagging, and shipment tracking
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (refreshOrders) {
+                      await refreshOrders()
+                      showToast({
+                        title: 'Orders Synchronized',
+                        message: 'Latest customer orders loaded from database.',
+                        type: 'info',
+                      })
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] px-3.5 py-1.5 text-xs font-bold text-[#7A5B32] hover:bg-[#EFE8DC] transition shadow-xs"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Refresh Orders</span>
+                </button>
               </div>
 
               {/* Mobile View: Dedicated Luxury Order Cards (md:hidden) */}

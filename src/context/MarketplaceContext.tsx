@@ -943,8 +943,20 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       return null
     }
 
-    const customerEmail = user?.email || orderData?.email || 'whatsapp-order@npatelier.in'
-    const customerName = user?.name || orderData?.fullName || orderData?.name || 'WhatsApp Customer'
+    const customerEmail =
+      orderData?.email ||
+      (user?.email && user?.email !== 'patron@npatelier.in' ? user.email : '') ||
+      orderData?.userEmail ||
+      user?.email ||
+      'patron@npatelier.in'
+
+    const customerName =
+      orderData?.fullName ||
+      orderData?.name ||
+      (user?.name && user?.name !== 'Patron' ? user.name : '') ||
+      'Patron'
+
+    const customerPhone = orderData?.phone || user?.phone || ''
 
     const hasAquariumItem = cartItems.some((i: any) => i.department === 'aquarium')
     const regKey = (orderData?.deliveryRegion || selectedRegion || 'north').toLowerCase() as RegionKey
@@ -952,8 +964,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     const regionDisplayName = regionConfig?.name || 'North'
     const finalDeliveryFee = regionConfig?.enabled ? Number(regionConfig.fee) || 0 : shippingCost
 
+    const newOrderId = `CRFT-${Math.floor(100000 + Math.random() * 900000)}`
     const newOrder = {
-      orderId: `CRFT-${Math.floor(100000 + Math.random() * 900000)}`,
+      orderId: newOrderId,
       date: new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
       items: [...cartItems],
       subtotal: cartRawSubtotal,
@@ -971,7 +984,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         fullName: customerName,
         userId: customerEmail,
         userEmail: customerEmail,
-        phone: orderData?.phone || user?.phone || '',
+        phone: customerPhone,
       },
       status: hasAquariumItem ? 'Aquatic Packing & Oxygenation' : 'Handcrafting & Packing',
       estimatedDelivery: new Date(Date.now() + 4 * 86400000).toLocaleDateString('en-IN', {
@@ -983,6 +996,17 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     setOrders((current) => [newOrder, ...current])
     clearCart()
     setAppliedCoupon(null)
+
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = window.localStorage.getItem('ateliernp-my-order-ids')
+        const list = raw ? JSON.parse(raw) : []
+        if (!list.includes(newOrderId)) {
+          list.unshift(newOrderId)
+          window.localStorage.setItem('ateliernp-my-order-ids', JSON.stringify(list))
+        }
+      } catch {}
+    }
 
     try {
       await fetch('/api/orders', {
@@ -1032,6 +1056,102 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
     return newOrder
   }
+
+  const recordDirectWhatsAppOrder = useCallback(
+    async (params: {
+      product: any
+      quantity?: number
+      customization?: any
+    }) => {
+      const { product, quantity = 1, customization } = params
+      const rawPrice =
+        typeof product.price === 'string'
+          ? parseFloat(product.price.replace(/[^0-9.]/g, ''))
+          : Number(product.price) || 0
+      const qty = Math.max(1, Number(quantity) || 1)
+      const itemTotal = rawPrice * qty
+
+      const savedAddr = getSavedShippingAddress()
+      const customerEmail =
+        user?.email && user?.email !== 'patron@npatelier.in'
+          ? user.email
+          : savedAddr?.email || 'patron@npatelier.in'
+      const customerName =
+        user?.name && user?.name !== 'Patron'
+          ? user.name
+          : savedAddr?.fullName || 'Patron'
+      const customerPhone = user?.phone || savedAddr?.phone || ''
+
+      const isAquatics = product.department === 'aquarium'
+      const orderId = `CRFT-${Math.floor(100000 + Math.random() * 900000)}`
+
+      const newOrder = {
+        orderId,
+        date: new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
+        items: [
+          {
+            id: product.id ?? product._id,
+            title: product.title,
+            price: product.price,
+            quantity: qty,
+            image: product.image,
+            department: product.department,
+            category: product.category,
+            customization,
+          },
+        ],
+        subtotal: itemTotal,
+        discount: 0,
+        deliveryRegion: 'North',
+        deliveryRegionKey: 'north',
+        deliveryFee: 0,
+        shipping: 0,
+        total: itemTotal,
+        customer: {
+          fullName: customerName,
+          userId: customerEmail,
+          userEmail: customerEmail,
+          phone: customerPhone,
+          address: user?.address || savedAddr?.address || '',
+          city: user?.city || savedAddr?.city || '',
+          state: user?.state || savedAddr?.state || '',
+          deliveryRegion: 'North',
+          deliveryFee: 0,
+        },
+        status: isAquatics ? 'Aquatic Packing & Oxygenation' : 'Handcrafting & Packing',
+        estimatedDelivery: new Date(Date.now() + 4 * 86400000).toLocaleDateString('en-IN', {
+          month: 'short',
+          day: 'numeric',
+        }),
+      }
+
+      setOrders((current) => [newOrder, ...current])
+
+      if (typeof window !== 'undefined') {
+        try {
+          const raw = window.localStorage.getItem('ateliernp-my-order-ids')
+          const list = raw ? JSON.parse(raw) : []
+          if (!list.includes(orderId)) {
+            list.unshift(orderId)
+            window.localStorage.setItem('ateliernp-my-order-ids', JSON.stringify(list))
+          }
+        } catch {}
+      }
+
+      try {
+        await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newOrder),
+        })
+      } catch (err) {
+        console.error('Failed to sync direct whatsapp order to server:', err)
+      }
+
+      return newOrder
+    },
+    [user]
+  )
 
   const updateOrderStatus = useCallback(
     async (orderId: string, newStatus: string) => {
@@ -1388,6 +1508,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       addCoupon,
       deleteCoupon,
       createOrder,
+      recordDirectWhatsAppOrder,
       updateOrderStatus,
       refreshOrders,
       login,

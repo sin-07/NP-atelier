@@ -556,7 +556,8 @@ export async function addOrderToDb(order: any): Promise<any[]> {
 
   // 2. Local fallback
   const current = await getOrders()
-  const next = [order, ...current]
+  const alreadyExists = current.some((o) => o.orderId === order.orderId || (order.id && o.id === order.id))
+  const next = alreadyExists ? current : [order, ...current]
   try {
     ensureDirExists(DATA_DIR)
     await safeWriteFile(ORDERS_FILE, JSON.stringify(next, null, 2), 'utf8')
@@ -724,23 +725,11 @@ export async function validateAndCalculateDelivery(regionInput: string): Promise
   const settings = await getDeliverySettings()
   const clean = String(regionInput || '').trim().toLowerCase()
 
-  let key: RegionKey | null = null
-  if (clean === 'north') key = 'north'
-  else if (clean === 'south') key = 'south'
-  else if (clean === 'east') key = 'east'
-  else if (clean === 'west') key = 'west'
-
-  if (!key) {
-    return {
-      valid: false,
-      regionKey: null,
-      regionName: '',
-      fee: 0,
-      enabled: false,
-      estimatedDays: '',
-      error: `Invalid delivery region "${regionInput}". Must be one of North, South, East, or West.`,
-    }
-  }
+  let key: RegionKey = 'north'
+  if (clean.includes('south')) key = 'south'
+  else if (clean.includes('east')) key = 'east'
+  else if (clean.includes('west')) key = 'west'
+  else key = 'north'
 
   const regionConfig = settings.regions[key]
   if (!regionConfig || !regionConfig.enabled) {

@@ -1,4 +1,7 @@
-import { v2 as cloudinary, UploadApiResponse } from 'cloudinary'
+import cloudinaryPkg from 'cloudinary'
+import type { UploadApiResponse } from 'cloudinary'
+
+const cloudinary = cloudinaryPkg.v2
 
 // Configure Cloudinary with environment variables or provided credentials
 cloudinary.config({
