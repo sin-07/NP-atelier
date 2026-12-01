@@ -18,7 +18,7 @@ import {
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { lookupPincode } from '../utils/pincodeLookup'
-import { getSavedShippingAddress, saveShippingAddress } from '../utils/addressStorage'
+import { saveShippingAddress } from '../utils/addressStorage'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 import { getWorldModalTheme } from '../utils/worldTheme'
 
@@ -51,32 +51,31 @@ export default function AuthModal() {
   }, [isAuthOpen])
 
   const [formState, setFormState] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
+    name: '',
+    email: '',
     password: '',
-    phone: user?.phone || '',
-    address: user?.address || '',
-    pincode: user?.pincode || '',
-    city: user?.city || '',
-    state: user?.state || '',
+    phone: '',
+    address: '',
+    pincode: '',
+    city: '',
+    state: '',
   })
 
-  // Pre-fill formState from saved address storage
+  // Always start with clean empty fields whenever AuthModal opens
   useEffect(() => {
     if (!isAuthOpen) return
-    const saved = getSavedShippingAddress()
-    if (saved && (saved.address || saved.phone || saved.fullName)) {
-      setFormState((prev) => ({
-        ...prev,
-        name: saved.fullName || prev.name || user?.name || '',
-        phone: saved.phone || prev.phone || user?.phone || '',
-        address: saved.address || prev.address || user?.address || '',
-        pincode: saved.zip || prev.pincode || user?.pincode || '',
-        city: saved.city || prev.city || user?.city || '',
-        state: saved.state || prev.state || user?.state || '',
-      }))
-    }
-  }, [isAuthOpen, user])
+    setPinStatus(null)
+    setFormState({
+      name: '',
+      email: '',
+      password: '',
+      phone: '',
+      address: '',
+      pincode: '',
+      city: '',
+      state: '',
+    })
+  }, [isAuthOpen])
 
   // Handle live 6-digit Indian PIN code auto-detection
   const handlePincodeChange = async (pinRaw: string) => {
