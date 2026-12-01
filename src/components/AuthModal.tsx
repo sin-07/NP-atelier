@@ -18,7 +18,7 @@ import {
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { lookupPincode } from '../utils/pincodeLookup'
-import { getSavedShippingAddress } from '../utils/addressStorage'
+import { getSavedShippingAddress, saveShippingAddress } from '../utils/addressStorage'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 import { getWorldModalTheme } from '../utils/worldTheme'
 
@@ -116,14 +116,88 @@ export default function AuthModal() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    const cleanEmail = (formState.email || '').trim().toLowerCase()
+
+    if (mode === 'register') {
+      // Save registered profile & shipping address locally without logging in directly
+      if (typeof window !== 'undefined' && cleanEmail) {
+        try {
+          const raw = window.localStorage.getItem('ateliernp-registered-users')
+          const usersMap = raw ? JSON.parse(raw) : {}
+          usersMap[cleanEmail] = {
+            name: formState.name.trim(),
+            email: cleanEmail,
+            password: formState.password,
+            phone: formState.phone.trim(),
+            address: formState.address.trim(),
+            pincode: formState.pincode.trim(),
+            city: formState.city.trim(),
+            state: formState.state.trim(),
+          }
+          window.localStorage.setItem('ateliernp-registered-users', JSON.stringify(usersMap))
+        } catch {}
+      }
+
+      if (formState.address || formState.phone || formState.name) {
+        saveShippingAddress({
+          fullName: formState.name,
+          phone: formState.phone,
+          email: cleanEmail,
+          address: formState.address,
+          city: formState.city,
+          state: formState.state,
+          zip: formState.pincode,
+        })
+      }
+
+      setFormState((prev) => ({ ...prev, password: '' }))
+      setMode('login')
+      showToast({
+        title: 'Account Created Successfully',
+        message: 'Please sign in with your email and password to continue.',
+        type: 'success',
+      })
+      return
+    }
+
+    // Mode: 'login' -> Merge any previously registered details for this email
+    let loginPayload = { ...formState, email: cleanEmail }
+    if (typeof window !== 'undefined' && cleanEmail) {
+      try {
+        const raw = window.localStorage.getItem('ateliernp-registered-users')
+        const usersMap = raw ? JSON.parse(raw) : {}
+        const registered = usersMap[cleanEmail]
+        if (registered) {
+          if (registered.password && formState.password && registered.password !== formState.password) {
+            showToast({
+              title: 'Incorrect Password',
+              message: 'Please enter the password you used during registration.',
+              type: 'error',
+            })
+            return
+          }
+          loginPayload = {
+            ...loginPayload,
+            name: registered.name || loginPayload.name,
+            phone: registered.phone || loginPayload.phone,
+            address: registered.address || loginPayload.address,
+            pincode: registered.pincode || loginPayload.pincode,
+            city: registered.city || loginPayload.city,
+            state: registered.state || loginPayload.state,
+          }
+        }
+      } catch {}
+    }
+
     setIsAuthOpen(false)
     triggerGlobalLoader({
       mode: 'signin',
-      title: mode === 'register' ? 'Creating Patron Membership' : 'Authorizing Patron Access',
+      title: 'Authorizing Patron Access',
       subtitle: 'Curated Artisan Marketplace & Living Waters',
       durationMs: 1150,
       onComplete: () => {
-        login(formState)
+        login(loginPayload)
         if (cartItems && cartItems.length > 0) {
           setTimeout(() => {
             setIsCheckoutOpen(true)
