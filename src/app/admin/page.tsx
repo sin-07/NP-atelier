@@ -169,6 +169,13 @@ export default function AdminPage() {
 
   // Tabs: 'overview' | 'products' | 'delivery' | 'branding' | 'orders' | 'coupons' | 'artisans'
   const [activeTab, setActiveTab] = useState('overview')
+  const [adminWorld, setAdminWorld] = useState<'crafts' | 'aquarium'>('crafts')
+
+  const handleAdminWorldSwitch = (world: 'crafts' | 'aquarium') => {
+    setAdminWorld(world)
+    setProductDepartment(world)
+    setProductCategory('All')
+  }
 
   // Regional Delivery Settings Form State
   const [deliveryForm, setDeliveryForm] = useState<RegionalDeliverySettings>(
@@ -394,13 +401,8 @@ export default function AdminPage() {
   const filteredProducts = useMemo(() => {
     const query = productSearch.trim().toLowerCase()
     return products.filter((p: Product) => {
-      // Department match (strictly scoped to active section tab)
-      const effectiveDept =
-        activeTab === 'crafts'
-          ? 'crafts'
-          : activeTab === 'aquatics'
-          ? 'aquarium'
-          : productDepartment
+      // Department match (strictly scoped to active adminWorld)
+      const effectiveDept = adminWorld
 
       let matchDept = true
       if (effectiveDept === 'crafts') {
@@ -421,16 +423,71 @@ export default function AdminPage() {
 
       return matchDept && matchCat && matchQuery
     })
-  }, [products, productDepartment, productCategory, productSearch, allCraftCategories, allAquariumCategories])
+  }, [products, adminWorld, productCategory, productSearch, allAquariumCategories])
 
-  // Analytics Metrics
+  // Analytics Metrics (Separate Accounting for Crafts & Aquatics)
   const metrics = useMemo(() => {
-    const totalSales = orders.reduce((sum: number, o: any) => sum + (o.total || 0), 0)
+    const isAquaticItem = (item: any) =>
+      item?.department === 'aquarium' || aquariumCategories.includes(item?.category) || allAquariumCategories.includes(item?.category)
+
+    let craftSales = 0
+    let aquaticSales = 0
+    const craftOrders: any[] = []
+    const aquaticOrders: any[] = []
+
+    for (const order of orders) {
+      const items = Array.isArray(order.items) ? order.items : []
+      let orderCraftSub = 0
+      let orderAquaSub = 0
+      let hasCraft = false
+      let hasAqua = false
+
+      for (const item of items) {
+        const rawPrice =
+          typeof item.price === 'string'
+            ? parseFloat(item.price.replace(/[^0-9.]/g, ''))
+            : Number(item.price) || 0
+        const qty = Math.max(1, Number(item.quantity) || 1)
+        const lineTotal = rawPrice * qty
+        if (isAquaticItem(item)) {
+          hasAqua = true
+          orderAquaSub += lineTotal
+        } else {
+          hasCraft = true
+          orderCraftSub += lineTotal
+        }
+      }
+
+      const orderTotal = Number(order.total) || 0
+      if (hasCraft && !hasAqua) {
+        craftSales += orderTotal
+        craftOrders.push(order)
+      } else if (hasAqua && !hasCraft) {
+        aquaticSales += orderTotal
+        aquaticOrders.push(order)
+      } else if (hasCraft && hasAqua) {
+        const combinedSub = orderCraftSub + orderAquaSub
+        if (combinedSub > 0) {
+          craftSales += (orderTotal * orderCraftSub) / combinedSub
+          aquaticSales += (orderTotal * orderAquaSub) / combinedSub
+        } else {
+          craftSales += orderTotal / 2
+          aquaticSales += orderTotal / 2
+        }
+        craftOrders.push(order)
+        aquaticOrders.push(order)
+      } else {
+        craftSales += orderTotal
+        craftOrders.push(order)
+      }
+    }
+
+    const totalSales = craftSales + aquaticSales
     const totalOrdersCount = orders.length
     const totalProductsCount = products.length
 
     const craftCount = products.filter(
-      (p: Product) => p.department === 'crafts' || allCraftCategories.includes(p.category) || (!p.department && !allAquariumCategories.includes(p.category))
+      (p: Product) => p.department === 'crafts' || (!p.department && !allAquariumCategories.includes(p.category))
     ).length
     const aquaticCount = products.filter(
       (p: Product) => p.department === 'aquarium' || allAquariumCategories.includes(p.category)
@@ -439,13 +496,19 @@ export default function AdminPage() {
     const avgOrderVal = totalOrdersCount > 0 ? totalSales / totalOrdersCount : 0
     return {
       totalSales,
+      craftSales,
+      aquaticSales,
       totalOrdersCount,
+      craftOrdersCount: craftOrders.length,
+      aquaticOrdersCount: aquaticOrders.length,
+      craftOrders,
+      aquaticOrders,
       totalProductsCount,
       craftCount,
       aquaticCount,
       avgOrderVal,
     }
-  }, [orders, products, allCraftCategories, allAquariumCategories])
+  }, [orders, products, allAquariumCategories])
 
   // Handlers for Products
   const openAddProductModal = (initialDept: string = 'aquarium', initialCat?: string) => {
@@ -745,36 +808,68 @@ export default function AdminPage() {
                   </span>
                 </div>
                 <p className="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-[#5C4D3C] truncate mt-0.5">
-                  Crafts, Aquatics &amp; Store Management
+                  {adminWorld === 'aquarium' ? 'Acquario Tropicale • Living Waters Console' : 'NP Atelier • Handmade Crafts Console'}
                 </p>
               </div>
+            </div>
+
+            {/* Desktop World Switcher Pill in Admin Navbar */}
+            <div className="hidden lg:flex items-center rounded-full border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] p-1 shadow-inner ml-2">
+              <button
+                type="button"
+                onClick={() => handleAdminWorldSwitch('crafts')}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  adminWorld === 'crafts'
+                    ? 'bg-[#D4AF78] text-[#141210] shadow-xs border border-[#B68D52]'
+                    : 'text-[#5C4D3C] hover:text-[#141210]'
+                }`}
+              >
+                <Palette className="h-3.5 w-3.5" />
+                <span>Crafts ({metrics.craftCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAdminWorldSwitch('aquarium')}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  adminWorld === 'aquarium'
+                    ? 'bg-cyan-700 text-white shadow-xs border border-cyan-800'
+                    : 'text-[#5C4D3C] hover:text-cyan-800'
+                }`}
+              >
+                <Fish className="h-3.5 w-3.5" />
+                <span>Fish &amp; Aquatics ({metrics.aquaticCount})</span>
+              </button>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <div className="hidden rounded-2xl border border-[rgba(122,91,50,0.22)] bg-[#FAF6EF] px-3.5 py-1.5 text-right xl:block">
-              <p className="text-[9px] font-bold uppercase tracking-wider text-[#5C4D3C]">Gross Store Sales</p>
-              <p className="text-xs sm:text-sm font-extrabold text-[#7A5B32]">₹{metrics.totalSales.toFixed(0)}</p>
+            <div
+              className={`hidden rounded-2xl border px-3.5 py-1.5 text-right xl:block ${
+                adminWorld === 'aquarium'
+                  ? 'border-cyan-600/25 bg-cyan-50/70'
+                  : 'border-[rgba(122,91,50,0.22)] bg-[#FAF6EF]'
+              }`}
+            >
+              <p className="text-[9px] font-bold uppercase tracking-wider text-[#5C4D3C]">
+                {adminWorld === 'aquarium' ? 'Aquatics Sales' : 'Crafts Sales'}
+              </p>
+              <p className={`text-xs sm:text-sm font-extrabold ${adminWorld === 'aquarium' ? 'text-cyan-800' : 'text-[#7A5B32]'}`}>
+                ₹{(adminWorld === 'aquarium' ? metrics.aquaticSales : metrics.craftSales).toFixed(0)}
+              </p>
             </div>
 
             <button
               type="button"
-              onClick={() => openAddProductModal('aquarium')}
-              className="inline-flex h-8 sm:h-9 items-center justify-center gap-1.5 rounded-full bg-cyan-700 px-2.5 sm:px-3.5 text-xs font-bold text-white shadow-xs transition hover:bg-cyan-800 active:scale-95 shrink-0 cursor-pointer"
-              title="Add Aquatic Specimen"
+              onClick={() => openAddProductModal(adminWorld)}
+              className={`inline-flex h-8 sm:h-9 items-center justify-center gap-1.5 rounded-full px-3 sm:px-4 text-xs font-bold shadow-xs transition active:scale-95 shrink-0 cursor-pointer ${
+                adminWorld === 'aquarium'
+                  ? 'bg-cyan-700 hover:bg-cyan-800 text-white border border-cyan-800'
+                  : 'bg-[#D4AF78] hover:bg-[#E5C18A] text-[#141210] border border-[#B68D52]'
+              }`}
+              title={adminWorld === 'aquarium' ? 'Add Aquatic Specimen' : 'Add Artisan Craft'}
             >
-              <Fish className="h-3.5 w-3.5 text-cyan-200" />
-              <span className="hidden sm:inline">Add Aquatic</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openAddProductModal('crafts')}
-              className="inline-flex h-8 sm:h-9 items-center justify-center gap-1.5 rounded-full bg-[#D4AF78] hover:bg-[#E5C18A] px-2.5 sm:px-3.5 text-xs font-bold text-[#141210] border border-[#B68D52] shadow-xs transition active:scale-95 shrink-0 cursor-pointer"
-              title="Add Artisan Craft"
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add Craft</span>
+              {adminWorld === 'aquarium' ? <Fish className="h-3.5 w-3.5 text-cyan-200" /> : <Plus className="h-4 w-4" />}
+              <span className="hidden sm:inline">{adminWorld === 'aquarium' ? 'Add Aquatic' : 'Add Craft'}</span>
             </button>
 
             <button
@@ -788,6 +883,36 @@ export default function AdminPage() {
             </button>
           </div>
         </div>
+
+        {/* Mobile / Tablet World Switcher Bar */}
+        <div className="lg:hidden border-t border-[rgba(122,91,50,0.14)] bg-[#FAF6EF] px-4 py-2">
+          <div className="flex items-center gap-2 max-w-md mx-auto">
+            <button
+              type="button"
+              onClick={() => handleAdminWorldSwitch('crafts')}
+              className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-bold transition cursor-pointer ${
+                adminWorld === 'crafts'
+                  ? 'bg-[#D4AF78] text-[#141210] shadow-xs border border-[#B68D52]'
+                  : 'bg-[#FCF9F4] text-[#5C4D3C] border border-[rgba(122,91,50,0.2)]'
+              }`}
+            >
+              <Palette className="h-3.5 w-3.5" />
+              <span>Crafts ({metrics.craftCount})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAdminWorldSwitch('aquarium')}
+              className={`flex-1 flex items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-bold transition cursor-pointer ${
+                adminWorld === 'aquarium'
+                  ? 'bg-cyan-700 text-white shadow-xs border border-cyan-800'
+                  : 'bg-[#FCF9F4] text-[#5C4D3C] border border-[rgba(122,91,50,0.2)]'
+              }`}
+            >
+              <Fish className="h-3.5 w-3.5" />
+              <span>Fish &amp; Aquatics ({metrics.aquaticCount})</span>
+            </button>
+          </div>
+        </div>
       </header>
 
       {/* Main Admin Content */}
@@ -796,29 +921,33 @@ export default function AdminPage() {
         <div className="mb-6 sm:mb-8 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-2 pt-1 -mx-2 px-2 sm:mx-0 sm:px-0 border-b border-[rgba(122,91,50,0.2)]">
           {[
             { id: 'overview', label: 'Executive Analytics', icon: LayoutDashboard },
-            { id: 'crafts', label: `Crafts (${metrics.craftCount})`, icon: Palette },
-            { id: 'aquatics', label: `Fish & Aquatics (${metrics.aquaticCount})`, icon: Fish },
+            {
+              id: 'products',
+              label:
+                adminWorld === 'aquarium'
+                  ? `Fish & Aquatics (${metrics.aquaticCount})`
+                  : `Crafts Catalog (${metrics.craftCount})`,
+              icon: adminWorld === 'aquarium' ? Fish : Palette,
+            },
+            {
+              id: 'orders',
+              label:
+                adminWorld === 'aquarium'
+                  ? `Aquatic Orders (${metrics.aquaticOrdersCount})`
+                  : `Craft Orders (${metrics.craftOrdersCount})`,
+              icon: PackageCheck,
+            },
             { id: 'delivery', label: 'Regional Delivery', icon: Truck },
             { id: 'branding', label: 'Branding Settings', icon: Sparkles },
-            { id: 'orders', label: `Orders (${orders.length})`, icon: PackageCheck },
             { id: 'coupons', label: 'Promos & Coupons', icon: Tag },
-            { id: 'artisans', label: 'Makers & Aquarists', icon: Users },
+            { id: 'artisans', label: adminWorld === 'aquarium' ? 'Master Aquarists' : 'Artisan Makers', icon: Users },
           ].map((tab) => {
             const isActive = activeTab === tab.id
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => {
-                  setActiveTab(tab.id)
-                  if (tab.id === 'crafts') {
-                    setProductDepartment('crafts')
-                    setProductCategory('All')
-                  } else if (tab.id === 'aquatics') {
-                    setProductDepartment('aquarium')
-                    setProductCategory('All')
-                  }
-                }}
+                onClick={() => setActiveTab(tab.id)}
                 className={`relative flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-bold transition-colors duration-200 shrink-0 cursor-pointer ${
                   isActive
                     ? 'text-[#141210]'
@@ -842,174 +971,303 @@ export default function AdminPage() {
         </div>
 
         {/* ========================================================================= */}
-        {/* TAB 1: OVERVIEW & ANALYTICS */}
+        {/* TAB 1: OVERVIEW & ANALYTICS (STRICTLY SCOPED TO ACTIVE ADMIN WORLD) */}
         {/* ========================================================================= */}
         {activeTab === 'overview' && (
-          <div className="space-y-6 sm:space-y-8">
-            {/* 4 Metric Cards */}
-            <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
-              <div className="glass-card p-3.5 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C] truncate">Gross Revenue</span>
-                  <div className="grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-800 shrink-0">
-                    <IndianRupee className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <div className="space-y-8">
+            {adminWorld === 'crafts' ? (
+            <div className="rounded-[2rem] border border-[rgba(122,91,50,0.25)] bg-gradient-to-b from-[#FAF6EF] via-[#FCF9F4] to-[#F7F1E7] p-4 sm:p-6 shadow-xs space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(122,91,50,0.18)] pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#EFE8DC] text-[#7A5B32] border border-[rgba(122,91,50,0.25)] shrink-0">
+                    <Palette className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
+                      NP Atelier — Handmade Crafts
+                    </h3>
+                    <p className="text-xs text-[#5C4D3C]">
+                      Dedicated revenue, orders &amp; inventory accounting for Crafts Studio
+                    </p>
                   </div>
                 </div>
-                <p className="mt-2 sm:mt-3 font-tagline text-xl sm:text-3xl font-bold text-[#141210]">₹{metrics.totalSales.toFixed(0)}</p>
-                <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-emerald-700 truncate">Crafts &amp; Aquatics</p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('products')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(122,91,50,0.25)] bg-[#FCF9F4] px-4 py-2 text-xs font-bold text-[#7A5B32] hover:bg-[#EFE8DC] transition cursor-pointer"
+                >
+                  <span>Manage Crafts ({metrics.craftCount}) →</span>
+                </button>
               </div>
 
-              <div className="glass-card p-3.5 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C] truncate">Total Orders</span>
-                  <div className="grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-xl bg-amber-100 text-[#7A5B32] shrink-0">
-                    <PackageCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                </div>
-                <p className="mt-2 sm:mt-3 font-tagline text-xl sm:text-3xl font-bold text-[#141210]">{metrics.totalOrdersCount}</p>
-                <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-[#7A5B32] truncate">Direct fulfillment</p>
-              </div>
-
-              <div className="glass-card p-3.5 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C] truncate">Crafts Catalog</span>
-                  <div className="grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-xl bg-rose-100 text-rose-700 shrink-0">
-                    <Palette className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                </div>
-                <p className="mt-2 sm:mt-3 font-tagline text-xl sm:text-3xl font-bold text-[#141210]">{metrics.craftCount} Crafts</p>
-                <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-[#5C4D3C] truncate">Jewelry &amp; Decor</p>
-              </div>
-
-              <div className="glass-card p-3.5 sm:p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C] truncate">Aquatics</span>
-                  <div className="grid h-7 w-7 sm:h-8 sm:w-8 place-items-center rounded-xl bg-cyan-100 text-cyan-800 shrink-0">
-                    <Fish className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  </div>
-                </div>
-                <p className="mt-2 sm:mt-3 font-tagline text-xl sm:text-3xl font-bold text-[#141210]">{metrics.aquaticCount} Aquatics</p>
-                <p className="mt-0.5 sm:mt-1 text-[10px] sm:text-[11px] font-semibold text-cyan-700 truncate">Live fish &amp; tanks</p>
-              </div>
-            </div>
-
-            {/* Category Breakdown & Recent Orders Grid */}
-            <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-              {/* Category Distribution */}
-              <div className="glass-card p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-tagline text-xl font-bold text-[#141210]">Catalog Distribution by Category</h3>
-                  <span className="text-xs font-bold text-[#5C4D3C]">Total: {products.length} Items</span>
-                </div>
-
-                <div className="space-y-3.5">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-teal-800 border-b border-[rgba(122,91,50,0.18)] pb-1">
-                    Living Aquatics Categories ({allAquariumCategories.length})
-                  </p>
-                  {allAquariumCategories.map((cat) => {
-                    const count = products.filter((p: Product) => p.category === cat).length
-                    const pct = Math.round((count / products.length) * 100) || 0
-                    return (
-                      <div key={cat}>
-                        <div className="flex justify-between text-xs font-semibold">
-                          <span className="text-[#141210]">{cat}</span>
-                          <span className="text-cyan-800 font-bold">{count} items ({pct}%)</span>
-                        </div>
-                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] border border-cyan-800/20">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-600"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#7A5B32] border-b border-[rgba(122,91,50,0.18)] pb-1 pt-3">
-                    Artisan Crafts Categories ({allCraftCategories.length})
-                  </p>
-                  {allCraftCategories.map((cat) => {
-                    const count = products.filter((p: Product) => p.category === cat).length
-                    const pct = Math.round((count / products.length) * 100) || 0
-                    return (
-                      <div key={cat}>
-                        <div className="flex justify-between text-xs font-semibold">
-                          <span className="text-[#141210]">{cat}</span>
-                          <span className="text-[#7A5B32] font-bold">{count} items ({pct}%)</span>
-                        </div>
-                        <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] border border-[rgba(122,91,50,0.18)]">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#D4AF78] to-[#B68D52]"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Recent Orders List */}
-              <div className="glass-card p-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-tagline text-xl font-bold text-[#141210]">Recent Customer Orders</h3>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('orders')}
-                    className="text-xs font-bold text-[#7A5B32] hover:text-[#141210]"
-                  >
-                    View All ({orders.length})
-                  </button>
-                </div>
-
-                <div className="mt-4 space-y-3">
-                  {orders.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-[rgba(122,91,50,0.28)] bg-[#FAF6EF] p-6 text-center text-xs text-[#5C4D3C]">
-                      <Package className="mx-auto h-7 w-7 text-[#7A5B32]/60 mb-2" />
-                      <p className="font-semibold text-[#141210]">No customer orders yet</p>
-                      <p className="text-[11px] text-[#5C4D3C] mt-0.5">When buyers place orders, they will appear here in real-time.</p>
+              {/* Craft KPI Cards */}
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
+                <div className="glass-card p-4 sm:p-5 bg-[#FCF9F4]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Crafts Revenue</span>
+                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-amber-100 text-[#7A5B32]">
+                      <IndianRupee className="h-4 w-4" />
                     </div>
-                  ) : (
-                    orders.slice(0, 5).map((order: any) => (
-                      <div
-                        key={order.orderId}
-                        onClick={() => setSelectedOrder(order)}
-                        className="flex cursor-pointer items-center justify-between rounded-2xl border border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3 transition hover:bg-[#EFE8DC] hover:border-[rgba(122,91,50,0.42)]"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold text-[#141210]">{order.orderId}</span>
-                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-800">
-                              {order.status}
-                            </span>
-                          </div>
-                          <p className="mt-0.5 text-xs text-[#5C4D3C]">
-                            {order.customer?.fullName || 'Customer'} • {order.items?.length || 1} item(s)
-                          </p>
-                        </div>
+                  </div>
+                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">₹{metrics.craftSales.toFixed(0)}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#7A5B32]">Separate Craft Account</p>
+                </div>
 
-                        <div className="text-right">
-                          <span className="text-sm font-extrabold text-[#7A5B32]">₹{order.total?.toFixed(0)}</span>
-                          <p className="text-[10px] text-[#5C4D3C]">{order.date}</p>
+                <div className="glass-card p-4 sm:p-5 bg-[#FCF9F4]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Crafts Orders</span>
+                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-rose-100 text-rose-700">
+                      <PackageCheck className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.craftOrdersCount}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#5C4D3C]">Craft fulfillment</p>
+                </div>
+
+                <div className="glass-card p-4 sm:p-5 bg-[#FCF9F4]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Crafts Catalog</span>
+                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#EFE8DC] text-[#7A5B32]">
+                      <Palette className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.craftCount} Crafts</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[#5C4D3C]">{allCraftCategories.length} Categories</p>
+                </div>
+              </div>
+
+              {/* Craft Categories & Craft Recent Orders */}
+              <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+                <div className="glass-card p-5 bg-[#FCF9F4]">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+                      Crafts Category Distribution
+                    </h4>
+                    <span className="text-xs font-bold text-[#7A5B32]">{metrics.craftCount} Items</span>
+                  </div>
+                  <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1 sidebar-scroller">
+                    {allCraftCategories.map((cat) => {
+                      const count = products.filter((p: Product) => p.category === cat).length
+                      const pct = metrics.craftCount > 0 ? Math.round((count / metrics.craftCount) * 100) : 0
+                      return (
+                        <div key={cat}>
+                          <div className="flex justify-between text-xs font-semibold">
+                            <span className="text-[#141210]">{cat}</span>
+                            <span className="text-[#7A5B32] font-bold">{count} items ({pct}%)</span>
+                          </div>
+                          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] border border-[rgba(122,91,50,0.18)]">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#D4AF78] to-[#B68D52]"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
                         </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="glass-card p-5 bg-[#FCF9F4]">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+                      Recent Crafts Orders
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('orders')}
+                      className="text-xs font-bold text-[#7A5B32] hover:text-[#141210] cursor-pointer"
+                    >
+                      View All ({metrics.craftOrdersCount})
+                    </button>
+                  </div>
+                  <div className="space-y-2.5">
+                    {metrics.craftOrders.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-[rgba(122,91,50,0.28)] bg-[#FAF6EF] p-6 text-center text-xs text-[#5C4D3C]">
+                        <Package className="mx-auto h-6 w-6 text-[#7A5B32]/60 mb-1.5" />
+                        <p className="font-semibold text-[#141210]">No craft orders yet</p>
                       </div>
-                    ))
-                  )}
+                    ) : (
+                      metrics.craftOrders.slice(0, 4).map((order: any) => (
+                        <div
+                          key={order.orderId}
+                          onClick={() => setSelectedOrder(order)}
+                          className="flex cursor-pointer items-center justify-between rounded-2xl border border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3 transition hover:bg-[#EFE8DC]"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-bold text-[#141210]">{order.orderId}</span>
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-bold text-[#7A5B32]">
+                                {order.status}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-xs text-[#5C4D3C]">
+                              {order.customer?.fullName || 'Customer'} • {order.items?.length || 1} item(s)
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-sm font-extrabold text-[#7A5B32]">₹{order.total?.toFixed(0)}</span>
+                            <p className="text-[10px] text-[#5C4D3C]">{order.date}</p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
+            ) : (
+            <div className="rounded-[2rem] border border-cyan-600/30 bg-gradient-to-b from-cyan-50/70 via-[#FCF9F4] to-teal-50/40 p-4 sm:p-6 shadow-xs space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-600/20 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-100 text-cyan-800 border border-cyan-600/25 shrink-0">
+                    <Fish className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
+                      Acquario Tropicale — Fish &amp; Aquatics
+                    </h3>
+                    <p className="text-xs text-[#5C4D3C]">
+                      Dedicated revenue, orders &amp; live inventory accounting for Aquatics Division
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('products')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-cyan-600/30 bg-white px-4 py-2 text-xs font-bold text-cyan-800 hover:bg-cyan-50 transition cursor-pointer"
+                >
+                  <span>Manage Fish &amp; Aquatics ({metrics.aquaticCount}) →</span>
+                </button>
+              </div>
+
+              {/* Aquatic KPI Cards */}
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
+                <div className="glass-card p-4 sm:p-5 bg-white/90 border-cyan-600/20">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Aquatics Revenue</span>
+                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-800">
+                      <IndianRupee className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">₹{metrics.aquaticSales.toFixed(0)}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-cyan-700">Separate Aquatic Account</p>
+                </div>
+
+                <div className="glass-card p-4 sm:p-5 bg-white/90 border-cyan-600/20">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Aquatics Orders</span>
+                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-cyan-100 text-cyan-800">
+                      <PackageCheck className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.aquaticOrdersCount}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-cyan-700">Live oxygen dispatch</p>
+                </div>
+
+                <div className="glass-card p-4 sm:p-5 bg-white/90 border-cyan-600/20">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Aquatics Catalog</span>
+                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-teal-100 text-teal-800">
+                      <Fish className="h-4 w-4" />
+                    </div>
+                  </div>
+                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.aquaticCount} Aquatics</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-teal-700">{allAquariumCategories.length} Categories</p>
+                </div>
+              </div>
+
+              {/* Aquatic Categories & Aquatic Recent Orders */}
+              <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+                <div className="glass-card p-5 bg-white/90 border-cyan-600/20">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+                      Aquatics Category Distribution
+                    </h4>
+                    <span className="text-xs font-bold text-cyan-800">{metrics.aquaticCount} Items</span>
+                  </div>
+                  <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1 sidebar-scroller">
+                    {allAquariumCategories.map((cat) => {
+                      const count = products.filter((p: Product) => p.category === cat).length
+                      const pct = metrics.aquaticCount > 0 ? Math.round((count / metrics.aquaticCount) * 100) : 0
+                      return (
+                        <div key={cat}>
+                          <div className="flex justify-between text-xs font-semibold">
+                            <span className="text-[#141210]">{cat}</span>
+                            <span className="text-cyan-800 font-bold">{count} items ({pct}%)</span>
+                          </div>
+                          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] border border-cyan-800/20">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-600"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                <div className="glass-card p-5 bg-white/90 border-cyan-600/20">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+                      Recent Aquatics Orders
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('orders')}
+                      className="text-xs font-bold text-cyan-800 hover:text-[#141210] cursor-pointer"
+                    >
+                      View All ({metrics.aquaticOrdersCount})
+                    </button>
+                  </div>
+                  <div className="space-y-2.5">
+                    {metrics.aquaticOrders.length === 0 ? (
+                      <div className="rounded-2xl border border-dashed border-cyan-600/30 bg-cyan-50/40 p-6 text-center text-xs text-[#5C4D3C]">
+                        <Fish className="mx-auto h-6 w-6 text-cyan-700/60 mb-1.5" />
+                        <p className="font-semibold text-[#141210]">No aquatic orders yet</p>
+                      </div>
+                    ) : (
+                      metrics.aquaticOrders.slice(0, 4).map((order: any) => (
+                        <div
+                          key={order.orderId}
+                          onClick={() => setSelectedOrder(order)}
+                          className="flex cursor-pointer items-center justify-between rounded-2xl border border-cyan-600/20 bg-cyan-50/40 p-3 transition hover:bg-cyan-50"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-bold text-[#141210]">{order.orderId}</span>
+                              <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-[9px] font-bold text-cyan-800">
+                                {order.status}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-xs text-[#5C4D3C]">
+                              {order.customer?.fullName || 'Customer'} • {order.items?.length || 1} item(s)
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-sm font-extrabold text-cyan-800">₹{order.total?.toFixed(0)}</span>
+                            <p className="text-[10px] text-[#5C4D3C]">{order.date}</p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+            )}
           </div>
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 2A / 2B: SEPARATE CRAFTS & FISH/AQUATICS CATALOG SECTIONS */}
+        {/* TAB 2: CATALOG SECTION (STRICTLY SCOPED TO ACTIVE ADMIN WORLD) */}
         {/* ========================================================================= */}
-        {(activeTab === 'crafts' || activeTab === 'aquatics') && (
+        {activeTab === 'products' && (
           <div className="space-y-6">
             {/* Dedicated Department Banner */}
             <div
               className={`glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
-                activeTab === 'aquatics'
+                adminWorld === 'aquarium'
                   ? 'border-cyan-600/30 bg-gradient-to-r from-cyan-50/70 via-[#FCF9F4] to-teal-50/60'
                   : 'border-[rgba(122,91,50,0.25)] bg-gradient-to-r from-[#FAF6EF] via-[#FCF9F4] to-[#F4ECE0]'
               }`}
@@ -1017,21 +1275,21 @@ export default function AdminPage() {
               <div className="flex items-center gap-3">
                 <div
                   className={`grid h-11 w-11 place-items-center rounded-2xl shrink-0 ${
-                    activeTab === 'aquatics'
+                    adminWorld === 'aquarium'
                       ? 'bg-cyan-100 text-cyan-800 border border-cyan-600/25'
                       : 'bg-[#EFE8DC] text-[#7A5B32] border border-[rgba(122,91,50,0.25)]'
                   }`}
                 >
-                  {activeTab === 'aquatics' ? <Fish className="h-5 w-5" /> : <Palette className="h-5 w-5" />}
+                  {adminWorld === 'aquarium' ? <Fish className="h-5 w-5" /> : <Palette className="h-5 w-5" />}
                 </div>
                 <div>
                   <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
-                    {activeTab === 'aquatics'
+                    {adminWorld === 'aquarium'
                       ? 'Acquario Tropicale — Fish & Aquatics Catalog'
                       : 'NP Atelier — Handmade Crafts Catalog'}
                   </h3>
                   <p className="text-xs text-[#5C4D3C]">
-                    {activeTab === 'aquatics'
+                    {adminWorld === 'aquarium'
                       ? `Manage live exotic fish, aquascaping plants, and rimless tanks (${metrics.aquaticCount} items)`
                       : `Manage handmade jewelry, botanical resin art, candles, and decor (${metrics.craftCount} items)`}
                   </p>
@@ -1041,7 +1299,7 @@ export default function AdminPage() {
                 type="button"
                 onClick={() =>
                   openAddProductModal(
-                    activeTab === 'aquatics' ? 'aquarium' : 'crafts',
+                    adminWorld,
                     productCategory !== 'All' ? productCategory : undefined
                   )
                 }
@@ -1049,7 +1307,7 @@ export default function AdminPage() {
               >
                 <Plus className="h-4 w-4" />
                 <span>
-                  {activeTab === 'aquatics' ? 'Add Fish / Aquatic' : 'Add Craft Item'}
+                  {adminWorld === 'aquarium' ? 'Add Fish / Aquatic' : 'Add Craft Item'}
                 </span>
               </button>
             </div>
@@ -1062,7 +1320,7 @@ export default function AdminPage() {
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                   placeholder={
-                    activeTab === 'aquatics'
+                    adminWorld === 'aquarium'
                       ? 'Search fish, plants, tanks, or water specs...'
                       : 'Search crafts by title, material, or category...'
                   }
@@ -1078,9 +1336,9 @@ export default function AdminPage() {
                   className="h-10 w-full sm:w-auto rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-bold text-[#141210] outline-none shadow-xs"
                 >
                   <option value="All">
-                    All {activeTab === 'aquatics' ? 'Aquatic' : 'Craft'} Categories
+                    All {adminWorld === 'aquarium' ? 'Aquatic' : 'Craft'} Categories
                   </option>
-                  {(activeTab === 'aquatics' ? allAquariumCategories : allCraftCategories).map((c) => (
+                  {(adminWorld === 'aquarium' ? allAquariumCategories : allCraftCategories).map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -1103,7 +1361,7 @@ export default function AdminPage() {
                     : 'bg-[#FCF9F4] border border-[rgba(122,91,50,0.22)] text-[#5C4D3C] hover:bg-[#EFE8DC] hover:text-[#141210]'
                 }`}
               >
-                All ({products.length})
+                All ({adminWorld === 'aquarium' ? metrics.aquaticCount : metrics.craftCount})
               </button>
               {(productDepartment === 'crafts'
                 ? allCraftCategories
@@ -2644,16 +2902,20 @@ export default function AdminPage() {
         {/* ========================================================================= */}
         {/* TAB 4: ORDERS & FULFILLMENT */}
         {/* ========================================================================= */}
-        {activeTab === 'orders' && (
+        {activeTab === 'orders' && (() => {
+          const activeWorldOrders = adminWorld === 'aquarium' ? metrics.aquaticOrders : metrics.craftOrders
+          return (
           <div className="space-y-4 sm:space-y-6">
             <div className="glass-card overflow-hidden">
               <div className="border-b border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
-                    All Customer Orders ({orders.length})
+                    {adminWorld === 'aquarium' ? 'Aquatic Orders' : 'Craft Orders'} ({activeWorldOrders.length})
                   </h3>
                   <p className="text-[11px] sm:text-xs text-[#5C4D3C]">
-                    Manage craft packing, oxygenated aquatic bagging, and shipment tracking
+                    {adminWorld === 'aquarium'
+                      ? 'Manage oxygenated aquatic bagging, live transit & aquarium shipments'
+                      : 'Manage handmade craft packing, custom pieces & courier tracking'}
                   </p>
                 </div>
                 <button
@@ -2677,16 +2939,18 @@ export default function AdminPage() {
 
               {/* Mobile View: Dedicated Luxury Order Cards (md:hidden) */}
               <div className="block md:hidden divide-y divide-[rgba(122,91,50,0.14)]">
-                {orders.length === 0 ? (
+                {activeWorldOrders.length === 0 ? (
                   <div className="p-8 text-center text-[#5C4D3C]">
                     <Package className="mx-auto h-8 w-8 text-[#7A5B32]/60 mb-2" />
-                    <p className="font-tagline text-sm font-bold text-[#141210]">No Customer Orders Yet</p>
+                    <p className="font-tagline text-sm font-bold text-[#141210]">
+                      No {adminWorld === 'aquarium' ? 'Aquatic' : 'Craft'} Orders Yet
+                    </p>
                     <p className="text-[11px] text-[#5C4D3C] mt-1">
                       Live orders placed by buyers on the store will appear here in real time.
                     </p>
                   </div>
                 ) : (
-                  orders.map((order: any) => {
+                  activeWorldOrders.map((order: any) => {
                     const hasAquatics = order.items?.some(
                       (i: any) => i.department === 'aquarium' || aquariumCategories.includes(i.category)
                     )
@@ -2770,18 +3034,20 @@ export default function AdminPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[rgba(122,91,50,0.14)]">
-                    {orders.length === 0 ? (
+                    {activeWorldOrders.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="p-12 text-center text-[#5C4D3C]">
                           <Package className="mx-auto h-10 w-10 text-[#7A5B32]/60 mb-2" />
-                          <p className="font-tagline text-base font-bold text-[#141210]">No Customer Orders Yet</p>
+                          <p className="font-tagline text-base font-bold text-[#141210]">
+                            No {adminWorld === 'aquarium' ? 'Aquatic' : 'Craft'} Orders Yet
+                          </p>
                           <p className="text-xs text-[#5C4D3C] mt-1">
                             Live orders placed by buyers on the store will appear here in real time.
                           </p>
                         </td>
                       </tr>
                     ) : (
-                      orders.map((order: any) => {
+                      activeWorldOrders.map((order: any) => {
                         const hasAquatics = order.items?.some(
                           (i: any) => i.department === 'aquarium' || aquariumCategories.includes(i.category)
                         )
@@ -2844,7 +3110,8 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
-        )}
+          )
+        })()}
 
         {/* ========================================================================= */}
         {/* TAB 5: PROMOS & COUPONS */}
