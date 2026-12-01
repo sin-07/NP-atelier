@@ -54,7 +54,13 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://npatelier.in'
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : 'https://npatelier.in')
 const LOGO_URL =
   'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg'
 const HERO_OG_IMAGE =
