@@ -15,6 +15,7 @@ import {
 import { WhatsAppIcon } from './Icons'
 import { useUIModals } from '../context/UIModalContext'
 import { useMarketplace } from '../context/MarketplaceContext'
+import { getSavedShippingAddress } from '../utils/addressStorage'
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
 import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
 
@@ -93,8 +94,8 @@ export default function ProductQuickViewModal() {
   const formattedPrice = !isNaN(numericVal)
     ? `${curr}${numericVal.toLocaleString('en-IN')}`
     : rawPriceStr.startsWith(curr)
-    ? rawPriceStr
-    : `${curr}${rawPriceStr}`
+      ? rawPriceStr
+      : `${curr}${rawPriceStr}`
 
   const rawOrig = (quickViewProduct as any)?.originalPrice
   const origNumericVal = rawOrig != null ? parseFloat(String(rawOrig).replace(/[^0-9.]/g, '')) : null
@@ -102,10 +103,10 @@ export default function ProductQuickViewModal() {
     origNumericVal && !isNaN(origNumericVal)
       ? `${curr}${origNumericVal.toLocaleString('en-IN')}`
       : rawOrig != null
-      ? String(rawOrig).startsWith(curr)
-        ? String(rawOrig)
-        : `${curr}${rawOrig}`
-      : null
+        ? String(rawOrig).startsWith(curr)
+          ? String(rawOrig)
+          : `${curr}${rawOrig}`
+        : null
 
   const discountPercent =
     origNumericVal && numericVal && origNumericVal > numericVal
@@ -149,6 +150,7 @@ export default function ProductQuickViewModal() {
       }
     }
 
+    const savedAddr = getSavedShippingAddress()
     const waMessage = buildSingleProductWhatsAppMessage({
       storeName,
       title: quickViewProduct.title,
@@ -159,6 +161,13 @@ export default function ProductQuickViewModal() {
       image: quickViewProduct.image,
       description: quickViewProduct.description,
       orderId: orderRef,
+      customerName: user?.name || savedAddr?.fullName,
+      customerPhone: user?.phone || savedAddr?.phone,
+      customerEmail: user?.email || savedAddr?.email,
+      streetAddress: user?.address || savedAddr?.address,
+      city: user?.city || savedAddr?.city,
+      state: user?.state || savedAddr?.state,
+      pincode: user?.pincode || savedAddr?.zip,
     })
 
     sendWhatsAppOrder({
@@ -312,11 +321,10 @@ export default function ProductQuickViewModal() {
                         key={tab.id}
                         type="button"
                         onClick={() => setActiveTab(tab.id as any)}
-                        className={`border-b-2 px-3 py-2 text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                          activeTab === tab.id
-                            ? 'border-[#7A5B32] text-[#7A5B32]'
-                            : 'border-transparent text-[#5C4D3C] hover:text-[#141210]'
-                        }`}
+                        className={`border-b-2 px-3 py-2 text-xs font-bold transition whitespace-nowrap cursor-pointer ${activeTab === tab.id
+                          ? 'border-[#7A5B32] text-[#7A5B32]'
+                          : 'border-transparent text-[#5C4D3C] hover:text-[#141210]'
+                          }`}
                       >
                         {tab.label}
                       </button>
@@ -485,9 +493,8 @@ export default function ProductQuickViewModal() {
                       type="button"
                       aria-label="Save to wishlist"
                       onClick={() => toggleWishlist(targetId)}
-                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#6D5738]/30 bg-[#F5F0E8] text-[#141210] transition cursor-pointer active:scale-95 ${
-                        isSaved ? 'border-rose-400 text-rose-500' : 'hover:border-[#B68D52]'
-                      }`}
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#6D5738]/30 bg-[#F5F0E8] text-[#141210] transition cursor-pointer active:scale-95 ${isSaved ? 'border-rose-400 text-rose-500' : 'hover:border-[#B68D52]'
+                        }`}
                     >
                       <Heart className={`h-4 w-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} />
                     </button>

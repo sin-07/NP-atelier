@@ -4,6 +4,7 @@ import { Eye, Heart, MessageCircle, Minus, Plus, ShoppingBag, Star, Sparkles } f
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
 import { Product } from '../data/products'
 import { useMarketplace } from '../context/MarketplaceContext'
+import { getSavedShippingAddress } from '../utils/addressStorage'
 import { useUIModals } from '../context/UIModalContext'
 import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
 
@@ -181,6 +182,7 @@ function ProductCard({
       }
     }
 
+    const savedAddr = getSavedShippingAddress()
     const waMessage = buildSingleProductWhatsAppMessage({
       storeName,
       title: product.title,
@@ -192,6 +194,13 @@ function ProductCard({
       isComingSoon: isCardComingSoon,
       description: product.description,
       orderId: orderRef,
+      customerName: user?.name || savedAddr?.fullName,
+      customerPhone: user?.phone || savedAddr?.phone,
+      customerEmail: user?.email || savedAddr?.email,
+      streetAddress: user?.address || savedAddr?.address,
+      city: user?.city || savedAddr?.city,
+      state: user?.state || savedAddr?.state,
+      pincode: user?.pincode || savedAddr?.zip,
     })
     sendWhatsAppOrder({
       phone: targetPhone,

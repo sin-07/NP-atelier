@@ -1,6 +1,7 @@
 /**
  * WhatsApp Order & Image Integration Utility for NP Atelier
- * Formats rich order messages and handles photo sharing / links for WhatsApp
+ * Formats rich, well-structured order messages with full shipping address
+ * and shares product images directly without raw Cloudinary URLs.
  */
 
 export function getAbsoluteImageUrl(imgSrc?: string): string {
@@ -16,7 +17,44 @@ export function getAbsoluteImageUrl(imgSrc?: string): string {
   return clean
 }
 
-export interface SingleProductOrderParams {
+export interface StructuredAddressParams {
+  customerName?: string
+  customerPhone?: string
+  customerEmail?: string
+  streetAddress?: string
+  city?: string
+  state?: string
+  pincode?: string
+  deliveryRegion?: string
+  customerAddress?: string
+}
+
+function buildStructuredAddressBlock(params: StructuredAddressParams): string {
+  const lines: string[] = []
+
+  if (params.customerName) lines.push(`• *Name:* ${params.customerName}`)
+  if (params.customerPhone) lines.push(`• *Mobile:* ${params.customerPhone}`)
+  if (params.customerEmail && params.customerEmail !== 'patron@npatelier.in') {
+    lines.push(`• *Email:* ${params.customerEmail}`)
+  }
+
+  const hasStructured = Boolean(params.streetAddress || params.city || params.state || params.pincode)
+  if (hasStructured) {
+    if (params.streetAddress) lines.push(`• *Street Address:* ${params.streetAddress}`)
+    if (params.city) lines.push(`• *City:* ${params.city}`)
+    if (params.state) lines.push(`• *State:* ${params.state}`)
+    if (params.pincode) lines.push(`• *PIN Code:* ${params.pincode}`)
+    if (params.deliveryRegion) lines.push(`• *Delivery Zone:* ${params.deliveryRegion} Zone`)
+  } else if (params.customerAddress) {
+    lines.push(`• *Delivery Address:* ${params.customerAddress}`)
+  } else {
+    lines.push(`• *Delivery Address:* Will share in chat`)
+  }
+
+  return lines.join('\n')
+}
+
+export interface SingleProductOrderParams extends StructuredAddressParams {
   storeName?: string
   contactPhone?: string
   orderId?: string
@@ -33,7 +71,6 @@ export interface SingleProductOrderParams {
 export function buildSingleProductWhatsAppMessage(params: SingleProductOrderParams): string {
   const store = params.storeName || 'NP Atelier'
   const qty = params.quantity && params.quantity > 1 ? params.quantity : 1
-  const imgUrl = getAbsoluteImageUrl(params.image)
   const dept = params.department === 'aquarium' ? 'Exotic Aquatics (Acquario Tropicale)' : 'Artisan Handmade Crafts'
 
   if (params.isComingSoon) {
@@ -42,26 +79,30 @@ ${params.orderId ? `*Inquiry Ref:* #${params.orderId}\n` : ''}*Store:* ${store}
 *Item:* ${params.title}
 *Price:* ${params.price}
 *Department:* ${dept}
-${imgUrl ? `📸 *Product Photo:* ${imgUrl}\n` : ''}
+
 _Hi ${store}, please notify me when "${params.title}" launches and becomes available for order!_`
   }
 
+  const addressBlock = buildStructuredAddressBlock(params)
+
   return `*✦ NEW PRODUCT ORDER ✦*
 ${params.orderId ? `*Order Reference:* #${params.orderId}\n` : ''}*Store:* ${store}
-*Item:* ${params.title}
-*Price:* ${params.price}${qty > 1 ? ` (Qty: ${qty})` : ''}
-*Category:* ${params.category || 'Handmade Craft'}
-*Department:* ${dept}
-${imgUrl ? `📸 *Product Photo Preview:* ${imgUrl}\n` : ''}
+
+*ORDERED ITEM:*
+• *Product:* ${params.title}
+• *Price:* ${params.price}${qty > 1 ? ` (Qty: ${qty})` : ''}
+• *Category:* ${params.category || 'Handmade Craft'}
+• *Department:* ${dept}
+
+*CUSTOMER & DELIVERY ADDRESS:*
+${addressBlock}
+
 _Hi ${store}, I would like to order this item directly${params.orderId ? ` (Ref: #${params.orderId})` : ''}. Please confirm availability & dispatch tracking details!_`
 }
 
-export interface MultiItemCartOrderParams {
+export interface MultiItemCartOrderParams extends StructuredAddressParams {
   storeName?: string
   orderId?: string
-  customerName?: string
-  customerPhone?: string
-  customerAddress?: string
   cartItems: Array<{
     title: string
     quantity: number
@@ -89,30 +130,24 @@ export function buildCartWhatsAppMessage(params: MultiItemCartOrderParams): stri
             item.customization.personalization ? ` / "${item.customization.personalization}"` : ''
           }]`
         : ''
-      const photoUrl = getAbsoluteImageUrl(item.image)
-      return `${idx + 1}. *${item.title}* x ${item.quantity} (${item.price})${customText}${
-        photoUrl ? `\n   📸 Photo: ${photoUrl}` : ''
-      }`
+      return `${idx + 1}. *${item.title}* x ${item.quantity} (${item.price})${customText}`
     })
-    .join('\n\n')
+    .join('\n')
 
   const discountText =
     params.discountAmount && params.discountAmount > 0
       ? `• *Discount:* -₹${params.discountAmount.toFixed(0)} (${params.couponCode || 'COUPON'})\n`
       : ''
 
-  const custName = params.customerName || 'Customer'
-  const custPhone = params.customerPhone ? `• *Mobile:* ${params.customerPhone}\n` : ''
-  const custAddr = params.customerAddress || 'Will provide in WhatsApp chat'
+  const addressBlock = buildStructuredAddressBlock(params)
 
   return `*✦ NEW WHATSAPP ORDER ✦*
 *Store:* ${store}
 *Order Reference:* #${ref}
 *Date:* ${dateStr}
 
-*CUSTOMER DETAILS:*
-• *Name:* ${custName}
-${custPhone}• *Delivery Address:* ${custAddr}
+*CUSTOMER & DELIVERY ADDRESS:*
+${addressBlock}
 
 *ORDERED ITEMS (${params.cartItems.length}):*
 ${itemsList}
@@ -121,15 +156,15 @@ ${itemsList}
 • *Items Subtotal:* ₹${params.subtotal.toFixed(0)}
 ${discountText}• *Courier Shipping:* ₹${(params.shippingCost || 0).toFixed(0)}
 • *Total Payable:* ₹${params.total.toFixed(0)}
-• *Payment Mode:* ${params.paymentMethod || 'WhatsApp Order Confirmation (Pay on Delivery / UPI)'}
+• *Payment Mode:* ${params.paymentMethod || 'Pay on Delivery (Cash on Delivery / UPI)'}
 
 _Please confirm my order, product availability, and dispatch tracking details!_`
 }
 
 /**
  * Triggers WhatsApp share:
- * - On supported mobile browsers, attempts native Web Share API with the real image file
- * - Falls back seamlessly to wa.me with rich image link preview
+ * - Attempts native Web Share API with the actual product image file directly (no raw Cloudinary URL)
+ * - Falls back seamlessly to wa.me with clean structured order & address details
  */
 export async function sendWhatsAppOrder({
   phone,
@@ -145,7 +180,7 @@ export async function sendWhatsAppOrder({
   const cleanPhone = phone.replace(/[^0-9]/g, '') || '919341297124'
   const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
 
-  // 1. Mobile file share attempt via Web Share API
+  // 1. Direct image file share via Web Share API (works on mobile & supported desktop browsers)
   if (
     typeof navigator !== 'undefined' &&
     typeof window !== 'undefined' &&
@@ -154,36 +189,30 @@ export async function sendWhatsAppOrder({
     imageUrl
   ) {
     try {
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-      if (isMobile) {
-        const fullUrl = getAbsoluteImageUrl(imageUrl)
-        const response = await fetch(fullUrl, { mode: 'cors' })
-        if (response.ok) {
-          const blob = await response.blob()
-          const file = new File([blob], imageFilename, {
-            type: blob.type || 'image/jpeg',
+      const fullUrl = getAbsoluteImageUrl(imageUrl)
+      const response = await fetch(fullUrl, { mode: 'cors' })
+      if (response.ok) {
+        const blob = await response.blob()
+        const mimeType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
+        const file = new File([blob], imageFilename, { type: mimeType })
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            text: message,
+            title: 'NP Atelier Order',
           })
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              text: message,
-              title: 'NP Atelier Order',
-            })
-            return true
-          }
+          return true
         }
       }
     } catch (err: any) {
       if (err?.name === 'AbortError') {
-        // User closed native share sheet intentionally
         return false
       }
-      // On CORS failure or Web Share rejection, fall through to wa.me
-      console.warn('Native file share skipped, using direct WhatsApp link:', err)
+      console.warn('Direct image file share unavailable, falling back to WhatsApp link:', err)
     }
   }
 
-  // 2. Direct WhatsApp URL fallback with rich photo preview
+  // 2. Direct WhatsApp URL fallback with structured order & address
   if (typeof window !== 'undefined') {
     window.open(waUrl, '_blank')
   }
