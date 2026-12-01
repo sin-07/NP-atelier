@@ -13,7 +13,7 @@ const FEATURED_MAKERS = [
     studioTag: 'NP Atelier Craft Studio',
     experience: 'Founder & Creator',
     location: 'India',
-    image: '/makers/punam-kumari.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108782/atelier_craft_marketplace/maker_punam-kumari.jpg',
     bio: 'Visionary behind NP Atelier—handcrafting pressed-flower resin keepsakes, floral heart charms, keychains, glowing botanical candles, and signature DIY craft kits. Balancing craft business and teaching with family, wellness, and big dreams, she pours care into every handmade creation.',
     quote:
       'Dream Big… Create More… Be Happy — create with love, stay grateful always, and spread positivity through every handmade piece.',
@@ -28,7 +28,7 @@ const FEATURED_MAKERS = [
     studioTag: 'Acquario Tropicale & Nature Systems',
     experience: 'Co-Founder & Aquarist',
     location: 'India',
-    image: '/makers/s-nandan-verma.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108783/atelier_craft_marketplace/maker_s-nandan-verma.jpg',
     bio: 'Biology, zoology & environmental science educator (M.Sc., Patna) and creator of RAVEN. Cultivates filterless 135L Walstad ecosystems, 90L shrimp & Corydoras indoor tubs, live microfauna cultures (Daphnia & Moina), plant propagation, and Selaginella moss terrariums.',
     quote:
       'Curiosity + Discipline = Freedom — small things make big worlds when you teach, explore, and build from darkness to light.',

@@ -80,7 +80,7 @@ const AQUARIO_STAGE_DROPS: Record<StageTabKey, StageShowcase> = {
       category: 'Live Freshwater Fish',
       price: '₹2,999',
       badge: 'Captive Bred',
-      image: '/products/royal-discus-aquarium.jpg',
+      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg',
     },
     companion: {
       title: 'Neon Blue Dwarf Gourami Trio',
@@ -88,7 +88,7 @@ const AQUARIO_STAGE_DROPS: Record<StageTabKey, StageShowcase> = {
       category: 'Live Freshwater Fish',
       price: '₹549',
       badge: 'Live Guarantee',
-      image: '/products/acquario-dwarf-gourami.jpg',
+      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052188/atelier_craft_marketplace/acquario-dwarf-gourami.jpg',
     },
     telemetry: {
       heading: 'Acclimation Chemistry',
@@ -106,7 +106,7 @@ const AQUARIO_STAGE_DROPS: Record<StageTabKey, StageShowcase> = {
       category: 'Aquariums & Nano Tanks',
       price: '₹4,499',
       badge: '91% Clarity',
-      image: '/products/acquario-rimless-tank.jpg',
+      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052193/atelier_craft_marketplace/acquario-rimless-tank.jpg',
     },
     companion: {
       title: 'Ocellaris Clownfish Bonded Pair',
@@ -132,7 +132,7 @@ const AQUARIO_STAGE_DROPS: Record<StageTabKey, StageShowcase> = {
       category: 'Live Aquatic Plants & Aquascaping',
       price: '₹799',
       badge: 'No CO2 Needed',
-      image: '/products/acquario-planted-bonsai.jpg',
+      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052191/atelier_craft_marketplace/acquario-planted-bonsai.jpg',
     },
     companion: {
       title: 'Samurai Koi Halfmoon Betta',
@@ -279,7 +279,7 @@ export default function AcquarioTropicale() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/55 pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <img
-              src="/acquario-tropicale-logo.jpg"
+              src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108781/atelier_craft_marketplace/acquario-tropicale-logo.jpg"
               alt="Acquario Tropicale Crest"
               className="h-6 w-6 rounded-full border border-emerald-500/50 object-cover scale-110 shadow-xs"
             />

@@ -40,12 +40,44 @@ const FAQS = [
 
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0)
+  const [showContactForm, setShowContactForm] = useState(false)
+  const [contactForm, setContactForm] = useState({ name: '', email: '', phone: '', message: '' })
+  const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const { containerRef } = useGsapReveal({
     selector: '.gsap-faq-item',
     stagger: 0.035,
     yOffset: 12,
     duration: 0.35,
   })
+
+  const handleInquirySubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) return
+    setContactStatus('sending')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...contactForm,
+          subject: 'Website FAQ Concierge Inquiry',
+        }),
+      })
+      const data = await res.json()
+      if (data?.success) {
+        setContactStatus('sent')
+        setContactForm({ name: '', email: '', phone: '', message: '' })
+        setTimeout(() => {
+          setShowContactForm(false)
+          setContactStatus('idle')
+        }, 3000)
+      } else {
+        setContactStatus('error')
+      }
+    } catch {
+      setContactStatus('error')
+    }
+  }
 
   return (
     <section ref={containerRef} className="section-shell py-16 sm:py-24">
@@ -132,7 +164,69 @@ export default function FaqSection() {
               <Mail className="h-4 w-4 text-[#7A5B32]" />
               <span>npatelierindia@gmail.com</span>
             </a>
+            <button
+              type="button"
+              onClick={() => setShowContactForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#141210] text-[#D4AF78] border border-[#8C6D46]/30 px-4 py-2 shadow-xs hover:bg-[#2A2520] transition cursor-pointer"
+            >
+              <Mail className="h-4 w-4 text-[#D4AF78]" />
+              <span>{showContactForm ? 'Close Form' : 'Send Direct Inquiry'}</span>
+            </button>
           </div>
+
+          {showContactForm && (
+            <form onSubmit={handleInquirySubmit} className="mt-5 space-y-3 border-t border-[#8C6D46]/20 pt-4 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  placeholder="Your Name *"
+                  value={contactForm.name}
+                  onChange={(e) => setContactForm((p) => ({ ...p, name: e.target.value }))}
+                  className="w-full rounded-xl border border-[#8C6D46]/25 bg-[#FAF6EE] px-3 py-2 text-xs text-[#141210] outline-none focus:border-[#B8925A]"
+                />
+                <input
+                  type="email"
+                  required
+                  placeholder="Your Email *"
+                  value={contactForm.email}
+                  onChange={(e) => setContactForm((p) => ({ ...p, email: e.target.value }))}
+                  className="w-full rounded-xl border border-[#8C6D46]/25 bg-[#FAF6EE] px-3 py-2 text-xs text-[#141210] outline-none focus:border-[#B8925A]"
+                />
+              </div>
+              <input
+                type="tel"
+                placeholder="Phone / WhatsApp (Optional)"
+                value={contactForm.phone}
+                onChange={(e) => setContactForm((p) => ({ ...p, phone: e.target.value }))}
+                className="w-full rounded-xl border border-[#8C6D46]/25 bg-[#FAF6EE] px-3 py-2 text-xs text-[#141210] outline-none focus:border-[#B8925A]"
+              />
+              <textarea
+                required
+                rows={3}
+                placeholder="Tell us about your custom craft or aquatic inquiry..."
+                value={contactForm.message}
+                onChange={(e) => setContactForm((p) => ({ ...p, message: e.target.value }))}
+                className="w-full rounded-xl border border-[#8C6D46]/25 bg-[#FAF6EE] px-3 py-2 text-xs text-[#141210] outline-none focus:border-[#B8925A]"
+              />
+              <div className="flex items-center justify-between gap-2">
+                {contactStatus === 'sent' && (
+                  <span className="text-xs font-bold text-emerald-700">✓ Inquiry emailed to our studio!</span>
+                )}
+                {contactStatus === 'error' && (
+                  <span className="text-xs font-bold text-rose-600">Could not send email. Please try WhatsApp.</span>
+                )}
+                {contactStatus !== 'sent' && contactStatus !== 'error' && <span />}
+                <button
+                  type="submit"
+                  disabled={contactStatus === 'sending'}
+                  className="rounded-full bg-[#D4AF78] px-5 py-2 text-xs font-bold text-[#141210] hover:bg-[#E5C18A] transition disabled:opacity-60"
+                >
+                  {contactStatus === 'sending' ? 'Sending...' : 'Send Email'}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>

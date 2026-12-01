@@ -839,7 +839,7 @@ function ProfileContent() {
                           className="flex items-center gap-3 rounded-2xl bg-[#FAF6EF] p-3 border border-[rgba(122,91,50,0.2)]"
                         >
                           <img
-                            src={item.image || '/products/ceramic-mug.jpg'}
+                            src={item.image || 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052208/atelier_craft_marketplace/ceramic-mug.jpg'}
                             alt={item.title}
                             className="h-14 w-14 rounded-xl object-cover border border-[rgba(122,91,50,0.2)] shrink-0"
                           />

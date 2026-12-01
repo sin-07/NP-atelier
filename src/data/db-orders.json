@@ -1,1 +1,88 @@
-[]
+[
+  {
+    "orderId": "CRFT-728823",
+    "date": "30 Nov 2026",
+    "items": [
+      {
+        "id": 1796051648108,
+        "title": "MINE",
+        "price": "₹499",
+        "quantity": 1,
+        "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796051640/atelier_craft_marketplace/WhatsApp_Image_2026-04-06_at_1_1796051641064.jpg",
+        "department": "crafts",
+        "category": "Handmade Jewelry"
+      }
+    ],
+    "subtotal": 499,
+    "discount": 0,
+    "deliveryRegion": "North",
+    "deliveryRegionKey": "north",
+    "deliveryFee": 49,
+    "shipping": 49,
+    "total": 548,
+    "customer": {
+      "fullName": "Patron",
+      "userId": "patron@npatelier.in",
+      "userEmail": "patron@npatelier.in",
+      "phone": "",
+      "address": "",
+      "city": "",
+      "state": "",
+      "deliveryRegion": "North",
+      "deliveryFee": 49
+    },
+    "status": "Handcrafting & Packing",
+    "estimatedDelivery": "4 Dec",
+    "createdAt": "2026-11-30T15:16:48.218Z",
+    "id": "CRFT-728823"
+  },
+  {
+    "orderId": "CRFT-292822",
+    "date": "12 Nov 2026",
+    "items": [
+      {
+        "id": 4,
+        "title": "Celestial Evil Eye Mandala Pendant",
+        "price": "₹599",
+        "category": "Handmade Jewelry",
+        "image": "/products/atelier-evil-eye-pendant.jpg",
+        "badges": [
+          "New",
+          "Handmade",
+          "Talisman"
+        ],
+        "description": "Handcrafted cobalt blue mandala evil eye talisman pendant encased in high-polish gold-tone bezel on a dainty gold cable chain.",
+        "department": "crafts",
+        "cartItemId": "4",
+        "customization": null,
+        "quantity": 1
+      }
+    ],
+    "subtotal": 599,
+    "discount": 0,
+    "deliveryRegion": "North",
+    "deliveryRegionKey": "north",
+    "deliveryFee": 49,
+    "shipping": 49,
+    "giftWrap": 0,
+    "total": 648,
+    "customer": {
+      "fullName": "Customer",
+      "phone": "",
+      "email": "whatsapp-order@npatelier.in",
+      "address": "Provided via WhatsApp chat",
+      "city": "India",
+      "state": "",
+      "zip": "",
+      "paymentMethod": "WhatsApp Order Confirmation",
+      "deliveryRegion": "North",
+      "deliveryFee": 49,
+      "userId": "whatsapp-order@npatelier.in",
+      "userEmail": "whatsapp-order@npatelier.in"
+    },
+    "status": "Handcrafting & Packing",
+    "estimatedDelivery": "16 Nov",
+    "createdAt": "2026-11-12T14:24:50.387Z",
+    "id": "CRFT-292822"
+  }
+]

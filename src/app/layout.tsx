@@ -59,8 +59,8 @@ export const metadata: Metadata = {
   description:
     'Discover genuine artisan handmade jewelry, pressed floral resin, clean aromatherapy soy candles, alongside exotic captive-bred fish, rimless nature aquariums, aquatic plants, and equipment.',
   icons: {
-    icon: '/np-atelier-logo.jpg',
-    apple: '/np-atelier-logo.jpg',
+    icon: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg',
+    apple: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg',
   },
   keywords: [
     'handmade crafts',

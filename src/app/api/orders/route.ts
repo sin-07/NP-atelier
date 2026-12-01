@@ -5,11 +5,21 @@ import {
   updateOrderStatusInDb,
   validateAndCalculateDelivery,
 } from '../../../lib/serverDb'
+import { sendOrderNotifications, sendOrderStatusNotification } from '../../../lib/email'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
   try {
     const orders = await getOrders()
-    return NextResponse.json({ success: true, orders })
+    return NextResponse.json(
+      { success: true, orders },
+      {
+        headers: {
+          'Cache-Control': 'no-store, max-age=0',
+        },
+      }
+    )
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 })
   }
@@ -94,6 +104,14 @@ export async function POST(req: Request) {
     }
 
     const updatedList = await addOrderToDb(newOrder)
+
+    // Trigger async email notifications to customer and executive admin
+    try {
+      sendOrderNotifications(newOrder).catch((e) => console.error('Email dispatch error:', e))
+    } catch (emailErr) {
+      console.warn('Email dispatch non-blocking error:', emailErr)
+    }
+
     return NextResponse.json({ success: true, order: newOrder, orders: updatedList })
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 })
@@ -108,6 +126,12 @@ export async function PATCH(req: Request) {
     }
 
     const updatedList = await updateOrderStatusInDb(orderId, status)
+    const updatedOrder = updatedList.find((o: any) => o.orderId === orderId || o.id === orderId)
+    if (updatedOrder) {
+      sendOrderStatusNotification(updatedOrder, status).catch((e) =>
+        console.error('Status update email error:', e)
+      )
+    }
     return NextResponse.json({ success: true, orders: updatedList })
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 })

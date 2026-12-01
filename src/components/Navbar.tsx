@@ -244,7 +244,7 @@ export default function Navbar() {
                         }`}
                     >
                       <img
-                        src={isAquaticTheme ? '/acquario-tropicale-logo.jpg' : branding.logoImageUrl}
+                        src={isAquaticTheme ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108781/atelier_craft_marketplace/acquario-tropicale-logo.jpg' : branding.logoImageUrl}
                         alt={isAquaticTheme ? 'Acquario Tropicale' : branding.siteName}
                         className={`h-full w-full object-cover ${isAquaticTheme ? 'scale-[1.28]' : ''}`}
                       />
@@ -788,7 +788,7 @@ export default function Navbar() {
                         }`}
                     >
                       <img
-                        src={isAquaticTheme ? '/acquario-tropicale-logo.jpg' : branding.logoImageUrl}
+                        src={isAquaticTheme ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108781/atelier_craft_marketplace/acquario-tropicale-logo.jpg' : branding.logoImageUrl}
                         alt={isAquaticTheme ? 'Acquario Tropicale' : siteName}
                         className={`h-full w-full object-cover ${isAquaticTheme ? 'scale-[1.28]' : ''}`}
                       />

@@ -44,7 +44,7 @@ export const DEFAULT_BRANDING: BrandingSettings = {
   tagline: 'Luxury Crafts & Exotic Aquatics',
   logoType: 'both',
   logoText: 'NP',
-  logoImageUrl: '/np-atelier-logo.jpg',
+  logoImageUrl: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg',
   announcementText: 'Handcrafted Artisan Drops & Exotic Aquatics Live • Code ATELIER10 for 10% off',
   contactEmail: 'npatelierindia@gmail.com',
   contactPhone: '+91 93412 97124',
@@ -1330,8 +1330,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         image:
           productData.image?.trim() ||
           (isAquarium
-            ? '/products/royal-discus-aquarium.jpg'
-            : '/products/ceramic-mug.jpg'),
+            ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg'
+            : 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052208/atelier_craft_marketplace/ceramic-mug.jpg'),
         badges: productData.badges || ['New', 'In Stock'],
         rating: 5.0,
         reviews: 1,

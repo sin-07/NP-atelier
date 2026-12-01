@@ -7,6 +7,8 @@ import {
 } from '../../../lib/serverDb'
 import { Product } from '../../../data/products'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   try {
     const products = await getProducts()
@@ -14,7 +16,7 @@ export async function GET() {
       { success: true, products },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=120',
+          'Cache-Control': 'no-store, max-age=0',
         },
       }
     )

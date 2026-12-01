@@ -69,7 +69,7 @@ export default function Footer() {
                   }`}
                 >
                   <img
-                    src="/products/atelier-evil-eye-pendant.jpg"
+                    src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg"
                     alt="Art talisman"
                     loading="lazy"
                     decoding="async"
@@ -101,7 +101,7 @@ export default function Footer() {
                   }`}
                 >
                   <img
-                    src="/products/royal-discus-aquarium.jpg"
+                    src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg"
                     alt="Royal Blue Discus"
                     loading="lazy"
                     decoding="async"
@@ -133,7 +133,7 @@ export default function Footer() {
                   }`}
                 >
                   <img
-                    src="/products/acquario-rimless-tank.jpg"
+                    src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052193/atelier_craft_marketplace/acquario-rimless-tank.jpg"
                     alt="Planted Rimless Aquarium"
                     loading="lazy"
                     decoding="async"
@@ -213,7 +213,7 @@ export default function Footer() {
                   }`}
                 >
                   <img
-                    src={isAquaticTheme ? '/acquario-tropicale-logo.jpg' : branding.logoImageUrl}
+                    src={isAquaticTheme ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108781/atelier_craft_marketplace/acquario-tropicale-logo.jpg' : branding.logoImageUrl}
                     alt={isAquaticTheme ? 'Acquario Tropicale' : siteName}
                     className={`h-full w-full object-cover ${isAquaticTheme ? 'scale-[1.28]' : 'scale-[1.06]'}`}
                   />

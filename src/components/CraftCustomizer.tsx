@@ -42,7 +42,7 @@ const BASE_CRAFTS = [
     title: 'Ruby Gold Glitter Initial Keychain',
     category: 'Cute Handmade Accessories',
     basePrice: 299,
-    image: '/products/atelier-ruby-glitter-keychains.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg',
     description: 'Custom poured crystal resin monogram letter dipped with chunky 24k gold leaf flakes and gold swivel clip.',
   },
   {
@@ -50,7 +50,7 @@ const BASE_CRAFTS = [
     title: 'Celestial Evil Eye Mandala Pendant',
     category: 'Handmade Jewelry',
     basePrice: 599,
-    image: '/products/atelier-evil-eye-pendant.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg',
     description: 'Handcrafted cobalt blue mandala evil eye talisman pendant set in high-polish gold bezel on cable chain.',
   },
 ]
