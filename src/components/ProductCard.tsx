@@ -45,8 +45,8 @@ function ProductCard({
   onBuyNow,
   className = '',
 }: ProductCardProps) {
-  const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme, recordDirectWhatsAppOrder } = useMarketplace()
-  const { openQuickView } = useUIModals()
+  const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme, recordDirectWhatsAppOrder, user, showToast } = useMarketplace()
+  const { openQuickView, setIsAuthOpen } = useUIModals()
   const [plusPop, setPlusPop] = useState(false)
 
   const isCardComingSoon = Boolean(
@@ -151,6 +151,20 @@ function ProductCard({
   const handleWhatsAppAction = async (e: React.MouseEvent) => {
     e.stopPropagation()
     e.preventDefault()
+
+    const isSignedIn = Boolean(user && user.email && user.email !== 'patron@npatelier.in')
+    if (!isSignedIn) {
+      if (showToast) {
+        showToast({
+          title: 'Sign In Required',
+          message: 'Please sign in first to place an order on WhatsApp.',
+          type: 'info',
+        })
+      }
+      setIsAuthOpen(true)
+      return
+    }
+
     const targetPhone = contactPhone || '919341297124'
     let orderRef = ''
     if (!isCardComingSoon && recordDirectWhatsAppOrder) {

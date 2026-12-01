@@ -1338,7 +1338,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         stock: productData.stock !== undefined ? Number(productData.stock) : 25,
         isUserCreated: true,
         artisanName: productData.artisanName || user?.name || (isAquarium ? 'Aquatic Master' : 'Local Artisan'),
-        aquaticSpecs: productData.aquaticSpecs,
+        aquaticSpecs: isAquarium ? productData.aquaticSpecs : undefined,
       }
 
       setProducts((current) => [nextProduct, ...current])
@@ -1383,6 +1383,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
               ...updatedData,
               department: isAquarium ? 'aquarium' : 'crafts',
               price: updatedPrice,
+              aquaticSpecs: isAquarium ? (updatedData.aquaticSpecs || prod.aquaticSpecs) : undefined,
             }
             return updatedItem
           }

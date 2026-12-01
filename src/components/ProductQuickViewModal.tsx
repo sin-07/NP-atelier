@@ -19,8 +19,8 @@ import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImag
 import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
 
 export default function ProductQuickViewModal() {
-  const { quickViewProduct, closeQuickView } = useUIModals()
-  const { addToCart, toggleWishlist, isWishlisted, branding, addReview, recordDirectWhatsAppOrder } = useMarketplace()
+  const { quickViewProduct, closeQuickView, setIsAuthOpen } = useUIModals()
+  const { addToCart, toggleWishlist, isWishlisted, branding, addReview, recordDirectWhatsAppOrder, user, showToast } = useMarketplace()
 
   const [mounted, setMounted] = useState(false)
   const [quantity, setQuantity] = useState(1)
@@ -80,9 +80,9 @@ export default function ProductQuickViewModal() {
 
   const isAquarium = Boolean(
     quickViewProduct?.department === 'aquarium' ||
-    quickViewProduct?.category?.toLowerCase().includes('aquarium') ||
-    quickViewProduct?.category?.toLowerCase().includes('fish') ||
-    quickViewProduct?.aquaticSpecs
+    (quickViewProduct?.department !== 'crafts' &&
+      (quickViewProduct?.category?.toLowerCase().includes('aquarium') ||
+        quickViewProduct?.category?.toLowerCase().includes('fish')))
   )
 
   const fallbackImg = isAquarium ? fallbackAquariumImage : fallbackCraftImage
@@ -116,6 +116,21 @@ export default function ProductQuickViewModal() {
     e.stopPropagation()
     e.preventDefault()
     if (!quickViewProduct) return
+
+    const isSignedIn = Boolean(user && user.email && user.email !== 'patron@npatelier.in')
+    if (!isSignedIn) {
+      if (showToast) {
+        showToast({
+          title: 'Sign In Required',
+          message: 'Please sign in first to place an order on WhatsApp.',
+          type: 'info',
+        })
+      }
+      closeQuickView()
+      setIsAuthOpen(true)
+      return
+    }
+
     const contactPhone = (branding?.contactPhone || '919341297124').replace(/[^0-9]/g, '')
     const storeName = branding?.siteName || (isAquarium ? 'Acquario Tropicale' : 'NP Atelier')
 
@@ -288,7 +303,7 @@ export default function ProductQuickViewModal() {
                   <div className="mt-3 flex border-b border-[#6D5738]/20 overflow-x-auto no-scrollbar">
                     {[
                       { id: 'details', label: 'Story & Description' },
-                      quickViewProduct.aquaticSpecs
+                      isAquarium && quickViewProduct.aquaticSpecs
                         ? { id: 'specs', label: 'Aquatic Parameters' }
                         : { id: 'materials', label: 'Artisan Materials' },
                       { id: 'reviews', label: 'Customer Reviews' },
@@ -322,7 +337,7 @@ export default function ProductQuickViewModal() {
                       </div>
                     )}
 
-                    {activeTab === 'specs' && quickViewProduct.aquaticSpecs && (
+                    {activeTab === 'specs' && isAquarium && quickViewProduct.aquaticSpecs && (
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         {quickViewProduct.aquaticSpecs.waterType && (
                           <div className="rounded-xl bg-[#F5F0E8] border border-[#6D5738]/20 p-2.5">

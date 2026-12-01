@@ -514,10 +514,15 @@ export default function AdminPage() {
       ? (customCategoryInput.trim() || productForm.category.trim() || 'General')
       : productForm.category.trim()
 
-    const finalProduct = {
+    const isAquariumDept =
+      productForm.department === 'aquarium' || aquariumCategories.includes(resolvedCat)
+
+    const finalProduct: any = {
       ...productForm,
+      department: isAquariumDept ? 'aquarium' : 'crafts',
       category: resolvedCat,
       subCategory: productForm.subCategory.trim() || resolvedCat,
+      aquaticSpecs: isAquariumDept ? productForm.aquaticSpecs : undefined,
     }
 
     if (editingProduct) {

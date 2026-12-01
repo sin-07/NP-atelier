@@ -54,6 +54,7 @@ export default function CheckoutModal() {
 
   const currentRegionKey = (selectedRegion || 'north').toLowerCase() as 'north' | 'south' | 'east' | 'west'
   const activeRegionConfig = deliverySettings?.regions?.[currentRegionKey] || deliverySettings?.regions?.north
+  const isSignedIn = Boolean(user && user.email && user.email !== 'patron@npatelier.in')
 
   const siteName = branding?.siteName || 'NP Atelier'
   const hasAquariumItems = cartItems.some(
@@ -94,6 +95,20 @@ export default function CheckoutModal() {
     cardExp: '',
     cardCvc: '',
   })
+
+  // Automatically keep region synchronized with customer's state
+  useEffect(() => {
+    const cleanState = (formData?.state || '').trim().toLowerCase()
+    if (!cleanState || !deliverySettings?.regions) return
+    for (const [key, conf] of Object.entries(deliverySettings.regions as Record<string, any>)) {
+      if (conf.states?.some((s: string) => s.toLowerCase() === cleanState || cleanState.includes(s.toLowerCase()))) {
+        if (key !== selectedRegion) {
+          setSelectedRegion(key as 'north' | 'south' | 'east' | 'west')
+        }
+        break
+      }
+    }
+  }, [formData?.state, deliverySettings?.regions, selectedRegion, setSelectedRegion])
 
   // Pre-fill user profile address whenever user logs in or modal opens
   useEffect(() => {
@@ -210,6 +225,17 @@ export default function CheckoutModal() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!isSignedIn) {
+      showToast({
+        title: 'Sign In Required',
+        message: 'Please sign in to confirm your order on WhatsApp.',
+        type: 'info',
+      })
+      setIsCheckoutOpen(false)
+      setIsAuthOpen(true)
+      return
+    }
 
     if (cartItems.length === 0) {
       showToast({
@@ -366,7 +392,7 @@ export default function CheckoutModal() {
                     Order Confirmation via WhatsApp
                   </h3>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                    {user ? (
+                    {isSignedIn ? (
                       <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${wt.greenBadge}`}>
                         <CheckCircle2 className="h-3 w-3" />
                         <span>Signed in as {user.name} ({user.email}) • Address auto-filled</span>
@@ -376,12 +402,12 @@ export default function CheckoutModal() {
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                             isAquaticTheme
-                              ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                              : 'border-[#6D5738]/25 bg-[#F5F0E8] text-[#7A5B32]'
+                              ? 'border-amber-300 bg-amber-50 text-amber-900'
+                              : 'border-[#B68D52]/40 bg-[#F5F0E8] text-[#7A5B32]'
                           }`}
                         >
                           <Sparkles className={`h-3 w-3 ${wt.accentText}`} />
-                          <span>Guest Checkout • No password required</span>
+                          <span>Sign In Required to Order on WhatsApp</span>
                         </span>
                         <button
                           type="button"
@@ -393,13 +419,48 @@ export default function CheckoutModal() {
                             isAquaticTheme ? 'text-sky-700 hover:text-[#0A2540]' : 'text-[#7A5B32] hover:text-[#141210]'
                           }`}
                         >
-                          Have an account? Sign in
+                          Sign In Now
                         </button>
                       </div>
                     )}
                   </div>
                 </div>
 
+                {!isSignedIn ? (
+                  <div className="p-8 sm:p-10 text-center space-y-5">
+                    <div
+                      className={`mx-auto grid h-16 w-16 place-items-center rounded-full border ${
+                        isAquaticTheme
+                          ? 'bg-sky-50 border-sky-200 text-sky-700'
+                          : 'bg-[#EFE8DC] border-[#B68D52]/40 text-[#7A5B32]'
+                      }`}
+                    >
+                      <ShieldCheck className="h-8 w-8" />
+                    </div>
+                    <div className="space-y-2 max-w-md mx-auto">
+                      <h4 className={`font-tagline text-xl font-bold ${wt.title}`}>
+                        Sign In Required for WhatsApp Checkout
+                      </h4>
+                      <p className={`text-xs sm:text-sm leading-relaxed ${wt.muted}`}>
+                        Please sign in to your NP Atelier account so we can securely record your order history, lock your delivery zone, and send instant WhatsApp &amp; email tracking updates.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsCheckoutOpen(false)
+                        setIsAuthOpen(true)
+                      }}
+                      className={`inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-bold shadow-md transition cursor-pointer ${
+                        isAquaticTheme
+                          ? 'bg-[#047857] text-white hover:bg-[#065F46]'
+                          : 'bg-[#141210] text-[#D4AF78] hover:bg-[#2A2520] border border-[#D4AF78]/40'
+                      }`}
+                    >
+                      <span>Sign In / Create Account</span>
+                    </button>
+                  </div>
+                ) : (
                 <form onSubmit={handleSubmit} className="space-y-6 p-6 sm:p-8">
                   {/* Live Aquarium Care Banner if order has fish/aquariums */}
                   {hasAquariumItems && (
@@ -664,7 +725,7 @@ export default function CheckoutModal() {
                     )}
                   </div>
 
-                  {/* Regional Delivery Selection */}
+                  {/* Regional Delivery Selection (Locked to User's Detected Region) */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <h4 className={`flex items-center gap-2 text-sm font-bold uppercase tracking-wider ${wt.title}`}>
@@ -673,76 +734,50 @@ export default function CheckoutModal() {
                       <span className={`text-[11px] font-bold ${wt.accentText}`}>
                         {activeRegionConfig?.enabled
                           ? `${activeRegionConfig.name} Zone (₹${activeRegionConfig.fee})`
-                          : 'Select Zone'}
+                          : 'Zone Locked'}
                       </span>
                     </div>
                     <p className={`text-[11px] mb-3 ${wt.muted}`}>
-                      Select your delivery region to calculate dynamic courier charges verified from our logistics database:
+                      Automatically assigned from your shipping PIN code &amp; state (locked for verified courier pricing):
                     </p>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {(['north', 'south', 'east', 'west'] as const).map((regKey) => {
-                        const reg = deliverySettings.regions?.[regKey]
-                        const isSelected = currentRegionKey === regKey
-                        const isEnabled = reg?.enabled
-
-                        return (
-                          <button
-                            key={regKey}
-                            type="button"
-                            disabled={!isEnabled}
-                            onClick={() => {
-                              if (isEnabled) {
-                                setSelectedRegion(regKey)
-                              }
-                            }}
-                            className={`relative p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between ${
-                              !isEnabled
-                                ? isAquaticTheme
-                                  ? 'opacity-40 border-sky-200 bg-[#EBF6FD] cursor-not-allowed'
-                                  : 'opacity-40 border-[#6D5738]/20 bg-[#EFE8DC] cursor-not-allowed'
-                                : isSelected
-                                ? isAquaticTheme
-                                  ? 'border-[#E11D48] bg-gradient-to-b from-[#FFF1F2] via-[#FFFFFF] to-[#ECFDF5] shadow-xs ring-1 ring-[#E11D48]/45'
-                                  : 'border-[#B68D52] bg-gradient-to-b from-[#FAF6EF] via-[#FCF9F4] to-[#F3ECE1] shadow-xs ring-1 ring-[#B68D52]/50'
-                                : isAquaticTheme
-                                ? 'border-sky-200 bg-white hover:border-emerald-500 hover:bg-[#F5FAFF]'
-                                : 'border-[#6D5738]/20 bg-[#F5F0E8] hover:border-[#B68D52] hover:bg-[#FAF6EF]'
+                    <div
+                      className={`relative p-4 rounded-2xl border text-left flex items-center justify-between gap-4 ${
+                        isAquaticTheme
+                          ? 'border-[#E11D48] bg-gradient-to-b from-[#FFF1F2] via-[#FFFFFF] to-[#ECFDF5] shadow-xs ring-1 ring-[#E11D48]/45'
+                          : 'border-[#B68D52] bg-gradient-to-b from-[#FAF6EF] via-[#FCF9F4] to-[#F3ECE1] shadow-xs ring-1 ring-[#B68D52]/50'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className={`text-sm font-bold font-tagline ${wt.title}`}>
+                            {activeRegionConfig?.name || currentRegionKey.toUpperCase()} Zone
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                              isAquaticTheme
+                                ? 'bg-[#E11D48] text-white'
+                                : 'bg-[#D4AF78] text-[#141210]'
                             }`}
                           >
-                            <div>
-                              <div className="flex items-center justify-between">
-                                <span className={`text-xs font-bold font-tagline ${wt.title}`}>
-                                  {reg?.name || regKey.toUpperCase()}
-                                </span>
-                                {isSelected && isEnabled && (
-                                  <span
-                                    className={`grid h-4 w-4 place-items-center rounded-full text-[9px] font-black shrink-0 ${
-                                      isAquaticTheme
-                                        ? 'bg-[#E11D48] text-white'
-                                        : 'bg-[#D4AF78] text-[#141210]'
-                                    }`}
-                                  >
-                                    ✓
-                                  </span>
-                                )}
-                              </div>
-                              <p className={`text-[10px] mt-0.5 leading-tight truncate ${wt.muted}`}>
-                                {isEnabled ? (reg?.estimatedDays || '2-4 Days') : 'Suspended'}
-                              </p>
-                            </div>
+                            ✓ Auto-Selected
+                          </span>
+                        </div>
+                        <p className={`text-[11px] mt-1 ${wt.muted}`}>
+                          {activeRegionConfig?.enabled
+                            ? `Estimated Delivery: ${activeRegionConfig?.estimatedDays || '2-5 Business Days'}`
+                            : 'Delivery to this region is currently suspended.'}
+                        </p>
+                      </div>
 
-                            <div className={`mt-3 pt-2 border-t flex items-center justify-between ${wt.divider}`}>
-                              <span className={`text-xs font-black ${wt.accentText}`}>
-                                {isEnabled ? `₹${reg?.fee}` : '✕'}
-                              </span>
-                              <span className={`text-[9px] font-extrabold uppercase tracking-wider opacity-80 ${wt.muted}`}>
-                                {isEnabled ? (isSelected ? 'Active' : 'Select') : 'Closed'}
-                              </span>
-                            </div>
-                          </button>
-                        )
-                      })}
+                      <div className="text-right shrink-0">
+                        <span className={`text-base font-black block ${wt.accentText}`}>
+                          {activeRegionConfig?.enabled ? `₹${activeRegionConfig?.fee}` : '✕'}
+                        </span>
+                        <span className={`text-[9px] font-extrabold uppercase tracking-wider opacity-80 ${wt.muted}`}>
+                          Locked
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -822,6 +857,7 @@ export default function CheckoutModal() {
                     </p>
                   </div>
                 </form>
+                )}
               </div>
             ) : (
               /* Success Celebration State */
