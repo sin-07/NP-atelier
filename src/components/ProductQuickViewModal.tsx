@@ -15,13 +15,11 @@ import {
 import { WhatsAppIcon } from './Icons'
 import { useUIModals } from '../context/UIModalContext'
 import { useMarketplace } from '../context/MarketplaceContext'
-import { getSavedShippingAddress } from '../utils/addressStorage'
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
-import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
 
 export default function ProductQuickViewModal() {
-  const { quickViewProduct, closeQuickView, setIsAuthOpen } = useUIModals()
-  const { addToCart, toggleWishlist, isWishlisted, branding, addReview, recordDirectWhatsAppOrder, user, showToast } = useMarketplace()
+  const { quickViewProduct, closeQuickView, setIsAuthOpen, setIsCheckoutOpen } = useUIModals()
+  const { addToCart, toggleWishlist, isWishlisted, branding, addReview, user, showToast } = useMarketplace()
 
   const [mounted, setMounted] = useState(false)
   const [quantity, setQuantity] = useState(1)
@@ -132,50 +130,10 @@ export default function ProductQuickViewModal() {
       return
     }
 
-    const contactPhone = (branding?.contactPhone || '919341297124').replace(/[^0-9]/g, '')
-    const storeName = branding?.siteName || (isAquarium ? 'Acquario Tropicale' : 'NP Atelier')
-
-    let orderRef = ''
-    if (recordDirectWhatsAppOrder) {
-      try {
-        const order = await recordDirectWhatsAppOrder({
-          product: quickViewProduct,
-          quantity,
-        })
-        if (order?.orderId) {
-          orderRef = order.orderId
-        }
-      } catch (err) {
-        console.warn('Could not record direct WhatsApp order:', err)
-      }
-    }
-
-    const savedAddr = getSavedShippingAddress()
-    const waMessage = buildSingleProductWhatsAppMessage({
-      storeName,
-      title: quickViewProduct.title,
-      price: formattedPrice,
-      quantity,
-      category: quickViewProduct.category,
-      department: quickViewProduct.department,
-      image: quickViewProduct.image,
-      description: quickViewProduct.description,
-      orderId: orderRef,
-      customerName: user?.name || savedAddr?.fullName,
-      customerPhone: user?.phone || savedAddr?.phone,
-      customerEmail: user?.email || savedAddr?.email,
-      streetAddress: user?.address || savedAddr?.address,
-      city: user?.city || savedAddr?.city,
-      state: user?.state || savedAddr?.state,
-      pincode: user?.pincode || savedAddr?.zip,
-    })
-
-    sendWhatsAppOrder({
-      phone: contactPhone,
-      message: waMessage,
-      imageUrl: quickViewProduct.image,
-      imageFilename: `${(quickViewProduct.title || 'product').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}.jpg`,
-    })
+    // Add item to bag and open CheckoutModal so order & email only happen after user confirms!
+    addToCart(quickViewProduct, quantity)
+    closeQuickView()
+    setIsCheckoutOpen(true)
   }
 
   const handlePostReview = (e: React.FormEvent) => {

@@ -4,7 +4,6 @@ import { Eye, Heart, MessageCircle, Minus, Plus, ShoppingBag, Star, Sparkles } f
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
 import { Product } from '../data/products'
 import { useMarketplace } from '../context/MarketplaceContext'
-import { getSavedShippingAddress } from '../utils/addressStorage'
 import { useUIModals } from '../context/UIModalContext'
 import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
 
@@ -46,8 +45,8 @@ function ProductCard({
   onBuyNow,
   className = '',
 }: ProductCardProps) {
-  const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme, recordDirectWhatsAppOrder, user, showToast } = useMarketplace()
-  const { openQuickView, setIsAuthOpen } = useUIModals()
+  const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme, user, showToast } = useMarketplace()
+  const { openQuickView, setIsAuthOpen, setIsCheckoutOpen } = useUIModals()
   const [plusPop, setPlusPop] = useState(false)
 
   const isCardComingSoon = Boolean(
@@ -166,48 +165,33 @@ function ProductCard({
       return
     }
 
-    const targetPhone = contactPhone || '919341297124'
-    let orderRef = ''
-    if (!isCardComingSoon && recordDirectWhatsAppOrder) {
-      try {
-        const order = await recordDirectWhatsAppOrder({
-          product,
-          quantity: activeQuantity > 1 ? activeQuantity : 1,
-        })
-        if (order?.orderId) {
-          orderRef = order.orderId
-        }
-      } catch (err) {
-        console.warn('Could not pre-record whatsapp order:', err)
-      }
+    // For Coming Soon items, send launch inquiry on WhatsApp (no order created)
+    if (isCardComingSoon) {
+      const targetPhone = contactPhone || '919341297124'
+      const waMessage = buildSingleProductWhatsAppMessage({
+        storeName,
+        title: product.title,
+        price: formattedPrice,
+        quantity: 1,
+        category: product.category,
+        department: product.department,
+        image: product.image,
+        isComingSoon: true,
+        description: product.description,
+      })
+      sendWhatsAppOrder({
+        phone: targetPhone,
+        message: waMessage,
+      })
+      return
     }
 
-    const savedAddr = getSavedShippingAddress()
-    const waMessage = buildSingleProductWhatsAppMessage({
-      storeName,
-      title: product.title,
-      price: formattedPrice,
-      quantity: activeQuantity > 1 ? activeQuantity : 1,
-      category: product.category,
-      department: product.department,
-      image: product.image,
-      isComingSoon: isCardComingSoon,
-      description: product.description,
-      orderId: orderRef,
-      customerName: user?.name || savedAddr?.fullName,
-      customerPhone: user?.phone || savedAddr?.phone,
-      customerEmail: user?.email || savedAddr?.email,
-      streetAddress: user?.address || savedAddr?.address,
-      city: user?.city || savedAddr?.city,
-      state: user?.state || savedAddr?.state,
-      pincode: user?.pincode || savedAddr?.zip,
-    })
-    sendWhatsAppOrder({
-      phone: targetPhone,
-      message: waMessage,
-      imageUrl: product.image,
-      imageFilename: `${(product.title || 'product').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}.jpg`,
-    })
+    // For active products, add to bag (if not already added) and open CheckoutModal
+    // so order & email only trigger when user confirms in Checkout!
+    if (activeQuantity === 0) {
+      addToCart(product, 1)
+    }
+    setIsCheckoutOpen(true)
   }
 
   return (

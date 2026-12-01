@@ -162,59 +162,29 @@ _Please confirm my order, product availability, and dispatch tracking details!_`
 }
 
 /**
- * Triggers WhatsApp share:
- * - Attempts native Web Share API with the actual product image file directly (no raw Cloudinary URL)
- * - Falls back seamlessly to wa.me with clean structured order & address details
+ * Triggers WhatsApp order directly to Admin's WhatsApp number (919341297124)
+ * with complete, well-structured order details and full delivery address.
  */
 export async function sendWhatsAppOrder({
   phone,
   message,
-  imageUrl,
-  imageFilename = 'np-atelier-product.jpg',
 }: {
   phone: string
   message: string
   imageUrl?: string
   imageFilename?: string
 }): Promise<boolean> {
-  const cleanPhone = phone.replace(/[^0-9]/g, '') || '919341297124'
-  const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
-
-  // 1. Direct image file share via Web Share API (works on mobile & supported desktop browsers)
-  if (
-    typeof navigator !== 'undefined' &&
-    typeof window !== 'undefined' &&
-    navigator.share &&
-    navigator.canShare &&
-    imageUrl
-  ) {
-    try {
-      const fullUrl = getAbsoluteImageUrl(imageUrl)
-      const response = await fetch(fullUrl, { mode: 'cors' })
-      if (response.ok) {
-        const blob = await response.blob()
-        const mimeType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg'
-        const file = new File([blob], imageFilename, { type: mimeType })
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            text: message,
-            title: 'NP Atelier Order',
-          })
-          return true
-        }
-      }
-    } catch (err: any) {
-      if (err?.name === 'AbortError') {
-        return false
-      }
-      console.warn('Direct image file share unavailable, falling back to WhatsApp link:', err)
-    }
+  let cleanPhone = (phone || '').replace(/[^0-9]/g, '')
+  if (!cleanPhone) {
+    cleanPhone = '919341297124'
+  } else if (cleanPhone.length === 10) {
+    cleanPhone = `91${cleanPhone}`
   }
 
-  // 2. Direct WhatsApp URL fallback with structured order & address
+  const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+
   if (typeof window !== 'undefined') {
-    window.open(waUrl, '_blank')
+    window.open(waUrl, '_blank', 'noopener,noreferrer')
   }
   return true
 }
