@@ -92,50 +92,22 @@ export default function CartSidebar() {
   const handleDirectWhatsAppOrder = async () => {
     if (cartItems.length === 0) return
 
-    const saved = getSavedShippingAddress()
-    const customerName = (saved?.fullName || (user?.name && user.name !== 'Patron of NP Atelier' ? user.name : '')) || 'Customer'
-    const customerPhone = saved?.phone || (user?.phone && user.phone !== '+91 93412 97124' ? user.phone : '')
-    const customerAddr = saved?.address
-      ? formatAddressOneLine(saved)
-      : user?.address && user.address !== 'Civil Lines, Royal Heritage Residency'
-        ? `${user.address}, ${user.city || ''}, ${user.state || ''} - ${user.pincode || ''}`
-        : 'Will provide on WhatsApp'
-
-    const order = await createOrder({
-      fullName: customerName,
-      phone: customerPhone,
-      email: saved?.email || user?.email || 'whatsapp-order@npatelier.in',
-      address: saved?.address || user?.address || 'Provided via WhatsApp chat',
-      city: saved?.city || user?.city || 'India',
-      state: saved?.state || user?.state || '',
-      zip: saved?.zip || user?.pincode || '',
-      paymentMethod: 'WhatsApp Order Confirmation',
-    })
-
-    const orderId = order?.orderId || `CRFT-${Math.floor(100000 + Math.random() * 900000)}`
-
-    const waMessage = buildCartWhatsAppMessage({
-      storeName: siteName,
-      orderId,
-      customerName,
-      customerPhone,
-      customerAddress: customerAddr,
-      cartItems,
-      subtotal: cartSubtotal,
-      discountAmount,
-      couponCode: appliedCoupon?.code,
-      shippingCost,
-      total: cartFinalTotal,
-      paymentMethod: 'WhatsApp Order Confirmation (Pay on Delivery / UPI)',
-    })
+    const isSignedIn = Boolean(user && user.email && user.email !== 'patron@npatelier.in')
+    if (!isSignedIn) {
+      if (showToast) {
+        showToast({
+          title: 'Sign In Required',
+          message: 'Please sign in first to place an order on WhatsApp.',
+          type: 'info',
+        })
+      }
+      setIsCartOpen(false)
+      setIsAuthOpen(true)
+      return
+    }
 
     setIsCartOpen(false)
-    await sendWhatsAppOrder({
-      phone: contactPhone,
-      message: waMessage,
-      imageUrl: cartItems[0]?.image,
-      imageFilename: `${(cartItems[0]?.title || 'cart-order').replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}.jpg`,
-    })
+    setIsCheckoutOpen(true)
   }
 
   return (

@@ -130,9 +130,12 @@ export function buildCartWhatsAppMessage(params: MultiItemCartOrderParams): stri
             item.customization.personalization ? ` / "${item.customization.personalization}"` : ''
           }]`
         : ''
-      return `${idx + 1}. *${item.title}* x ${item.quantity} (${item.price})${customText}`
+      const photoUrl = getAbsoluteImageUrl(item.image)
+      return `${idx + 1}. *${item.title}* x ${item.quantity} (${item.price})${customText}${
+        photoUrl ? `\n   📸 Photo: ${photoUrl}` : ''
+      }`
     })
-    .join('\n')
+    .join('\n\n')
 
   const discountText =
     params.discountAmount && params.discountAmount > 0
