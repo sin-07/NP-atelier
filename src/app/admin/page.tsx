@@ -394,11 +394,18 @@ export default function AdminPage() {
   const filteredProducts = useMemo(() => {
     const query = productSearch.trim().toLowerCase()
     return products.filter((p: Product) => {
-      // Department match
+      // Department match (strictly scoped to active section tab)
+      const effectiveDept =
+        activeTab === 'crafts'
+          ? 'crafts'
+          : activeTab === 'aquatics'
+          ? 'aquarium'
+          : productDepartment
+
       let matchDept = true
-      if (productDepartment === 'crafts') {
-        matchDept = p.department === 'crafts' || allCraftCategories.includes(p.category) || (!p.department && !allAquariumCategories.includes(p.category))
-      } else if (productDepartment === 'aquarium') {
+      if (effectiveDept === 'crafts') {
+        matchDept = p.department === 'crafts' || (!p.department && !allAquariumCategories.includes(p.category))
+      } else if (effectiveDept === 'aquarium') {
         matchDept = p.department === 'aquarium' || allAquariumCategories.includes(p.category)
       }
 
@@ -789,9 +796,10 @@ export default function AdminPage() {
         <div className="mb-6 sm:mb-8 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-2 pt-1 -mx-2 px-2 sm:mx-0 sm:px-0 border-b border-[rgba(122,91,50,0.2)]">
           {[
             { id: 'overview', label: 'Executive Analytics', icon: LayoutDashboard },
-            { id: 'products', label: `Catalog (${products.length})`, icon: Package },
+            { id: 'crafts', label: `Crafts (${metrics.craftCount})`, icon: Palette },
+            { id: 'aquatics', label: `Fish & Aquatics (${metrics.aquaticCount})`, icon: Fish },
             { id: 'delivery', label: 'Regional Delivery', icon: Truck },
-            { id: 'branding', label: 'Branding Settings', icon: Palette },
+            { id: 'branding', label: 'Branding Settings', icon: Sparkles },
             { id: 'orders', label: `Orders (${orders.length})`, icon: PackageCheck },
             { id: 'coupons', label: 'Promos & Coupons', icon: Tag },
             { id: 'artisans', label: 'Makers & Aquarists', icon: Users },
@@ -801,7 +809,16 @@ export default function AdminPage() {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id)
+                  if (tab.id === 'crafts') {
+                    setProductDepartment('crafts')
+                    setProductCategory('All')
+                  } else if (tab.id === 'aquatics') {
+                    setProductDepartment('aquarium')
+                    setProductCategory('All')
+                  }
+                }}
                 className={`relative flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-bold transition-colors duration-200 shrink-0 cursor-pointer ${
                   isActive
                     ? 'text-[#141210]'
@@ -985,10 +1002,58 @@ export default function AdminPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 2: PRODUCTS CATALOG (FULL CRUD FOR CRAFTS & AQUARIUM) */}
+        {/* TAB 2A / 2B: SEPARATE CRAFTS & FISH/AQUATICS CATALOG SECTIONS */}
         {/* ========================================================================= */}
-        {activeTab === 'products' && (
+        {(activeTab === 'crafts' || activeTab === 'aquatics') && (
           <div className="space-y-6">
+            {/* Dedicated Department Banner */}
+            <div
+              className={`glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
+                activeTab === 'aquatics'
+                  ? 'border-cyan-600/30 bg-gradient-to-r from-cyan-50/70 via-[#FCF9F4] to-teal-50/60'
+                  : 'border-[rgba(122,91,50,0.25)] bg-gradient-to-r from-[#FAF6EF] via-[#FCF9F4] to-[#F4ECE0]'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  className={`grid h-11 w-11 place-items-center rounded-2xl shrink-0 ${
+                    activeTab === 'aquatics'
+                      ? 'bg-cyan-100 text-cyan-800 border border-cyan-600/25'
+                      : 'bg-[#EFE8DC] text-[#7A5B32] border border-[rgba(122,91,50,0.25)]'
+                  }`}
+                >
+                  {activeTab === 'aquatics' ? <Fish className="h-5 w-5" /> : <Palette className="h-5 w-5" />}
+                </div>
+                <div>
+                  <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
+                    {activeTab === 'aquatics'
+                      ? 'Acquario Tropicale — Fish & Aquatics Catalog'
+                      : 'NP Atelier — Handmade Crafts Catalog'}
+                  </h3>
+                  <p className="text-xs text-[#5C4D3C]">
+                    {activeTab === 'aquatics'
+                      ? `Manage live exotic fish, aquascaping plants, and rimless tanks (${metrics.aquaticCount} items)`
+                      : `Manage handmade jewelry, botanical resin art, candles, and decor (${metrics.craftCount} items)`}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  openAddProductModal(
+                    activeTab === 'aquatics' ? 'aquarium' : 'crafts',
+                    productCategory !== 'All' ? productCategory : undefined
+                  )
+                }
+                className="btn-primary text-xs py-2.5 px-5 whitespace-nowrap flex items-center justify-center gap-1.5 shrink-0"
+              >
+                <Plus className="h-4 w-4" />
+                <span>
+                  {activeTab === 'aquatics' ? 'Add Fish / Aquatic' : 'Add Craft Item'}
+                </span>
+              </button>
+            </div>
+
             {/* Filter Toolbar */}
             <div className="glass-card flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative flex-1 lg:max-w-md">
@@ -996,64 +1061,31 @@ export default function AdminPage() {
                 <input
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
-                  placeholder="Search products by title, category, or specs..."
+                  placeholder={
+                    activeTab === 'aquatics'
+                      ? 'Search fish, plants, tanks, or water specs...'
+                      : 'Search crafts by title, material, or category...'
+                  }
                   className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] pl-10 pr-4 text-xs font-semibold text-[#141210] placeholder-[#5C4D3C]/60 outline-none focus:border-[#8C6834] shadow-sm"
                 />
               </div>
 
-              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3">
-                {/* Department Filter */}
-                <select
-                  value={productDepartment}
-                  onChange={(e) => {
-                    setProductDepartment(e.target.value)
-                    setProductCategory('All')
-                  }}
-                  className="h-10 w-full sm:w-auto rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-bold text-[#141210] outline-none shadow-xs"
-                >
-                  <option value="All">All Departments</option>
-                  <option value="aquarium">Living Aquatics</option>
-                  <option value="crafts">Handmade Crafts</option>
-                </select>
-
-                {/* Category Filter */}
+              <div className="flex items-center gap-2 sm:gap-3">
+                {/* Category Filter (Strictly scoped to active section) */}
                 <select
                   value={productCategory}
                   onChange={(e) => setProductCategory(e.target.value)}
                   className="h-10 w-full sm:w-auto rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-bold text-[#141210] outline-none shadow-xs"
                 >
-                  <option value="All">All Categories</option>
-                  {productDepartment !== 'crafts' &&
-                    allAquariumCategories.map((c) => (
-                      <option key={c} value={c}>
-                        Aquatics: {c}
-                      </option>
-                    ))}
-                  {productDepartment !== 'aquarium' &&
-                    allCraftCategories.map((c) => (
-                      <option key={c} value={c}>
-                        Craft: {c}
-                      </option>
-                    ))}
+                  <option value="All">
+                    All {activeTab === 'aquatics' ? 'Aquatic' : 'Craft'} Categories
+                  </option>
+                  {(activeTab === 'aquatics' ? allAquariumCategories : allCraftCategories).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </select>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    openAddProductModal(
-                      productDepartment === 'crafts' ? 'crafts' : 'aquarium',
-                      productCategory !== 'All' ? productCategory : undefined
-                    )
-                  }
-                  className="col-span-2 sm:col-span-1 btn-primary text-xs py-2 px-4 whitespace-nowrap flex items-center justify-center gap-1.5 w-full sm:w-auto"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>
-                    {productCategory !== 'All'
-                      ? `Add to ${productCategory.length > 18 ? productCategory.slice(0, 16) + '...' : productCategory}`
-                      : 'New Product'}
-                  </span>
-                </button>
               </div>
             </div>
 

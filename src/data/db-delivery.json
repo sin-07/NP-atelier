@@ -40,7 +40,7 @@
     "east": {
       "id": "east",
       "name": "East",
-      "fee": 79,
+      "fee": 90,
       "enabled": true,
       "estimatedDays": "4-6 Business Days",
       "description": "West Bengal, Bihar, Jharkhand, Odisha, Assam & North-East States",
@@ -75,5 +75,5 @@
       ]
     }
   },
-  "updatedAt": "2026-10-26T14:27:04.776Z"
+  "updatedAt": "2026-12-01T13:25:19.501Z"
 }
