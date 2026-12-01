@@ -54,27 +54,142 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://npatelier.in'
+const LOGO_URL =
+  'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg'
+const HERO_OG_IMAGE =
+  'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg'
+
 export const metadata: Metadata = {
-  title: 'NP Atelier | Luxury Handmade Crafts & Exotic Aquarium Marketplace',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'NP Atelier | Official Luxury Handmade Crafts & Exotic Aquatics (NP)',
+    template: '%s | NP Atelier',
+  },
   description:
-    'Discover genuine artisan handmade jewelry, pressed floral resin, clean aromatherapy soy candles, alongside exotic captive-bred fish, rimless nature aquariums, aquatic plants, and equipment.',
+    'NP Atelier (NP) is India’s official luxury artisan craft studio & Acquario Tropicale marketplace. Shop handmade jewelry, botanical resin art, soy candles, DIY craft kits, alongside live freshwater fish, rimless nature aquariums, and aquascaping plants.',
+  applicationName: 'NP Atelier',
+  authors: [{ name: 'NP Atelier India', url: SITE_URL }],
+  creator: 'NP Atelier',
+  publisher: 'NP Atelier',
+  category: 'Handmade Crafts & Exotic Aquatics Marketplace',
+  alternates: {
+    canonical: '/',
+  },
   icons: {
-    icon: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg',
-    apple: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg',
+    icon: LOGO_URL,
+    shortcut: LOGO_URL,
+    apple: LOGO_URL,
   },
   keywords: [
-    'handmade crafts',
-    'fish and aquarium',
-    'live freshwater fish',
+    'NP',
+    'NP Atelier',
+    'NP Atelier India',
+    'Atelier NP',
+    'npatelier',
+    'npatelier.in',
+    'NP Crafts',
+    'Acquario Tropicale',
+    'NP Atelier handmade crafts',
+    'handmade crafts India',
+    'artisan jewelry India',
+    'pressed flower resin decor',
+    'botanical soy candles',
+    'custom gifts India',
+    'live freshwater fish India',
     'rimless aquariums',
     'aquascaping plants',
-    'artisan jewelry',
-    'resin decor',
-    'soy candles',
-    'custom gifts',
-    'craft marketplace',
+    'exotic fish marketplace India',
   ],
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: SITE_URL,
+    siteName: 'NP Atelier',
+    title: 'NP Atelier | Luxury Handmade Crafts & Exotic Aquatics (NP)',
+    description:
+      'Shop authentic handmade jewelry, resin art, soy candles, and Acquario Tropicale exotic fish & rimless aquariums directly from NP Atelier India.',
+    images: [
+      {
+        url: HERO_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: 'NP Atelier — Luxury Handmade Crafts & Exotic Aquatics',
+      },
+      {
+        url: LOGO_URL,
+        width: 800,
+        height: 800,
+        alt: 'NP Atelier Official Emblem',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'NP Atelier | Official Handmade Crafts & Exotic Aquatics',
+    description:
+      'Discover NP Atelier (NP) — luxury handmade jewelry, botanical resin decor, soy candles & Acquario Tropicale live aquatics in India.',
+    images: [HERO_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 }
+
+const jsonLdSchemas = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'NP Atelier',
+    alternateName: ['NP', 'NP Atelier India', 'Atelier NP', 'Acquario Tropicale'],
+    url: SITE_URL,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE_URL}/?search={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Store',
+    name: 'NP Atelier',
+    alternateName: ['NP', 'NP Atelier India', 'Acquario Tropicale'],
+    url: SITE_URL,
+    logo: LOGO_URL,
+    image: HERO_OG_IMAGE,
+    description:
+      'NP Atelier is an official Indian artisan crafts studio and Acquario Tropicale aquatic gallery offering handmade jewelry, resin decor, soy candles, live tropical fish, and rimless aquariums.',
+    email: 'npatelierindia@gmail.com',
+    telephone: '+91-93412-97124',
+    priceRange: '₹199 - ₹15000',
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: 'IN',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: '+91-93412-97124',
+      contactType: 'customer service',
+      areaServed: 'IN',
+      availableLanguage: ['English', 'Hindi'],
+    },
+  },
+]
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -83,6 +198,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${playfair.variable} ${jakarta.variable} ${cinzel.variable} ${cormorant.variable} ${allura.variable}`}
     >
       <body className="font-sans antialiased bg-[#F5F0E8] text-[#141210] selection:bg-[#D4AF78]/30 selection:text-[#141210]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchemas) }}
+        />
         <UIModalProvider>
           <MarketplaceProvider>
             <GlobalPageTransitionHandler />
