@@ -2998,6 +2998,8 @@ export default function AdminPage() {
                               onChange={(e) => updateOrderStatus(order.orderId, e.target.value)}
                               className="h-8 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-2 text-[11px] font-bold text-[#141210] outline-none shadow-xs truncate"
                             >
+                              <option value="Pending Confirmation">Pending Confirmation</option>
+                              <option value="Order Confirmed">Order Confirmed</option>
                               <option value="Aquatic Packing & Oxygenation">Aquatic Packing</option>
                               <option value="Handcrafting & Packing">Craft Packing</option>
                               <option value="Shipped (Express Courier)">Shipped</option>
@@ -3005,6 +3007,15 @@ export default function AdminPage() {
                               <option value="Cancelled">Cancelled</option>
                             </select>
                           </div>
+                          {order.status === 'Pending Confirmation' && (
+                            <button
+                              type="button"
+                              onClick={() => updateOrderStatus(order.orderId, 'Order Confirmed')}
+                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition shadow-xs shrink-0"
+                            >
+                              ✓ Confirm
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => setSelectedOrder(order)}
@@ -3085,6 +3096,8 @@ export default function AdminPage() {
                                 onChange={(e) => updateOrderStatus(order.orderId, e.target.value)}
                                 className="rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-2.5 py-1 text-xs font-bold text-[#141210] outline-none shadow-sm"
                               >
+                                <option value="Pending Confirmation">Pending Confirmation</option>
+                                <option value="Order Confirmed">Order Confirmed</option>
                                 <option value="Aquatic Packing & Oxygenation">Aquatic Packing & Oxygenation</option>
                                 <option value="Handcrafting & Packing">Handcrafting & Packing</option>
                                 <option value="Shipped (Express Courier)">Shipped (Express Courier)</option>
@@ -3093,13 +3106,24 @@ export default function AdminPage() {
                               </select>
                             </td>
                             <td className="p-4 text-right">
-                              <button
-                                type="button"
-                                onClick={() => setSelectedOrder(order)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] px-2.5 py-1 text-xs font-bold text-[#141210] transition hover:bg-[#D4AF78] shadow-sm"
-                              >
-                                <Eye className="h-3.5 w-3.5" /> View
-                              </button>
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                {order.status === 'Pending Confirmation' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateOrderStatus(order.orderId, 'Order Confirmed')}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white transition hover:bg-emerald-700 shadow-sm cursor-pointer"
+                                  >
+                                    ✓ Confirm
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedOrder(order)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] px-2.5 py-1 text-xs font-bold text-[#141210] transition hover:bg-[#D4AF78] shadow-sm cursor-pointer"
+                                >
+                                  <Eye className="h-3.5 w-3.5" /> View
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         )
@@ -3776,6 +3800,19 @@ export default function AdminPage() {
                 <span>Total Amount</span>
                 <span className="text-[#7A5B32]">₹{selectedOrder.total?.toFixed(0)}</span>
               </div>
+
+              {selectedOrder.status === 'Pending Confirmation' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    updateOrderStatus(selectedOrder.orderId, 'Order Confirmed')
+                    setSelectedOrder((prev: any) => (prev ? { ...prev, status: 'Order Confirmed' } : null))
+                  }}
+                  className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-700 transition cursor-pointer"
+                >
+                  ✓ Confirm Order &amp; Send Confirmation Email to Customer
+                </button>
+              )}
             </div>
           </div>
         </div>

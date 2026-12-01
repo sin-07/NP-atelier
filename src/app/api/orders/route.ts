@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       date:
         body.date ||
         new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
-      status: body.status || 'Aquatic & Craft Packing',
+      status: body.status || 'Pending Confirmation',
       // Regional delivery details saved with order
       deliveryRegion: verifiedRegionName,
       deliveryRegionKey: verifiedRegionKey,
@@ -105,9 +105,11 @@ export async function POST(req: Request) {
 
     const updatedList = await addOrderToDb(newOrder)
 
-    // Trigger async email notifications to customer and executive admin
+    // Notify ONLY Admin on initial order placement; Customer confirmation email is sent when Admin confirms
     try {
-      sendOrderNotifications(newOrder).catch((e) => console.error('Email dispatch error:', e))
+      sendOrderNotifications(newOrder, { sendToAdmin: true, sendToCustomer: false }).catch((e) =>
+        console.error('Email dispatch error:', e)
+      )
     } catch (emailErr) {
       console.warn('Email dispatch non-blocking error:', emailErr)
     }
@@ -128,9 +130,15 @@ export async function PATCH(req: Request) {
     const updatedList = await updateOrderStatusInDb(orderId, status)
     const updatedOrder = updatedList.find((o: any) => o.orderId === orderId || o.id === orderId)
     if (updatedOrder) {
-      sendOrderStatusNotification(updatedOrder, status).catch((e) =>
-        console.error('Status update email error:', e)
-      )
+      if (status === 'Order Confirmed') {
+        sendOrderNotifications(updatedOrder, { sendToAdmin: false, sendToCustomer: true }).catch((e) =>
+          console.error('Customer order confirmation email error:', e)
+        )
+      } else {
+        sendOrderStatusNotification(updatedOrder, status).catch((e) =>
+          console.error('Status update email error:', e)
+        )
+      }
     }
     return NextResponse.json({ success: true, orders: updatedList })
   } catch (err: any) {

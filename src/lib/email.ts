@@ -25,9 +25,13 @@ function formatCurrency(amount: number | string): string {
 }
 
 /**
- * Send rich HTML emails for a new order to both the Customer and Admin
+ * Send rich HTML emails for a new order (configurable for Admin / Customer)
  */
-export async function sendOrderNotifications(order: any) {
+export async function sendOrderNotifications(
+  order: any,
+  options: { sendToAdmin?: boolean; sendToCustomer?: boolean } = { sendToAdmin: true, sendToCustomer: true }
+) {
+  const { sendToAdmin = true, sendToCustomer = true } = options
   const results = { customerSent: false, adminSent: false, errors: [] as string[] }
 
   const customerEmail =
@@ -79,6 +83,7 @@ export async function sendOrderNotifications(order: any) {
     : ''
 
   // 1. Send Order Notification to Admin
+  if (sendToAdmin) {
   try {
     const adminSubject = `✨ New Order Alert: #${order.orderId} from ${customerName} (${formatCurrency(order.total)})`
     const adminHtml = `
@@ -144,15 +149,16 @@ export async function sendOrderNotifications(order: any) {
     console.error('Admin order email error:', err.message)
     results.errors.push(`Admin email failed: ${err.message}`)
   }
+  }
 
-  // 2. Send Order Confirmation to Customer (if valid email provided)
+  // 2. Send Order Confirmation to Customer (only when Admin confirms the order)
   const isRealCustomerEmail =
     customerEmail &&
     customerEmail.includes('@') &&
     customerEmail !== 'patron@npatelier.in' &&
     customerEmail !== 'whatsapp-order@npatelier.in'
 
-  if (isRealCustomerEmail) {
+  if (sendToCustomer && isRealCustomerEmail) {
     try {
       const custSubject = `✨ Order Confirmation #${order.orderId} - NP Atelier & Acquario Tropicale`
       const custHtml = `

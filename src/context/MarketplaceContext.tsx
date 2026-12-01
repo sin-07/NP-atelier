@@ -986,7 +986,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         userEmail: customerEmail,
         phone: customerPhone,
       },
-      status: hasAquariumItem ? 'Aquatic Packing & Oxygenation' : 'Handcrafting & Packing',
+      status: 'Pending Confirmation',
       estimatedDelivery: new Date(Date.now() + 4 * 86400000).toLocaleDateString('en-IN', {
         month: 'short',
         day: 'numeric',
