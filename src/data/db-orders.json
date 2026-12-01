@@ -1,5 +1,42 @@
 [
   {
+    "orderId": "CRFT-697735",
+    "date": "1 Dec 2026",
+    "items": [
+      {
+        "id": 1796129261567,
+        "title": "test",
+        "price": "₹499",
+        "quantity": 1,
+        "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796129257/atelier_craft_marketplace/Screenshot_2026-06-20_224438_1796129255884.png",
+        "department": "crafts",
+        "category": "Handmade Jewelry"
+      }
+    ],
+    "subtotal": 499,
+    "discount": 0,
+    "deliveryRegion": "North",
+    "deliveryRegionKey": "north",
+    "deliveryFee": 49,
+    "shipping": 49,
+    "total": 548,
+    "customer": {
+      "fullName": "Aniket Singh",
+      "userId": "aniket.singh07vs@gmail.com",
+      "userEmail": "aniket.singh07vs@gmail.com",
+      "phone": "9473236395",
+      "address": "West Bajrangpuri\nNew arfabad colony",
+      "city": "Patna",
+      "state": "Bihar",
+      "deliveryRegion": "North",
+      "deliveryFee": 49
+    },
+    "status": "Handcrafting & Packing",
+    "estimatedDelivery": "5 Dec",
+    "createdAt": "2026-12-01T13:10:10.627Z",
+    "id": "CRFT-697735"
+  },
+  {
     "orderId": "CRFT-728823",
     "date": "30 Nov 2026",
     "items": [

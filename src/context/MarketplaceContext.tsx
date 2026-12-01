@@ -1287,6 +1287,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         window.localStorage.removeItem(STORAGE_KEYS.auth)
         window.localStorage.removeItem('ateliernp-admin-authenticated')
         window.localStorage.removeItem('ateliernp-admin-user')
+        window.localStorage.removeItem('ateliernp-my-order-ids')
       }
 
       // 2. Play transition loader and show confirmation toast

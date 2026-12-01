@@ -181,42 +181,33 @@ function ProfileContent() {
     }, 250)
   }
 
-  // Filter orders placed by this customer (by local order IDs, email, or phone)
+  // Filter orders placed strictly by the currently signed-in customer
   const userOrders = useMemo(() => {
-    let myIds: string[] = []
-    if (typeof window !== 'undefined') {
-      try {
-        const raw = window.localStorage.getItem('ateliernp-my-order-ids')
-        if (raw) myIds = JSON.parse(raw)
-      } catch {}
+    const targetEmail = (user?.email || '').toLowerCase().trim()
+    const targetPhone = (user?.phone || '').replace(/[^0-9]/g, '')
+    const isSignedInUser = Boolean(targetEmail && targetEmail !== 'patron@npatelier.in')
+
+    if (!isSignedInUser) {
+      return []
     }
 
-    const targetEmail = (currentUser?.email || '').toLowerCase().trim()
-    const targetPhone = (currentUser?.phone || '').replace(/[^0-9]/g, '')
-    const isCustomEmail = Boolean(targetEmail && targetEmail !== 'patron@npatelier.in')
-
     return orders.filter((order: any) => {
-      // 1. Matched by device / session order ID placed by this buyer
-      if (order.orderId && myIds.includes(order.orderId)) {
-        return true
-      }
-
       const custEmail = (order.customer?.userEmail || order.customer?.email || '').toLowerCase().trim()
       const custPhone = (order.customer?.phone || '').replace(/[^0-9]/g, '')
 
-      // 2. Match by user registered/provided email
-      if (isCustomEmail && custEmail && custEmail === targetEmail) {
+      // 1. Strict email match for signed-in account
+      if (custEmail && custEmail === targetEmail) {
         return true
       }
 
-      // 3. Match by customer phone number
-      if (targetPhone && custPhone && custPhone === targetPhone) {
+      // 2. Fallback phone match only if order has no distinct email
+      if ((!custEmail || custEmail === 'patron@npatelier.in') && targetPhone && custPhone && custPhone === targetPhone) {
         return true
       }
 
       return false
     })
-  }, [orders, currentUser])
+  }, [orders, user])
 
   const isAdmin =
     currentUser?.role === 'admin' ||
@@ -823,7 +814,11 @@ function ProfileContent() {
 
                       <div className="text-right">
                         <p className="text-base sm:text-xl font-tagline font-bold text-[#7A5B32]">
-                          {order.total || '₹0'}
+                          {typeof order.total === 'number'
+                            ? `₹${order.total.toLocaleString('en-IN')}`
+                            : String(order.total || '₹0').startsWith('₹')
+                            ? order.total
+                            : `₹${order.total}`}
                         </p>
                         <span className="text-[11px] text-[#5C4D3C] font-bold">
                           {order.items?.length || 1} Item(s)
