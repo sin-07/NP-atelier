@@ -887,8 +887,32 @@ export default function CheckoutModal() {
                   </div>
                   <div className="mt-2 flex justify-between text-xs">
                     <span className={`font-semibold ${wt.muted}`}>Order Total:</span>
-                    <strong className={`font-extrabold ${wt.accentText}`}>₹{confirmedOrder?.total?.toFixed(0)} (Pay on Delivery)</strong>
+                    <strong className={`font-extrabold ${wt.accentText}`}>₹{confirmedOrder?.total?.toFixed(0)} (Pay on Delivery / UPI)</strong>
                   </div>
+                </div>
+
+                {/* Instant UPI Payment QR Code Box */}
+                <div className={`mx-auto mt-5 max-w-md rounded-2xl border p-4 sm:p-5 text-center shadow-xs ${
+                  isAquaticTheme
+                    ? 'border-sky-200 bg-white'
+                    : 'border-[#B68D52]/35 bg-[#FAF6EF]'
+                }`}>
+                  <p className={`text-xs font-extrabold uppercase tracking-wider ${wt.accentText}`}>
+                    Scan &amp; Pay via UPI QR • ₹{confirmedOrder?.total?.toFixed(0)}
+                  </p>
+                  <p className={`mt-1 text-[11px] ${wt.muted}`}>
+                    Scan with PhonePe, Google Pay, Paytm or any UPI app to complete payment
+                  </p>
+                  <div className="mx-auto mt-3 inline-block rounded-2xl border border-[#6D5738]/20 bg-white p-3 shadow-sm">
+                    <img
+                      src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796142133/atelier_craft_marketplace/payment_upi_qr.png"
+                      alt="NP Atelier Official UPI Payment QR Code"
+                      className="h-44 w-44 sm:h-48 sm:w-48 object-contain mx-auto"
+                    />
+                  </div>
+                  <p className={`mt-2.5 text-[11px] font-semibold ${wt.title}`}>
+                    After payment, kindly share the screenshot on WhatsApp for faster dispatch!
+                  </p>
                 </div>
 
                 {/* Direct WhatsApp Launcher and Navigation Buttons */}
