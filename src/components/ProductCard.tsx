@@ -63,8 +63,8 @@ function ProductCard({
   const cartItem = cart?.find(
     (item: any) =>
       (String(item.cartItemId) === productIdStr ||
-       String(item.productId) === productIdStr ||
-       (productAltIdStr && (String(item.productId) === productAltIdStr || String(item.cartItemId) === productAltIdStr))) &&
+        String(item.productId) === productIdStr ||
+        (productAltIdStr && (String(item.productId) === productAltIdStr || String(item.cartItemId) === productAltIdStr))) &&
       !item.customization
   )
   const activeQuantity = cartItem ? cartItem.quantity : 0
@@ -129,18 +129,18 @@ function ProductCard({
   const formattedPrice = !isNaN(numericVal)
     ? `${curr}${numericVal.toLocaleString('en-IN')}`
     : rawPriceStr.startsWith(curr)
-    ? rawPriceStr
-    : `${curr}${rawPriceStr}`
+      ? rawPriceStr
+      : `${curr}${rawPriceStr}`
 
   const rawOrig = (product as any).originalPrice
   const origNumericVal = rawOrig != null ? parseFloat(String(rawOrig).replace(/[^0-9.]/g, '')) : null
   const formattedOriginalPrice = origNumericVal && !isNaN(origNumericVal)
     ? `${curr}${origNumericVal.toLocaleString('en-IN')}`
     : rawOrig != null
-    ? String(rawOrig).startsWith(curr)
-      ? String(rawOrig)
-      : `${curr}${rawOrig}`
-    : null
+      ? String(rawOrig).startsWith(curr)
+        ? String(rawOrig)
+        : `${curr}${rawOrig}`
+      : null
   const discountPercent =
     origNumericVal && numericVal && origNumericVal > numericVal
       ? Math.round(((origNumericVal - numericVal) / origNumericVal) * 100)
@@ -213,25 +213,21 @@ function ProductCard({
   return (
     <article
       onClick={handleCardClick}
-      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer ${
-        isCompact
-          ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5'
-          : 'rounded-[1.25rem] sm:rounded-[1.65rem] p-2.5 sm:p-3'
-      } border transition-[transform,box-shadow,border-color] duration-200 ease-out transform-gpu hover:will-change-transform sm:hover:-translate-y-1 ${
-        useAquaticPalette
+      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer ${isCompact
+        ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5'
+        : 'rounded-[1.25rem] sm:rounded-[1.65rem] p-2.5 sm:p-3'
+        } border transition-[transform,box-shadow,border-color] duration-200 ease-out transform-gpu hover:will-change-transform sm:hover:-translate-y-1 ${useAquaticPalette
           ? 'border-sky-300/65 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#ECF6FD] shadow-[0_10px_26px_rgba(12,74,110,0.10)] sm:hover:shadow-[0_16px_34px_rgba(12,74,110,0.16),0_0_18px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/70'
           : 'border-[#8C6D46]/25 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] shadow-[0_8px_24px_rgba(72,54,30,0.08)] sm:hover:shadow-[0_18px_36px_rgba(72,54,30,0.14),0_0_20px_rgba(212,175,120,0.14)] sm:hover:border-[#B8925A]'
-      } ${className}`}
+        } ${className}`}
     >
       <div>
         {/* Image Showcase Frame */}
         <div
           onClick={handleCardClick}
-          className={`relative ${
-            isCompact ? 'aspect-square sm:aspect-[4/3.8]' : 'aspect-square sm:aspect-[4/4.3]'
-          } w-full overflow-hidden rounded-xl sm:rounded-2xl border cursor-pointer ${
-            useAquaticPalette ? 'bg-[#E2F0FA] border-sky-200/80' : 'bg-[#EDE4DD] border-[#8C6D46]/20'
-          }`}
+          className={`relative ${isCompact ? 'aspect-square sm:aspect-[4/3.8]' : 'aspect-square sm:aspect-[4/4.3]'
+            } w-full overflow-hidden rounded-xl sm:rounded-2xl border cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border-sky-200/80' : 'bg-[#EDE4DD] border-[#8C6D46]/20'
+            }`}
         >
           <img
             src={product.image}
@@ -251,33 +247,30 @@ function ProductCard({
           <div className="absolute left-1.5 sm:left-2 top-1.5 sm:top-2 z-10 flex flex-wrap items-center gap-1 max-w-[80%]">
             {product.badges?.[0] ? (
               <span
-                className={`inline-flex items-center gap-1 rounded-full border px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-extrabold uppercase tracking-wider shadow-sm ${
-                  useAquaticPalette
-                    ? 'bg-white/95 border-emerald-500/50 text-emerald-700'
-                    : 'bg-[#0B0B0A]/90 border-[rgba(212,175,120,0.35)] text-[#D4AF78]'
-                }`}
+                className={`inline-flex items-center gap-1 rounded-full border px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-extrabold uppercase tracking-wider shadow-sm ${useAquaticPalette
+                  ? 'bg-white/95 border-emerald-500/50 text-emerald-700'
+                  : 'bg-[#0B0B0A]/90 border-[rgba(212,175,120,0.35)] text-[#D4AF78]'
+                  }`}
               >
                 <span className={`h-1 w-1 rounded-full ${useAquaticPalette ? 'bg-emerald-500' : 'bg-[#D4AF78]'}`} />
                 <span className="truncate max-w-[90px] sm:max-w-none">{product.badges[0]}</span>
               </span>
             ) : (
               <span
-                className={`inline-flex items-center rounded-full border px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-extrabold uppercase tracking-wider shadow-sm ${
-                  useAquaticPalette
-                    ? 'bg-white/95 border-emerald-500/45 text-emerald-700'
-                    : 'bg-[#0B0B0A]/90 border-[rgba(212,175,120,0.30)] text-[#D4AF78]'
-                }`}
+                className={`inline-flex items-center rounded-full border px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-extrabold uppercase tracking-wider shadow-sm ${useAquaticPalette
+                  ? 'bg-white/95 border-emerald-500/45 text-emerald-700'
+                  : 'bg-[#0B0B0A]/90 border-[rgba(212,175,120,0.30)] text-[#D4AF78]'
+                  }`}
               >
                 {product.department === 'aquarium' ? 'Aquatics' : 'Artisan'}
               </span>
             )}
             {!isCompact && !isCardComingSoon && product.badges?.[1] && (
               <span
-                className={`hidden sm:inline-flex items-center rounded-full border px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider shadow-sm ${
-                  useAquaticPalette
-                    ? 'bg-white/95 border-sky-400/50 text-sky-800'
-                    : 'bg-[#12110F]/90 border-[rgba(212,175,120,0.25)] text-[#F5EBDD]'
-                }`}
+                className={`hidden sm:inline-flex items-center rounded-full border px-1.5 sm:px-2 py-0.5 text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider shadow-sm ${useAquaticPalette
+                  ? 'bg-white/95 border-sky-400/50 text-sky-800'
+                  : 'bg-[#12110F]/90 border-[rgba(212,175,120,0.25)] text-[#F5EBDD]'
+                  }`}
               >
                 {product.badges[1]}
               </span>
@@ -288,21 +281,18 @@ function ProductCard({
           {isCardComingSoon && (
             <div className="absolute right-1.5 sm:right-2 bottom-1.5 sm:bottom-2 z-20 pointer-events-none">
               <div
-                className={`flex items-center gap-1 rounded-full border px-2 sm:px-2.5 py-0.5 sm:py-1 transform transition-transform duration-200 sm:group-hover:scale-105 ${
-                  useAquaticPalette
-                    ? 'bg-white/95 border-[#E11D48]/65 shadow-[0_4px_12px_rgba(10,37,64,0.16)]'
-                    : 'bg-[#0B0B0A]/95 border-[#D4AF78] shadow-[0_6px_16px_rgba(0,0,0,0.6)]'
-                }`}
+                className={`flex items-center gap-1 rounded-full border px-2 sm:px-2.5 py-0.5 sm:py-1 transform transition-transform duration-200 sm:group-hover:scale-105 ${useAquaticPalette
+                  ? 'bg-white/95 border-[#E11D48]/65 shadow-[0_4px_12px_rgba(10,37,64,0.16)]'
+                  : 'bg-[#0B0B0A]/95 border-[#D4AF78] shadow-[0_6px_16px_rgba(0,0,0,0.6)]'
+                  }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full animate-pulse shrink-0 ${
-                    useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
-                  }`}
+                  className={`h-1.5 w-1.5 rounded-full animate-pulse shrink-0 ${useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
+                    }`}
                 />
                 <span
-                  className={`text-[8px] sm:text-[9.5px] font-black uppercase tracking-[0.12em] whitespace-nowrap ${
-                    useAquaticPalette ? 'text-[#BE123C]' : 'text-[#D4AF78]'
-                  }`}
+                  className={`text-[8px] sm:text-[9.5px] font-black uppercase tracking-[0.12em] whitespace-nowrap ${useAquaticPalette ? 'text-[#BE123C]' : 'text-[#D4AF78]'
+                    }`}
                 >
                   Coming Soon
                 </span>
@@ -313,16 +303,14 @@ function ProductCard({
           {/* Active Bag Quantity Pill on Image */}
           {activeQuantity > 0 && (
             <div
-              className={`absolute left-1.5 sm:left-2 bottom-1.5 sm:bottom-2 z-10 flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[8px] sm:text-[9.5px] font-bold shadow-md ${
-                useAquaticPalette
-                  ? 'bg-white/95 border-rose-500/65 text-[#BE123C]'
-                  : 'bg-[#0B0B0A]/95 border-[#D4AF78]/60 text-[#D4AF78]'
-              }`}
+              className={`absolute left-1.5 sm:left-2 bottom-1.5 sm:bottom-2 z-10 flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[8px] sm:text-[9.5px] font-bold shadow-md ${useAquaticPalette
+                ? 'bg-white/95 border-rose-500/65 text-[#BE123C]'
+                : 'bg-[#0B0B0A]/95 border-[#D4AF78]/60 text-[#D4AF78]'
+                }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full animate-pulse ${
-                  useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
-                }`}
+                className={`h-1.5 w-1.5 rounded-full animate-pulse ${useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
+                  }`}
               />
               <span>+{activeQuantity} in Bag</span>
             </div>
@@ -335,31 +323,28 @@ function ProductCard({
               aria-pressed={isWishlisted}
               aria-label={`Save ${product.title} to wishlist`}
               onClick={handleWishlistClick}
-              className={`grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 sm:hover:border-rose-500 sm:hover:text-rose-500 cursor-pointer ${
-                useAquaticPalette
-                  ? 'bg-white/95 border-sky-300/75 text-[#0A2540]'
-                  : 'bg-[#FCF9F4]/95 border-[#8C6D46]/30 text-[#141210]'
-              }`}
+              className={`grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 sm:hover:border-rose-500 sm:hover:text-rose-500 cursor-pointer ${useAquaticPalette
+                ? 'bg-white/95 border-sky-300/75 text-[#0A2540]'
+                : 'bg-[#FCF9F4]/95 border-[#8C6D46]/30 text-[#141210]'
+                }`}
             >
               <Heart
-                className={`h-3 w-3 sm:h-3.5 sm:w-3.5 transition ${
-                  isWishlisted
-                    ? 'fill-rose-500 text-rose-500 scale-105'
-                    : useAquaticPalette
+                className={`h-3 w-3 sm:h-3.5 sm:w-3.5 transition ${isWishlisted
+                  ? 'fill-rose-500 text-rose-500 scale-105'
+                  : useAquaticPalette
                     ? 'text-[#0A2540]'
                     : 'text-[#141210]'
-                }`}
+                  }`}
               />
             </button>
             <button
               type="button"
               aria-label={`Quick view ${product.title}`}
               onClick={handleQuickViewClick}
-              className={`grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 cursor-pointer ${
-                useAquaticPalette
-                  ? 'bg-white/95 border-sky-300/75 text-[#0A2540] sm:hover:border-emerald-500 sm:hover:text-emerald-700'
-                  : 'bg-[#FCF9F4]/95 border-[#8C6D46]/30 text-[#141210] sm:hover:border-[#B8925A] sm:hover:text-[#7A5B32]'
-              }`}
+              className={`grid h-6 w-6 sm:h-7 sm:w-7 place-items-center rounded-full border shadow-sm transition duration-150 active:scale-90 sm:hover:scale-105 cursor-pointer ${useAquaticPalette
+                ? 'bg-white/95 border-sky-300/75 text-[#0A2540] sm:hover:border-emerald-500 sm:hover:text-emerald-700'
+                : 'bg-[#FCF9F4]/95 border-[#8C6D46]/30 text-[#141210] sm:hover:border-[#B8925A] sm:hover:text-[#7A5B32]'
+                }`}
             >
               <Eye className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             </button>
@@ -374,24 +359,21 @@ function ProductCard({
           {/* Category & Rating Row */}
           <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px]">
             <span
-              className={`font-bold uppercase tracking-[0.1em] truncate ${
-                useAquaticPalette ? 'text-emerald-700' : 'text-[#7A5B32]'
-              }`}
+              className={`font-bold uppercase tracking-[0.1em] truncate ${useAquaticPalette ? 'text-emerald-700' : 'text-[#7A5B32]'
+                }`}
               title={product.category}
             >
               {product.category}
             </span>
             <div
-              className={`flex items-center gap-1 shrink-0 font-bold ${
-                useAquaticPalette ? 'text-[#0A2540]' : 'text-[#141210]'
-              }`}
+              className={`flex items-center gap-1 shrink-0 font-bold ${useAquaticPalette ? 'text-[#0A2540]' : 'text-[#141210]'
+                }`}
             >
               <Star
-                className={`h-2.5 w-2.5 sm:h-3 sm:w-3 ${
-                  useAquaticPalette
-                    ? 'fill-rose-500 text-rose-500'
-                    : 'fill-[#D4AF78] text-[#B88B44]'
-                }`}
+                className={`h-2.5 w-2.5 sm:h-3 sm:w-3 ${useAquaticPalette
+                  ? 'fill-rose-500 text-rose-500'
+                  : 'fill-[#D4AF78] text-[#B88B44]'
+                  }`}
               />
               <span>{product.rating ?? '4.9'}</span>
             </div>
@@ -400,15 +382,13 @@ function ProductCard({
           {/* Product Title */}
           <h3
             onClick={handleQuickViewClick}
-            className={`cursor-pointer font-tagline font-bold tracking-tight leading-snug transition-colors duration-150 ${
-              useAquaticPalette
-                ? 'text-[#0A2540] hover:text-emerald-700'
-                : 'text-[#141210] hover:text-[#7A5B32]'
-            } ${
-              isCompact
+            className={`cursor-pointer font-tagline font-bold tracking-tight leading-snug transition-colors duration-150 ${useAquaticPalette
+              ? 'text-[#0A2540] hover:text-emerald-700'
+              : 'text-[#141210] hover:text-[#7A5B32]'
+              } ${isCompact
                 ? 'text-sm sm:text-[15px] line-clamp-1 min-h-0'
                 : 'text-sm sm:text-base line-clamp-2 min-h-[2.2rem] sm:min-h-[2.5rem]'
-            }`}
+              }`}
             title={product.title}
           >
             {product.title}
@@ -419,25 +399,22 @@ function ProductCard({
 
       {/* Footer: Clean Price & Never-Cramped Action Bar */}
       <div
-        className={`pt-2.5 sm:pt-3 border-t px-0.5 mt-2 space-y-2 ${
-          useAquaticPalette ? 'border-sky-200/85' : 'border-[#8C6D46]/20'
-        }`}
+        className={`pt-2.5 sm:pt-3 border-t px-0.5 mt-2 space-y-2 ${useAquaticPalette ? 'border-sky-200/85' : 'border-[#8C6D46]/20'
+          }`}
       >
         {/* Price & Availability Status */}
         <div className="flex items-center justify-between gap-1.5 py-0.5">
           <div className="flex items-baseline gap-1.5 flex-wrap">
             <span
-              className={`font-serif font-extrabold tracking-tight leading-none whitespace-nowrap ${
-                useAquaticPalette ? 'text-[#0A2540]' : 'text-[#141210]'
-              } ${isCompact ? 'text-sm sm:text-base' : 'text-base sm:text-lg'}`}
+              className={`font-serif font-extrabold tracking-tight leading-none whitespace-nowrap ${useAquaticPalette ? 'text-[#0A2540]' : 'text-[#141210]'
+                } ${isCompact ? 'text-sm sm:text-base' : 'text-base sm:text-lg'}`}
             >
               {formattedPrice}
             </span>
             {formattedOriginalPrice && (
               <span
-                className={`text-[10px] sm:text-xs line-through font-medium whitespace-nowrap ${
-                  useAquaticPalette ? 'text-[#5A81A0]' : 'text-[#75624C]'
-                }`}
+                className={`text-[10px] sm:text-xs line-through font-medium whitespace-nowrap ${useAquaticPalette ? 'text-[#5A81A0]' : 'text-[#75624C]'
+                  }`}
               >
                 {formattedOriginalPrice}
               </span>
@@ -446,31 +423,28 @@ function ProductCard({
 
           {discountPercent ? (
             <span
-              className={`text-[8.5px] sm:text-[9.5px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs shrink-0 ${
-                useAquaticPalette
-                  ? 'bg-[#E11D48] text-white'
-                  : 'text-[#141210] bg-gradient-to-r from-[#D4AF78] to-[#ECC872]'
-              }`}
+              className={`text-[8.5px] sm:text-[9.5px] font-extrabold px-2 py-0.5 rounded-full shadow-2xs shrink-0 ${useAquaticPalette
+                ? 'bg-[#E11D48] text-white'
+                : 'text-[#141210] bg-gradient-to-r from-[#D4AF78] to-[#ECC872]'
+                }`}
             >
               {discountPercent}% OFF
             </span>
           ) : isCardComingSoon ? (
             <span
-              className={`text-[8.5px] sm:text-[9.5px] font-bold border px-2 py-0.5 rounded-full shrink-0 ${
-                useAquaticPalette
-                  ? 'text-[#BE123C] bg-rose-50 border-rose-300'
-                  : 'text-[#7A5B32] bg-[#EFE8DC] border-[#8C6D46]/30'
-              }`}
+              className={`text-[8.5px] sm:text-[9.5px] font-bold border px-2 py-0.5 rounded-full shrink-0 ${useAquaticPalette
+                ? 'text-[#BE123C] bg-rose-50 border-rose-300'
+                : 'text-[#7A5B32] bg-[#EFE8DC] border-[#8C6D46]/30'
+                }`}
             >
               Coming Soon
             </span>
           ) : (
             <span
-              className={`text-[8.5px] sm:text-[9.5px] font-bold border px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 ${
-                useAquaticPalette
-                  ? 'text-emerald-700 bg-emerald-50 border-emerald-300'
-                  : 'text-emerald-700 bg-emerald-50 border-emerald-200'
-              }`}
+              className={`text-[8.5px] sm:text-[9.5px] font-bold border px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0 ${useAquaticPalette
+                ? 'text-emerald-700 bg-emerald-50 border-emerald-300'
+                : 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                }`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>In Stock</span>
@@ -482,11 +456,10 @@ function ProductCard({
         <div className="relative">
           {plusPop && (
             <span
-              className={`absolute -top-7 right-2 sm:right-4 z-30 pointer-events-none inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-black px-2 py-0.5 animate-bounce border ${
-                useAquaticPalette
-                  ? 'bg-[#E11D48] text-white border-rose-300 shadow-[0_4px_14px_rgba(225,29,72,0.35)]'
-                  : 'bg-[#D4AF78] text-[#141210] border-[#E5C18A] shadow-[0_4px_14px_rgba(212,175,120,0.4)]'
-              }`}
+              className={`absolute -top-7 right-2 sm:right-4 z-30 pointer-events-none inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-black px-2 py-0.5 animate-bounce border ${useAquaticPalette
+                ? 'bg-[#E11D48] text-white border-rose-300 shadow-[0_4px_14px_rgba(225,29,72,0.35)]'
+                : 'bg-[#D4AF78] text-[#141210] border-[#E5C18A] shadow-[0_4px_14px_rgba(212,175,120,0.4)]'
+                }`}
             >
               ✨ +{activeQuantity > 1 ? activeQuantity : 1} in Bag!
             </span>
@@ -507,22 +480,20 @@ function ProductCard({
               <>
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className={`w-full sm:flex-1 sm:min-w-0 h-9 flex items-center justify-between rounded-full border p-1 shadow-xs select-none transition-all duration-200 ${
-                    useAquaticPalette
-                      ? 'bg-[#EBF6FD] border-rose-400/70'
-                      : 'bg-[#EFE8DC] border-[#B8925A]'
-                  }`}
+                  className={`w-full sm:flex-1 sm:min-w-0 h-9 flex items-center justify-between rounded-full border p-1 shadow-xs select-none transition-all duration-200 ${useAquaticPalette
+                    ? 'bg-[#EBF6FD] border-rose-400/70'
+                    : 'bg-[#EFE8DC] border-[#B8925A]'
+                    }`}
                 >
                   {/* Minus Button */}
                   <button
                     type="button"
                     aria-label={`Decrease ${product.title} quantity`}
                     onClick={handleDecrement}
-                    className={`grid h-7 w-7 place-items-center rounded-full border transition duration-150 active:scale-85 cursor-pointer shrink-0 shadow-xs ${
-                      useAquaticPalette
-                        ? 'bg-white text-sky-700 border-sky-300/70 hover:text-[#0A2540]'
-                        : 'bg-[#FAF6EF] text-[#7A5B32] hover:bg-[#E7DDD0] hover:text-[#141210] border-[#8C6D46]/30'
-                    }`}
+                    className={`grid h-7 w-7 place-items-center rounded-full border transition duration-150 active:scale-85 cursor-pointer shrink-0 shadow-xs ${useAquaticPalette
+                      ? 'bg-white text-sky-700 border-sky-300/70 hover:text-[#0A2540]'
+                      : 'bg-[#FAF6EF] text-[#7A5B32] hover:bg-[#E7DDD0] hover:text-[#141210] border-[#8C6D46]/30'
+                      }`}
                     title="Decrease (-1)"
                   >
                     <Minus className="h-3 w-3 stroke-[3]" />
@@ -530,16 +501,14 @@ function ProductCard({
 
                   <div className="flex items-center gap-1.5 px-2 justify-center flex-1 min-w-0">
                     <span
-                      className={`inline-flex items-center justify-center min-w-[20px] px-1.5 py-0.5 rounded-full text-[11px] font-black font-mono shadow-xs ${
-                        useAquaticPalette ? 'bg-[#E11D48] text-white' : 'bg-[#D4AF78] text-[#141210]'
-                      }`}
+                      className={`inline-flex items-center justify-center min-w-[20px] px-1.5 py-0.5 rounded-full text-[11px] font-black font-mono shadow-xs ${useAquaticPalette ? 'bg-[#E11D48] text-white' : 'bg-[#D4AF78] text-[#141210]'
+                        }`}
                     >
                       {activeQuantity}
                     </span>
                     <span
-                      className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${
-                        useAquaticPalette ? 'text-[#2C5270]' : 'text-[#5C4D3C]'
-                      }`}
+                      className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${useAquaticPalette ? 'text-[#2C5270]' : 'text-[#5C4D3C]'
+                        }`}
                     >
                       in Bag
                     </span>
@@ -550,11 +519,10 @@ function ProductCard({
                     type="button"
                     aria-label={`Increase ${product.title} quantity`}
                     onClick={handleIncrement}
-                    className={`grid h-7 w-7 place-items-center rounded-full transition duration-150 active:scale-85 cursor-pointer shadow-xs shrink-0 ${
-                      useAquaticPalette
-                        ? 'bg-[#E11D48] text-white hover:bg-[#BE123C]'
-                        : 'bg-[#D4AF78] text-[#141210] hover:bg-[#E5C18A]'
-                    }`}
+                    className={`grid h-7 w-7 place-items-center rounded-full transition duration-150 active:scale-85 cursor-pointer shadow-xs shrink-0 ${useAquaticPalette
+                      ? 'bg-[#E11D48] text-white hover:bg-[#BE123C]'
+                      : 'bg-[#D4AF78] text-[#141210] hover:bg-[#E5C18A]'
+                      }`}
                     title="Add (+1)"
                   >
                     <Plus className="h-3 w-3 stroke-[3]" />
@@ -582,17 +550,15 @@ function ProductCard({
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className={`w-full sm:flex-1 sm:min-w-0 h-9 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 font-bold text-xs transition-all duration-200 active:scale-[0.98] cursor-pointer ${
-                    useAquaticPalette
-                      ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] hover:brightness-105 border-rose-500/60 text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]'
-                      : 'bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] hover:brightness-105 border-[#F5DC9A]/60 text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)]'
-                  }`}
+                  className={`w-full sm:flex-1 sm:min-w-0 h-9 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 font-bold text-xs transition-all duration-200 active:scale-[0.98] cursor-pointer ${useAquaticPalette
+                    ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] hover:brightness-105 border-rose-500/60 text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]'
+                    : 'bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] hover:brightness-105 border-[#F5DC9A]/60 text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)]'
+                    }`}
                   title={`Add ${product.title} to Bag`}
                 >
                   <ShoppingBag
-                    className={`h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:scale-110 shrink-0 stroke-[2.2] ${
-                      useAquaticPalette ? 'text-white' : 'text-[#141210]'
-                    }`}
+                    className={`h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:scale-110 shrink-0 stroke-[2.2] ${useAquaticPalette ? 'text-white' : 'text-[#141210]'
+                      }`}
                   />
                   <span className="font-bold whitespace-nowrap truncate">Add to Bag</span>
                 </button>

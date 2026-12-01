@@ -1,5 +1,25 @@
 [
   {
+    "id": 1796129261567,
+    "title": "test",
+    "description": "testing",
+    "department": "crafts",
+    "category": "Handmade Jewelry",
+    "subCategory": "Handmade Jewelry",
+    "price": "₹499",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796129257/atelier_craft_marketplace/Screenshot_2026-06-20_224438_1796129255884.png",
+    "badges": [
+      "Handmade",
+      "New"
+    ],
+    "rating": 5,
+    "reviews": 1,
+    "stock": 25,
+    "isUserCreated": true,
+    "artisanName": "Local Artisan",
+    "createdAt": "2026-12-01T12:47:41.780Z"
+  },
+  {
     "id": 1796051648108,
     "title": "MINE",
     "description": "test",
@@ -17,15 +37,6 @@
     "stock": 25,
     "isUserCreated": true,
     "artisanName": "Local Artisan",
-    "aquaticSpecs": {
-      "careLevel": "Easy",
-      "waterType": "Freshwater",
-      "temperament": "Peaceful",
-      "tankSize": "30 Liters+",
-      "diet": "High-protein pellets & flakes",
-      "liveArrivalGuarantee": true,
-      "dimensions": ""
-    },
     "createdAt": "2026-11-30T15:14:09.051Z"
   },
   {
@@ -33,7 +44,7 @@
     "title": "Pure French Linen Hair Scrunchies (Pack of 3)",
     "price": "₹299",
     "category": "Cute Handmade Accessories",
-    "image": "/products/linen-scrunchies.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052232/atelier_craft_marketplace/linen-scrunchies.jpg",
     "badges": [
       "Zero Plastic",
       "Gentle on Hair"
@@ -46,7 +57,7 @@
     "title": "Botanical Embroidered Canvas Tote Bag",
     "price": "₹499",
     "category": "Cute Handmade Accessories",
-    "image": "/products/tote-bag.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052255/atelier_craft_marketplace/tote-bag.jpg",
     "badges": [
       "Eco-Cotton",
       "Handmade"
@@ -59,7 +70,7 @@
     "title": "Personalized Resin Photo Keepsake Keychain",
     "price": "₹699",
     "category": "Cute Handmade Accessories",
-    "image": "/products/custom-photo-resin.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052216/atelier_craft_marketplace/custom-photo-resin.jpg",
     "badges": [
       "Bespoke Custom",
       "Handmade"
@@ -72,7 +83,7 @@
     "title": "Embroidered Silk Hair Bow & Barrette Set",
     "price": "₹349",
     "category": "Cute Handmade Accessories",
-    "image": "/products/hair-accessories.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052223/atelier_craft_marketplace/hair-accessories.jpg",
     "badges": [
       "New",
       "Boutique"
@@ -85,7 +96,7 @@
     "title": "Pastel Beaded Phone Charm Wristlet",
     "price": "₹329",
     "category": "Cute Handmade Accessories",
-    "image": "/products/phone-charms.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052242/atelier_craft_marketplace/phone-charms.jpg",
     "badges": [
       "Trending",
       "Y2K Aesthetic"
@@ -98,7 +109,7 @@
     "title": "Hand-Knitted Crochet Tulip Flower Pot",
     "price": "₹399",
     "category": "Cute Handmade Accessories",
-    "image": "/products/crochet-flowers.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052212/atelier_craft_marketplace/crochet-flowers.jpg",
     "badges": [
       "New",
       "Handmade"
@@ -111,7 +122,7 @@
     "title": "Hand-Hammered Ayurvedic Copper Bottle",
     "price": "₹799",
     "category": "Beauty DIY Products",
-    "image": "/products/copper-bottle.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052210/atelier_craft_marketplace/copper-bottle.jpg",
     "badges": [
       "Wellness",
       "Traditional"
@@ -124,7 +135,7 @@
     "title": "Beeswax & Rose Herbal Lip Balm Tins (Trio)",
     "price": "₹349",
     "category": "Beauty DIY Products",
-    "image": "/products/organic-lip-balm.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052238/atelier_craft_marketplace/organic-lip-balm.jpg",
     "badges": [
       "Handmade",
       "Clean Beauty"
@@ -137,7 +148,7 @@
     "title": "Cold-Pressed Oat & Lavender Soap Bar",
     "price": "₹299",
     "category": "Beauty DIY Products",
-    "image": "/products/lavender-soap.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052230/atelier_craft_marketplace/lavender-soap.jpg",
     "badges": [
       "Handmade",
       "Organic"
@@ -150,7 +161,7 @@
     "title": "Lavender Soy Aromatherapy Candle",
     "price": "₹449",
     "category": "Beauty DIY Products",
-    "image": "/products/botanical-candle.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052201/atelier_craft_marketplace/botanical-candle.jpg",
     "badges": [
       "Clean Burn",
       "Zero Toxin"
@@ -163,7 +174,7 @@
     "title": "Solid Brass Lotus Incense Burner",
     "price": "₹549",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/brass-incense-holder.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052206/atelier_craft_marketplace/brass-incense-holder.jpg",
     "badges": [
       "New",
       "Zen Studio"
@@ -176,7 +187,7 @@
     "title": "Hand-Braided Natural Jute Coasters (Set of 4)",
     "price": "₹349",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/jute-coasters.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052224/atelier_craft_marketplace/jute-coasters.jpg",
     "badges": [
       "100% Biodegradable",
       "Handmade"
@@ -189,7 +200,7 @@
     "title": "Hand-Carved Terracotta Planter Duo",
     "price": "₹599",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/terracotta-pots.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052254/atelier_craft_marketplace/terracotta-pots.jpg",
     "badges": [
       "Eco-Friendly",
       "Artisan Clay"
@@ -202,7 +213,7 @@
     "title": "Textured Sage Macrame Wall Tapestry",
     "price": "₹1,099",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/macrame-wall-hanging.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052234/atelier_craft_marketplace/macrame-wall-hanging.jpg",
     "badges": [
       "Handmade"
     ],
@@ -214,7 +225,7 @@
     "title": "Moroccan Brass & Amber Glass Lantern",
     "price": "₹649",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/mini-lantern.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052236/atelier_craft_marketplace/mini-lantern.jpg",
     "badges": [
       "Trending",
       "Cozy Glow"
@@ -227,7 +238,7 @@
     "title": "Boho Mandala Macrame Dream Catcher",
     "price": "₹599",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/dream-catcher.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052221/atelier_craft_marketplace/dream-catcher.jpg",
     "badges": [
       "New",
       "Handmade"
@@ -240,7 +251,7 @@
     "title": "Raw Amethyst & Prism Crystal Suncatcher",
     "price": "₹899",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/crystal-suncatcher.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052214/atelier_craft_marketplace/crystal-suncatcher.jpg",
     "badges": [
       "Handmade",
       "Rainbow Maker"
@@ -253,7 +264,7 @@
     "title": "Ocean Wave Resin Art Serving Tray",
     "price": "₹1,199",
     "category": "DIY Home Decor & Crafts",
-    "image": "/products/resin-art-tray.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052244/atelier_craft_marketplace/resin-art-tray.jpg",
     "badges": [
       "Trending",
       "Statement Piece"
@@ -266,7 +277,7 @@
     "title": "Terracotta Polymer Clay Arch Earrings",
     "price": "₹499",
     "category": "Handmade Jewelry",
-    "image": "/products/clay-earrings.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052209/atelier_craft_marketplace/clay-earrings.jpg",
     "badges": [
       "Handmade",
       "Minimalist"
@@ -279,7 +290,7 @@
     "title": "Pastel Heishi & Gemstone Stack Bracelets",
     "price": "₹399",
     "category": "Handmade Jewelry",
-    "image": "/products/beaded-bracelets.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052200/atelier_craft_marketplace/beaded-bracelets.jpg",
     "badges": [
       "Trending"
     ],
@@ -291,7 +302,7 @@
     "title": "Royal Kundan Meenakari Jhumkas",
     "price": "₹899",
     "category": "Handmade Jewelry",
-    "image": "/products/kundan-earrings.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052229/atelier_craft_marketplace/kundan-earrings.jpg",
     "badges": [
       "New",
       "Artisan Favorite"
@@ -304,7 +315,7 @@
     "title": "Artisan Silk Thread Bangles Set",
     "price": "₹499",
     "category": "Handmade Jewelry",
-    "image": "/products/silk-thread-bangles.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052253/atelier_craft_marketplace/silk-thread-bangles.jpg",
     "badges": [
       "New",
       "Handmade"
@@ -317,7 +328,7 @@
     "title": "Pressed Flower Resin Teardrop Earrings",
     "price": "₹649",
     "category": "Handmade Jewelry",
-    "image": "/products/resin-earrings.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052248/atelier_craft_marketplace/resin-earrings.jpg",
     "badges": [
       "Trending",
       "Handmade"
@@ -330,22 +341,13 @@
     "title": "Celestial Evil Eye Mandala Pendant",
     "price": "₹399",
     "category": "Handmade Jewelry",
-    "image": "/products/atelier-evil-eye-pendant.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg",
     "badges": [
       "New",
       "Handmade"
     ],
     "description": "Handcrafted cobalt blue mandala evil eye resin pendant encased in high-polish gold-tone bezel on a dainty gold cable chain.",
     "department": "crafts",
-    "aquaticSpecs": {
-      "careLevel": "Easy",
-      "waterType": "Freshwater",
-      "temperament": "Peaceful",
-      "tankSize": "30 Liters+",
-      "diet": "High-protein pellets",
-      "liveArrivalGuarantee": true,
-      "dimensions": ""
-    },
     "stock": 20,
     "subCategory": "Handmade Jewelry",
     "updatedAt": "2026-11-27T15:04:08.434Z"
@@ -355,22 +357,13 @@
     "title": "Ruby Dip Resin Alphabet Keychains",
     "price": "₹129",
     "category": "Cute Handmade Accessories",
-    "image": "/products/atelier-ruby-glitter-keychains.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg",
     "badges": [
       "Trending",
       "Handmade"
     ],
     "description": "Bespoke hand-poured crimson ruby resin monogram letter keychains with chunky 24k gold glitter half-dip on high-shine golden keyrings.",
     "department": "crafts",
-    "aquaticSpecs": {
-      "careLevel": "Easy",
-      "waterType": "Freshwater",
-      "temperament": "Peaceful",
-      "tankSize": "30 Liters+",
-      "diet": "High-protein pellets",
-      "liveArrivalGuarantee": true,
-      "dimensions": ""
-    },
     "stock": 0,
     "subCategory": "Cute Handmade Accessories",
     "updatedAt": "2026-11-27T15:05:22.653Z"
@@ -380,22 +373,13 @@
     "title": "Atelier NP Explorer DIY Paint Kit",
     "price": "₹199",
     "category": "DIY kit",
-    "image": "/products/atelier-diy-paint-kit-explorer.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052194/atelier_craft_marketplace/atelier-diy-paint-kit-explorer.jpg",
     "badges": [
       "Atelier Signature",
       "Best Seller"
     ],
     "description": "Official NP Atelier creative plaster kit with vintage locomotive steam train, coastal lighthouse, and explorer figurines with rich acrylic paints and brush.",
     "department": "crafts",
-    "aquaticSpecs": {
-      "careLevel": "Easy",
-      "waterType": "Freshwater",
-      "temperament": "Peaceful",
-      "tankSize": "30 Liters+",
-      "diet": "High-protein pellets",
-      "liveArrivalGuarantee": true,
-      "dimensions": ""
-    },
     "stock": 20,
     "subCategory": "DIY kit",
     "updatedAt": "2026-11-27T15:01:30.077Z"
@@ -405,22 +389,13 @@
     "title": "Atelier NP Sea Life DIY Paint Kit",
     "price": "₹199",
     "category": "DIY kit",
-    "image": "/products/atelier-diy-paint-kit-sea.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052197/atelier_craft_marketplace/atelier-diy-paint-kit-sea.jpg",
     "badges": [
       "Atelier Signature",
       "DIY Kit"
     ],
     "description": "Official NP Atelier creative craft kit featuring handcrafted plaster marine animal figurines (whale, fish, dolphin), 6 acrylic paint pots, and detail brush. Paint • Create • Enjoy!",
     "department": "crafts",
-    "aquaticSpecs": {
-      "careLevel": "Easy",
-      "waterType": "Freshwater",
-      "temperament": "Peaceful",
-      "tankSize": "30 Liters+",
-      "diet": "High-protein pellets",
-      "liveArrivalGuarantee": true,
-      "dimensions": ""
-    },
     "stock": 20,
     "subCategory": "DIY kit",
     "updatedAt": "2026-11-27T15:02:07.820Z"
@@ -679,7 +654,7 @@
     "price": "₹2,999",
     "department": "aquarium",
     "category": "Live Freshwater Fish",
-    "image": "/products/royal-discus-aquarium.jpg",
+    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg",
     "badges": [
       "Live Arrival Guarantee",
       "Captive Bred",

@@ -35,12 +35,13 @@ export default function AuthModal() {
     isAquaticTheme,
   } = useMarketplace()
   const wt = getWorldModalTheme(isAquaticTheme)
-  const [mode, setMode] = useState<'login' | 'register'>('register')
+  const [mode, setMode] = useState<'login' | 'register'>('login')
   const [isLocatingPin, setIsLocatingPin] = useState(false)
   const [pinStatus, setPinStatus] = useState<string | null>(null)
 
   useEffect(() => {
     if (isAuthOpen) {
+      setMode('login')
       const prevOverflow = document.body.style.overflow
       document.body.style.overflow = 'hidden'
       return () => {
