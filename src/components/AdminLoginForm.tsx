@@ -213,7 +213,7 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
                   autoComplete="off"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="npatelierindia@gmail.com"
+                  placeholder="Enter admin email"
                   className="w-full rounded-xl border border-[#6D5738]/25 bg-[#F5F0E8] py-2.5 pl-10 pr-4 text-xs font-semibold text-[#141210] placeholder-[#5C4D3C]/55 outline-none transition focus:border-[#B68D52] shadow-xs"
                 />
               </div>
@@ -232,7 +232,7 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="9341297124"
+                  placeholder="Enter master password"
                   className="w-full rounded-xl border border-[#6D5738]/25 bg-[#F5F0E8] py-2.5 pl-10 pr-10 text-xs font-semibold text-[#141210] placeholder-[#5C4D3C]/55 outline-none transition focus:border-[#B68D52] shadow-xs"
                 />
                 <button
