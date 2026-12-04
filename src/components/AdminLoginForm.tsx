@@ -12,55 +12,23 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Zap,
-  KeyRound,
-  Check,
-  Copy,
 } from 'lucide-react'
 import { useMarketplace } from '../context/MarketplaceContext'
 import AdminDashboardLoader from './AdminDashboardLoader'
 import { BrandTitle, NpMonogramSvg } from './BrandTypography'
 
-const DEMO_CREDENTIALS = {
-  email: 'npatelierindia@gmail.com',
-  password: '9341297124',
-}
-
 export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: () => void } = {}) {
   const router = useRouter()
-  const { branding, showToast } = useMarketplace()
+  const { branding } = useMarketplace()
   const siteName = branding?.siteName || 'NP Atelier'
 
-  // Pre-added demo fill by default
-  const [email, setEmail] = useState(DEMO_CREDENTIALS.email)
-  const [password, setPassword] = useState(DEMO_CREDENTIALS.password)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const [copiedKey, setCopiedKey] = useState<string | null>(null)
-
-  const handleFillDemo = () => {
-    setEmail(DEMO_CREDENTIALS.email)
-    setPassword(DEMO_CREDENTIALS.password)
-    setError('')
-    if (showToast) {
-      showToast({
-        title: 'Demo Filled',
-        message: 'Admin credentials pre-filled automatically.',
-        type: 'success',
-      })
-    }
-  }
-
-  const handleCopy = (text: string, key: string) => {
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(text)
-      setCopiedKey(key)
-      setTimeout(() => setCopiedKey(null), 2000)
-    }
-  }
 
   const handleLogin = async (
     e?: React.FormEvent,
@@ -146,11 +114,6 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
     }
   }
 
-  const handleInstantDemoLogin = () => {
-    handleFillDemo()
-    handleLogin(undefined, DEMO_CREDENTIALS.email, DEMO_CREDENTIALS.password)
-  }
-
   if (isTransitioning) {
     return (
       <AdminDashboardLoader
@@ -225,84 +188,6 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
             <p className="mt-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em] sm:tracking-[0.25em] text-[#5C4D3C]">
               Admin &amp; Operations Console
             </p>
-          </div>
-
-          {/* ✦ PRE-ADDED DEMO CREDENTIALS BOX */}
-          <div className="mt-4 sm:mt-5 overflow-hidden rounded-xl sm:rounded-2xl border border-[#6D5738]/20 bg-[#FAF6EF] p-3 sm:p-4 shadow-xs">
-            <div className="flex items-center justify-between gap-1">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-[#141210]">
-                <KeyRound className="h-3.5 w-3.5 text-[#7A5B32]" />
-                Demo Credentials
-              </span>
-              <span className="rounded-full bg-emerald-50 border border-emerald-600/30 px-2 py-0.5 text-[9px] font-bold text-emerald-700 shrink-0">
-                Auto-Filled
-              </span>
-            </div>
-
-            <div className="mt-2.5 space-y-1.5 rounded-xl bg-[#F5F0E8] p-2.5 border border-[#6D5738]/20 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[#5C4D3C] font-medium">Email:</span>
-                <div className="flex items-center gap-1.5">
-                  <code className="font-mono font-bold text-[11px] text-[#7A5B32]">
-                    {DEMO_CREDENTIALS.email}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(DEMO_CREDENTIALS.email, 'email')}
-                    className="p-1 hover:text-[#7A5B32] transition"
-                    title="Copy demo email"
-                  >
-                    {copiedKey === 'email' ? (
-                      <Check className="h-3 w-3 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-3 w-3 text-[#5C4D3C]" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-1 border-t border-[#6D5738]/15">
-                <span className="text-[11px] text-[#5C4D3C] font-medium">Password:</span>
-                <div className="flex items-center gap-1.5">
-                  <code className="font-mono font-bold text-[11px] text-[#7A5B32]">
-                    {DEMO_CREDENTIALS.password}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(DEMO_CREDENTIALS.password, 'pass')}
-                    className="p-1 hover:text-[#7A5B32] transition"
-                    title="Copy demo password"
-                  >
-                    {copiedKey === 'pass' ? (
-                      <Check className="h-3 w-3 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-3 w-3 text-[#5C4D3C]" />
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-[#6D5738]/25 bg-[#FCF9F4] py-1.5 text-xs font-bold text-[#141210] hover:bg-[#EFE8DC] hover:border-[#B68D52] transition shadow-xs cursor-pointer"
-              >
-                <Zap className="h-3 w-3 text-[#7A5B32]" />
-                <span>Reset Demo Fill</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleInstantDemoLogin}
-                disabled={isLoading}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-[#D4AF78] py-1.5 text-xs font-bold text-[#141210] hover:bg-[#E5C18A] transition shadow-xs cursor-pointer disabled:opacity-50"
-              >
-                <Sparkles className="h-3 w-3" />
-                <span>1-Click Auto Login</span>
-              </button>
-            </div>
           </div>
 
           {/* Error Alert */}

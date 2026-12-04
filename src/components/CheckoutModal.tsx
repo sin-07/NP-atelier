@@ -892,11 +892,10 @@ export default function CheckoutModal() {
                 </div>
 
                 {/* Instant UPI Payment QR Code Box */}
-                <div className={`mx-auto mt-5 max-w-md rounded-2xl border p-4 sm:p-5 text-center shadow-xs ${
-                  isAquaticTheme
+                <div className={`mx-auto mt-5 max-w-md rounded-2xl border p-4 sm:p-5 text-center shadow-xs ${isAquaticTheme
                     ? 'border-sky-200 bg-white'
                     : 'border-[#B68D52]/35 bg-[#FAF6EF]'
-                }`}>
+                  }`}>
                   <p className={`text-xs font-extrabold uppercase tracking-wider ${wt.accentText}`}>
                     Scan &amp; Pay via UPI QR • ₹{confirmedOrder?.total?.toFixed(0)}
                   </p>
