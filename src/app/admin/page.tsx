@@ -278,6 +278,8 @@ export default function AdminPage() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [isSavingProduct, setIsSavingProduct] = useState(false)
   const [isUploadingImage, setIsUploadingImage] = useState(false)
+  const [isImagePreviewLoading, setIsImagePreviewLoading] = useState(false)
+  const [isDraggingImage, setIsDraggingImage] = useState(false)
   const [isCustomCategory, setIsCustomCategory] = useState(false)
   const [customCategoryInput, setCustomCategoryInput] = useState('')
   const productFileInputRef = useRef<HTMLInputElement>(null)
@@ -524,6 +526,7 @@ export default function AdminPage() {
 
     setIsCustomCategory(false)
     setCustomCategoryInput('')
+    setIsImagePreviewLoading(false)
     setProductForm({
       title: '',
       department: isAquarium ? 'aquarium' : 'crafts',
@@ -531,7 +534,7 @@ export default function AdminPage() {
       subCategory: '',
       price: isAquarium ? '899' : '499',
       description: '',
-      image: isAquarium ? PRESET_IMAGES[5].url : PRESET_IMAGES[0].url,
+      image: '',
       stock: 25,
       badges: isAquarium ? ['Live Arrival Guarantee', 'In Stock'] : ['Handmade', 'New'],
       aquaticSpecs: {
@@ -620,11 +623,18 @@ export default function AdminPage() {
     }
   }
 
-  const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+  const uploadProductImageFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      showToast({
+        title: 'Invalid File',
+        message: 'Please select a valid image file (PNG, JPG, WEBP).',
+        type: 'error',
+      })
+      return
+    }
 
     setIsUploadingImage(true)
+    setIsImagePreviewLoading(true)
     try {
       let data: any = null
       // 1. Try standard multipart FormData upload
@@ -665,13 +675,15 @@ export default function AdminPage() {
         setProductForm((prev) => ({ ...prev, image: data.url }))
         showToast({
           title: 'Image Uploaded',
-          message: 'Product image successfully uploaded and linked.',
+          message: 'Product image successfully uploaded to Cloudinary.',
           type: 'success',
         })
       } else {
+        setIsImagePreviewLoading(false)
         throw new Error(data?.error || 'Upload failed. Please check file format.')
       }
     } catch (err: any) {
+      setIsImagePreviewLoading(false)
       showToast({
         title: 'Upload Failed',
         message: err.message || 'Could not upload image file.',
@@ -679,7 +691,24 @@ export default function AdminPage() {
       })
     } finally {
       setIsUploadingImage(false)
-      if (e.target) e.target.value = ''
+    }
+  }
+
+  const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    await uploadProductImageFile(file)
+    if (e.target) e.target.value = ''
+  }
+
+  const handleProductImageDrop = async (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setIsDraggingImage(false)
+    if (isUploadingImage) return
+    const file = e.dataTransfer.files?.[0]
+    if (file) {
+      await uploadProductImageFile(file)
     }
   }
 
@@ -3675,62 +3704,179 @@ export default function AdminPage() {
               )}
 
               {/* Product Image Selection & Upload */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold text-[#141210]">Product Image</label>
-                  <input
-                    type="file"
-                    ref={productFileInputRef}
-                    onChange={handleProductImageUpload}
-                    accept="image/*"
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    disabled={isUploadingImage}
-                    onClick={() => productFileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A5B32] hover:underline"
-                  >
-                    <Upload className="h-3.5 w-3.5" />
-                    <span>{isUploadingImage ? 'Uploading...' : 'Upload Image File'}</span>
-                  </button>
-                </div>
-
-                {/* Presets */}
-                <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
-                  {PRESET_IMAGES.filter(
-                    (img) => productForm.department === 'all' || img.department === productForm.department
-                  ).map((img) => (
+              <div className="space-y-3 rounded-2xl border border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3.5 sm:p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <label className="block text-xs font-bold text-[#141210]">Product Image</label>
+                    <p className="text-[11px] text-[#6B5B4A]">
+                      Upload a photo to Cloudinary or paste a direct image URL
+                    </p>
+                  </div>
+                  {productForm.image && !isUploadingImage && (
                     <button
-                      key={img.label}
                       type="button"
-                      onClick={() => setProductForm({ ...productForm, image: img.url })}
-                      className="rounded-full border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] px-2.5 py-1 text-[10px] font-bold text-[#141210] hover:bg-[#D4AF78] shadow-xs"
+                      onClick={() => {
+                        setProductForm({ ...productForm, image: '' })
+                        setIsImagePreviewLoading(false)
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] px-2.5 py-1 text-[10px] font-bold text-[#7A5B32] hover:bg-[#EFE8DC] transition cursor-pointer"
                     >
-                      {img.label}
+                      <X className="h-3 w-3" />
+                      <span>Clear</span>
                     </button>
-                  ))}
+                  )}
                 </div>
 
-                {/* Image URL Input with Preview */}
-                <div className="flex items-center gap-2 sm:gap-3">
+                <input
+                  type="file"
+                  ref={productFileInputRef}
+                  onChange={handleProductImageUpload}
+                  accept="image/*"
+                  className="hidden"
+                />
+
+                {/* Preview + Drag & Drop Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] gap-3 items-stretch">
+                  {/* Image Preview Box with Skeleton Loader */}
+                  <div className="relative h-32 w-full sm:w-32 shrink-0 overflow-hidden rounded-2xl border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC]/70 flex items-center justify-center">
+                    {isUploadingImage ? (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#EFE8DC] animate-pulse p-2 text-center">
+                        <div className="h-8 w-8 rounded-full bg-[#D4AF78]/35 grid place-items-center">
+                          <Loader2 className="h-4 w-4 animate-spin text-[#7A5B32]" />
+                        </div>
+                        <span className="text-[10px] font-bold text-[#7A5B32] leading-tight">
+                          Uploading...
+                        </span>
+                      </div>
+                    ) : productForm.image ? (
+                      <>
+                        {isImagePreviewLoading && (
+                          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-[#E8DFD1] animate-pulse">
+                            <ImageIcon className="h-5 w-5 text-[#8C6834]/60" />
+                            <div className="h-1.5 w-12 rounded-full bg-[#8C6834]/25" />
+                          </div>
+                        )}
+                        <img
+                          src={productForm.image}
+                          alt="Product preview"
+                          onLoad={() => setIsImagePreviewLoading(false)}
+                          onError={(e) => {
+                            setIsImagePreviewLoading(false)
+                            e.currentTarget.src = fallbackCraftImage
+                          }}
+                          className={`h-full w-full object-cover transition-opacity duration-300 ${
+                            isImagePreviewLoading ? 'opacity-0' : 'opacity-100'
+                          }`}
+                        />
+                        {!isImagePreviewLoading && (
+                          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#141210]/75 px-2 py-0.5 text-[9px] font-bold text-[#FCF9F4] backdrop-blur-xs">
+                            {productForm.image.includes('res.cloudinary.com') ? 'Cloudinary' : 'Preview'}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center gap-1.5 px-2 text-center text-[#8C6834]/75">
+                        <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#FCF9F4] border border-[rgba(122,91,50,0.18)]">
+                          <ImageIcon className="h-4 w-4" />
+                        </div>
+                        <span className="text-[10px] font-semibold leading-tight">No image yet</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Interactive Dropzone */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => !isUploadingImage && productFileInputRef.current?.click()}
+                    onKeyDown={(e) => {
+                      if ((e.key === 'Enter' || e.key === ' ') && !isUploadingImage) {
+                        e.preventDefault()
+                        productFileInputRef.current?.click()
+                      }
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault()
+                      if (!isUploadingImage) setIsDraggingImage(true)
+                    }}
+                    onDragLeave={(e) => {
+                      e.preventDefault()
+                      setIsDraggingImage(false)
+                    }}
+                    onDrop={handleProductImageDrop}
+                    className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-4 text-center transition cursor-pointer ${
+                      isDraggingImage
+                        ? 'border-[#8C6834] bg-[#D4AF78]/20'
+                        : 'border-[rgba(122,91,50,0.28)] bg-[#FCF9F4] hover:border-[#8C6834] hover:bg-[#F5F0E8]'
+                    } ${isUploadingImage ? 'pointer-events-none opacity-75' : ''}`}
+                  >
+                    <div className="mb-2 grid h-9 w-9 place-items-center rounded-full bg-[#EFE8DC] text-[#7A5B32]">
+                      {isUploadingImage ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="h-4 w-4" />
+                      )}
+                    </div>
+                    <p className="text-xs font-bold text-[#141210]">
+                      {isUploadingImage
+                        ? 'Uploading photo to Cloudinary...'
+                        : isDraggingImage
+                        ? 'Drop image here to upload'
+                        : 'Click to upload or drag & drop'}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-[#6B5B4A]">
+                      PNG, JPG or WEBP • Stored on Cloudinary CDN
+                    </p>
+                  </div>
+                </div>
+
+                {/* Direct Image URL Input */}
+                <div className="relative">
+                  <Globe className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C6834]" />
                   <input
                     required
                     value={productForm.image}
-                    onChange={(e) => setProductForm({ ...productForm, image: e.target.value })}
-                    placeholder="https://images.unsplash.com/..."
-                    className="h-10 flex-1 min-w-0 rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs text-[#141210] outline-none shadow-sm"
+                    onChange={(e) => {
+                      const nextUrl = e.target.value
+                      setIsImagePreviewLoading(Boolean(nextUrl.trim()))
+                      setProductForm({ ...productForm, image: nextUrl })
+                    }}
+                    placeholder="Or paste image URL (https://res.cloudinary.com/...)"
+                    className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] pl-9 pr-3 text-xs text-[#141210] outline-none focus:border-[#8C6834] shadow-xs"
                   />
-                  {productForm.image && (
-                    <img
-                      src={productForm.image}
-                      alt="Preview"
-                      onError={(e) => {
-                        e.currentTarget.src = fallbackCraftImage
-                      }}
-                      className="h-10 w-10 shrink-0 rounded-xl object-cover border border-[rgba(122,91,50,0.28)]"
-                    />
-                  )}
+                </div>
+
+                {/* Quick Studio Presets */}
+                <div className="space-y-1.5 pt-0.5">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5B4A]">
+                    Quick Presets
+                  </span>
+                  <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
+                    {PRESET_IMAGES.filter(
+                      (img) => productForm.department === 'all' || img.department === productForm.department
+                    ).map((img) => {
+                      const isSelected = productForm.image === img.url
+                      return (
+                        <button
+                          key={img.label}
+                          type="button"
+                          onClick={() => {
+                            if (productForm.image !== img.url) {
+                              setIsImagePreviewLoading(true)
+                            }
+                            setProductForm({ ...productForm, image: img.url })
+                          }}
+                          className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition shadow-xs cursor-pointer ${
+                            isSelected
+                              ? 'border-[#7A5B32] bg-[#D4AF78] text-[#141210]'
+                              : 'border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] text-[#141210] hover:bg-[#D4AF78]/60'
+                          }`}
+                        >
+                          {img.label}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
 
