@@ -64,7 +64,7 @@ const SITE_URL =
 const LOGO_URL =
   'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg'
 const HERO_OG_IMAGE =
-  'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg'
+  'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052244/atelier_craft_marketplace/resin-art-tray.jpg'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -46,12 +46,12 @@ const BASE_CRAFTS = [
     description: 'Custom poured crystal resin monogram letter dipped with chunky 24k gold leaf flakes and gold swivel clip.',
   },
   {
-    id: 'custom-pendant',
-    title: 'Celestial Evil Eye Mandala Pendant',
+    id: 'custom-earrings',
+    title: 'Pressed Flower Resin Teardrop Earrings',
     category: 'Handmade Jewelry',
-    basePrice: 599,
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg',
-    description: 'Handcrafted cobalt blue mandala evil eye talisman pendant set in high-polish gold bezel on cable chain.',
+    basePrice: 649,
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052248/atelier_craft_marketplace/resin-earrings.jpg',
+    description: 'Translucent crystal resin earrings embedding real pressed wild daisies and 24k gold foil flakes.',
   },
 ]
 

@@ -69,8 +69,8 @@ export default function Footer() {
                   }`}
                 >
                   <img
-                    src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg"
-                    alt="Art talisman"
+                    src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052229/atelier_craft_marketplace/kundan-earrings.jpg"
+                    alt="Artisan Jewelry"
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover"

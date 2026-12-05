@@ -81,7 +81,7 @@ export const categoryGroups: CategoryGroup[] = [
     description:
       'Soft shimmer, artisan finishes, and statement pieces made for everyday layering.',
     accent: 'from-rose-100 via-white to-amber-50',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052229/atelier_craft_marketplace/kundan-earrings.jpg',
   },
   {
     title: 'DIY Home Decor & Crafts',
@@ -136,15 +136,6 @@ export const handmadeProducts = [
     image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg',
     badges: ['Trending', 'Handmade'],
     description: 'Bespoke hand-poured crimson ruby resin monogram letter keychains with chunky 24k gold glitter half-dip on high-shine golden keyrings.',
-  },
-  {
-    id: 4,
-    title: 'Celestial Evil Eye Mandala Pendant',
-    price: '₹599',
-    category: 'Handmade Jewelry',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg',
-    badges: ['New', 'Handmade', 'Talisman'],
-    description: 'Handcrafted cobalt blue mandala evil eye talisman pendant encased in high-polish gold-tone bezel on a dainty gold cable chain.',
   },
   {
     id: 5,
@@ -663,10 +654,6 @@ export const inspirationTiles = [
   {
     title: 'Ruby Gold Initial Keychains',
     image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg',
-  },
-  {
-    title: 'Evil Eye Mandala Talisman',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052198/atelier_craft_marketplace/atelier-evil-eye-pendant.jpg',
   },
   {
     title: 'Atelier NP Explorer Plaster Craft',
