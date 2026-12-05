@@ -20,6 +20,7 @@ import {
   IndianRupee,
   Layers,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Mail,
   MessageCircle,
@@ -275,6 +276,7 @@ export default function AdminPage() {
   // Product Modal State
   const [isProductModalOpen, setIsProductModalOpen] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const [isSavingProduct, setIsSavingProduct] = useState(false)
   const [isUploadingImage, setIsUploadingImage] = useState(false)
   const [isCustomCategory, setIsCustomCategory] = useState(false)
   const [customCategoryInput, setCustomCategoryInput] = useState('')
@@ -580,27 +582,42 @@ export default function AdminPage() {
 
   const handleProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const resolvedCat = isCustomCategory
-      ? (customCategoryInput.trim() || productForm.category.trim() || 'General')
-      : productForm.category.trim()
+    if (isSavingProduct) return
 
-    const isAquariumDept =
-      productForm.department === 'aquarium' || aquariumCategories.includes(resolvedCat)
+    setIsSavingProduct(true)
+    try {
+      const resolvedCat = isCustomCategory
+        ? (customCategoryInput.trim() || productForm.category.trim() || 'General')
+        : productForm.category.trim()
 
-    const finalProduct: any = {
-      ...productForm,
-      department: isAquariumDept ? 'aquarium' : 'crafts',
-      category: resolvedCat,
-      subCategory: productForm.subCategory.trim() || resolvedCat,
-      aquaticSpecs: isAquariumDept ? productForm.aquaticSpecs : undefined,
+      const isAquariumDept =
+        productForm.department === 'aquarium' || aquariumCategories.includes(resolvedCat)
+
+      const finalProduct: any = {
+        ...productForm,
+        department: isAquariumDept ? 'aquarium' : 'crafts',
+        category: resolvedCat,
+        subCategory: productForm.subCategory.trim() || resolvedCat,
+        aquaticSpecs: isAquariumDept ? productForm.aquaticSpecs : undefined,
+      }
+
+      if (editingProduct) {
+        await editProduct(editingProduct.id, finalProduct)
+      } else {
+        await addProduct(finalProduct)
+      }
+      setIsProductModalOpen(false)
+      setEditingProduct(null)
+    } catch (err) {
+      console.error('Failed to save product:', err)
+      showToast({
+        title: 'Save Failed',
+        message: 'Could not save product. Please try again.',
+        type: 'error',
+      })
+    } finally {
+      setIsSavingProduct(false)
     }
-
-    if (editingProduct) {
-      await editProduct(editingProduct.id, finalProduct)
-    } else {
-      await addProduct(finalProduct)
-    }
-    setIsProductModalOpen(false)
   }
 
   const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -3718,8 +3735,19 @@ export default function AdminPage() {
               </div>
 
               <div className="flex gap-2 pt-2 sm:pt-3">
-                <button type="submit" className="btn-primary w-full py-3 sm:py-3.5 text-xs shadow-glow">
-                  {editingProduct ? 'Save Product Changes' : 'Publish Product to Live Store'}
+                <button
+                  type="submit"
+                  disabled={isSavingProduct || isUploadingImage}
+                  className="btn-primary w-full py-3 sm:py-3.5 text-xs shadow-glow inline-flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isSavingProduct ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>{editingProduct ? 'Saving Changes...' : 'Publishing Product...'}</span>
+                    </>
+                  ) : (
+                    <span>{editingProduct ? 'Save Product Changes' : 'Publish Product to Live Store'}</span>
+                  )}
                 </button>
               </div>
             </form>
