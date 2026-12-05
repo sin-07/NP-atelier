@@ -101,8 +101,12 @@ export default function Footer() {
                   }`}
                 >
                   <img
-                    src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg"
-                    alt="Royal Blue Discus"
+                    src={
+                      isAquaticTheme
+                        ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg'
+                        : 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052244/atelier_craft_marketplace/resin-art-tray.jpg'
+                    }
+                    alt={isAquaticTheme ? 'Royal Blue Discus' : 'Botanical Resin Art'}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover"
@@ -113,7 +117,7 @@ export default function Footer() {
                     isAquaticTheme ? 'text-emerald-700' : 'text-[#141210]'
                   }`}
                 >
-                  Exotic Aquatics
+                  {isAquaticTheme ? 'Exotic Aquatics' : 'Resin Art'}
                 </p>
               </div>
             </div>
@@ -133,8 +137,12 @@ export default function Footer() {
                   }`}
                 >
                   <img
-                    src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052193/atelier_craft_marketplace/acquario-rimless-tank.jpg"
-                    alt="Planted Rimless Aquarium"
+                    src={
+                      isAquaticTheme
+                        ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052193/atelier_craft_marketplace/acquario-rimless-tank.jpg'
+                        : 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052194/atelier_craft_marketplace/atelier-diy-paint-kit-explorer.jpg'
+                    }
+                    alt={isAquaticTheme ? 'Planted Rimless Aquarium' : 'DIY Craft Kit'}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover"
@@ -145,7 +153,7 @@ export default function Footer() {
                     isAquaticTheme ? 'text-[#0A2540]' : 'text-[#141210]'
                   }`}
                 >
-                  Aquascaping
+                  {isAquaticTheme ? 'Aquascaping' : 'DIY Craft Kits'}
                 </p>
               </div>
             </div>
@@ -357,14 +365,25 @@ export default function Footer() {
             isAquaticTheme ? 'border-sky-300/55 text-[#4B7494]' : 'border-[#6D5738]/15 text-[#5C4D3C]'
           }`}
         >
-          <p>© {new Date().getFullYear()} {displaySiteName}. All handcrafted items and aquatic specimens protected by guarantee.</p>
+          <p>
+            © {new Date().getFullYear()} {displaySiteName}.{' '}
+            {isAquaticTheme
+              ? 'All aquatic specimens and nature tanks protected by live arrival guarantee.'
+              : 'All handcrafted items protected by artisan quality guarantee.'}
+          </p>
           <div className="flex items-center gap-4">
-            <span className={`font-semibold ${isAquaticTheme ? 'text-emerald-700' : 'text-teal-700'}`}>
-              ● Live Fish Safe Arrival Guaranteed
-            </span>
+            {isAquaticTheme ? (
+              <span className="font-semibold text-emerald-700">
+                ● Live Fish Safe Arrival Guaranteed
+              </span>
+            ) : (
+              <span className="font-semibold text-emerald-700">
+                ● Handcrafted with Care
+              </span>
+            )}
             <span>•</span>
             <span className={`font-semibold ${isAquaticTheme ? 'text-[#BE123C]' : 'text-[#7A5B32]'}`}>
-              100% Certified Artisans
+              {isAquaticTheme ? '100% Captive-Bred & Tank-Grown' : '100% Certified Artisans'}
             </span>
           </div>
         </div>

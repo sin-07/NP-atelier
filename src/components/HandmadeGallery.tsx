@@ -56,10 +56,10 @@ const BADGE_TAGS = [
 
 const MAKER_ARTICLES = [
   {
-    title: 'The Aquascaper’s Blueprint: Crafting a High-Clarity Planted Nature Aquarium',
+    title: 'Hand-Cast Silk Thread & Kundan Jewelry Craftsmanship',
     date: 'February 14, 2026',
-    image: 'https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=700&q=80',
-    category: 'Aquascaping Masterclass',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052229/atelier_craft_marketplace/kundan-earrings.jpg',
+    category: 'Artisan Jewelry',
   },
   {
     title: '10 Easy DIY Craft Ideas to Elevate Your Home Sanctuary',
@@ -169,7 +169,8 @@ export default function HandmadeGallery() {
       // Exclude ALL aquarium items - Crafts section ONLY
       const isAquarium =
         product.department === 'aquarium' ||
-        aquariumCategories.includes(product.category)
+        aquariumCategories.includes(product.category) ||
+        Boolean(product.aquaticSpecs)
       if (isAquarium) return false
 
       // Category filter
@@ -384,7 +385,7 @@ export default function HandmadeGallery() {
                   onChange={(e) => {
                     setSearchTerm(e.target.value)
                   }}
-                  placeholder="Search live fish, aquascapes, jewelry, soy candles, artisan crafts..."
+                  placeholder="Search handmade jewelry, resin decor, DIY kits, keepsakes, artisan crafts..."
                   className="h-12 w-full rounded-2xl border border-[#6D5738]/25 bg-[#F5F0E8] pl-11 pr-24 text-xs sm:text-sm font-medium text-[#141210] placeholder:text-[#5C4D3C]/65 focus:border-[#B68D52] focus:ring-2 focus:ring-[#D4AF78]/30 focus:shadow-[0_0_24px_rgba(212,175,120,0.18)] shadow-[inset_0_1px_2px_rgba(68,52,32,0.08)] outline-none transition-all"
                 />
                 {searchTerm ? (
