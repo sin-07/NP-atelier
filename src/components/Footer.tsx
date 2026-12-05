@@ -140,9 +140,9 @@ export default function Footer() {
                     src={
                       isAquaticTheme
                         ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052193/atelier_craft_marketplace/acquario-rimless-tank.jpg'
-                        : 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052194/atelier_craft_marketplace/atelier-diy-paint-kit-explorer.jpg'
+                        : 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052201/atelier_craft_marketplace/botanical-candle.jpg'
                     }
-                    alt={isAquaticTheme ? 'Planted Rimless Aquarium' : 'DIY Craft Kit'}
+                    alt={isAquaticTheme ? 'Planted Rimless Aquarium' : 'Botanical Soy Candle'}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover"
@@ -153,7 +153,7 @@ export default function Footer() {
                     isAquaticTheme ? 'text-[#0A2540]' : 'text-[#141210]'
                   }`}
                 >
-                  {isAquaticTheme ? 'Aquascaping' : 'DIY Craft Kits'}
+                  {isAquaticTheme ? 'Aquascaping' : 'Botanical Candles'}
                 </p>
               </div>
             </div>

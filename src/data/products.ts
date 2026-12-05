@@ -85,11 +85,11 @@ export const categoryGroups: CategoryGroup[] = [
   },
   {
     title: 'DIY Home Decor & Crafts',
-    badge: 'Atelier NP Kits',
+    badge: 'Atelier NP Studio',
     description:
       'Decor pieces with cozy glow, airy textures, and a Pinterest-friendly finish.',
     accent: 'from-sky-100 via-white to-mint-50',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052194/atelier_craft_marketplace/atelier-diy-paint-kit-explorer.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052244/atelier_craft_marketplace/resin-art-tray.jpg',
   },
   {
     title: 'Beauty DIY Products',
@@ -97,7 +97,7 @@ export const categoryGroups: CategoryGroup[] = [
     description:
       'Pretty, gentle essentials inspired by spa rituals and creative craft kits.',
     accent: 'from-lilac-100 via-white to-rose-50',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052197/atelier_craft_marketplace/atelier-diy-paint-kit-sea.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052201/atelier_craft_marketplace/botanical-candle.jpg',
   },
   {
     title: 'Cute Handmade Accessories',
@@ -105,38 +105,11 @@ export const categoryGroups: CategoryGroup[] = [
     description:
       'Tiny treasures, custom keepsakes, and playful accents with a premium feel.',
     accent: 'from-peach-100 via-white to-gold-50',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052242/atelier_craft_marketplace/phone-charms.jpg',
   },
 ]
 
 export const handmadeProducts = [
-  {
-    id: 1,
-    title: 'Atelier NP Sea Life DIY Paint Kit',
-    price: '₹449',
-    category: 'Beauty DIY Products',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052197/atelier_craft_marketplace/atelier-diy-paint-kit-sea.jpg',
-    badges: ['Atelier Signature', 'DIY Kit'],
-    description: 'Official NP Atelier creative craft kit featuring handcrafted plaster marine animal figurines (whale, fish, dolphin), 6 acrylic paint pots, and detail brush. Paint • Create • Enjoy!',
-  },
-  {
-    id: 2,
-    title: 'Atelier NP Explorer DIY Paint Kit',
-    price: '₹449',
-    category: 'DIY Home Decor & Crafts',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052194/atelier_craft_marketplace/atelier-diy-paint-kit-explorer.jpg',
-    badges: ['Atelier Signature', 'Best Seller'],
-    description: 'Official NP Atelier creative plaster kit with vintage locomotive steam train, coastal lighthouse, and explorer figurines with rich acrylic paints and brush.',
-  },
-  {
-    id: 3,
-    title: 'Ruby Dip Resin Alphabet Keychains',
-    price: '₹299',
-    category: 'Cute Handmade Accessories',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg',
-    badges: ['Trending', 'Handmade'],
-    description: 'Bespoke hand-poured crimson ruby resin monogram letter keychains with chunky 24k gold glitter half-dip on high-shine golden keyrings.',
-  },
   {
     id: 5,
     title: 'Pressed Flower Resin Teardrop Earrings',
@@ -648,16 +621,16 @@ export const fishAndAquariumProducts: Product[] = [
 
 export const inspirationTiles = [
   {
-    title: 'Atelier NP Marine Paint Kit',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052197/atelier_craft_marketplace/atelier-diy-paint-kit-sea.jpg',
+    title: 'Botanical Soy Wax Candle',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052201/atelier_craft_marketplace/botanical-candle.jpg',
   },
   {
-    title: 'Ruby Gold Initial Keychains',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg',
+    title: 'Artisan Silk Thread Bangles',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052253/atelier_craft_marketplace/silk-thread-bangles.jpg',
   },
   {
-    title: 'Atelier NP Explorer Plaster Craft',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052194/atelier_craft_marketplace/atelier-diy-paint-kit-explorer.jpg',
+    title: 'Pastel Beaded Phone Charms',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052242/atelier_craft_marketplace/phone-charms.jpg',
   },
   {
     title: 'Royal Kundan Meenakari Jhumkas',

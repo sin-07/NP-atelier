@@ -38,12 +38,12 @@ const BASE_CRAFTS = [
     description: 'Pure soy wax blended with essential botanical oils and topped with dried floral petals.',
   },
   {
-    id: 'custom-keychain',
-    title: 'Ruby Gold Glitter Initial Keychain',
+    id: 'custom-charm',
+    title: 'Pastel Beaded Phone Charm Wristlet',
     category: 'Cute Handmade Accessories',
-    basePrice: 299,
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052199/atelier_craft_marketplace/atelier-ruby-glitter-keychains.jpg',
-    description: 'Custom poured crystal resin monogram letter dipped with chunky 24k gold leaf flakes and gold swivel clip.',
+    basePrice: 349,
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052242/atelier_craft_marketplace/phone-charms.jpg',
+    description: 'Hand-strung glass, polymer clay, and freshwater pearl charm with customized initials.',
   },
   {
     id: 'custom-earrings',
