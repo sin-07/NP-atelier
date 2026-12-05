@@ -1516,17 +1516,17 @@ export default function AdminPage() {
                                 }}
                                 className="h-12 w-12 rounded-xl object-cover border border-[rgba(122,91,50,0.22)] shrink-0"
                               />
-                              <div>
-                                <p className="font-bold text-[#141210]">{p.title}</p>
-                                <p className="line-clamp-1 max-w-xs text-[11px] text-[#5C4D3C]">
+                              <div className="min-w-0">
+                                <p className="font-bold text-[#141210] line-clamp-1 max-w-xs">{p.title}</p>
+                                <p className="line-clamp-1 max-w-xs text-[11px] text-[#5C4D3C] mt-0.5">
                                   {p.description}
                                 </p>
                               </div>
                             </div>
                           </td>
-                          <td className="p-4">
+                          <td className="p-4 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                                 isAqua
                                     ? 'bg-cyan-100 text-cyan-900 border border-cyan-300'
                                     : 'bg-amber-100 text-amber-900 border border-amber-300'
@@ -1536,28 +1536,36 @@ export default function AdminPage() {
                             </span>
                           </td>
                           <td className="p-4">
-                            <div className="font-semibold text-[#5C4D3C]">{p.category}</div>
+                            <div className="font-semibold text-[#5C4D3C] max-w-[180px] truncate" title={p.category}>
+                              {p.category}
+                            </div>
                             {p.subCategory && p.subCategory !== p.category && (
-                              <div className="text-[10px] text-[#5C4D3C] flex items-center gap-1 mt-0.5">
-                                <Tag className="h-2.5 w-2.5 text-[#7A5B32]" />
-                                <span>{p.subCategory}</span>
+                              <div className="text-[10px] text-[#5C4D3C] flex items-center gap-1 mt-0.5 max-w-[180px] truncate">
+                                <Tag className="h-2.5 w-2.5 text-[#7A5B32] shrink-0" />
+                                <span className="truncate">{p.subCategory}</span>
                               </div>
                             )}
                           </td>
-                          <td className="p-4 text-sm font-extrabold text-[#7A5B32]">{p.price}</td>
-                          <td className="p-4">
+                          <td className="p-4 whitespace-nowrap text-sm font-extrabold text-[#7A5B32]">{p.price}</td>
+                          <td className="p-4 whitespace-nowrap">
                             <span
-                              className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                              className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${
                                 (p.stock ?? 20) > 0
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-rose-100 text-rose-800'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : 'bg-rose-100 text-rose-800 border border-rose-200'
                               }`}
                             >
-                              {p.stock ?? 25} in stock
+                              {(p.stock ?? 25) > 0 ? `${p.stock ?? 25} in stock` : 'Out of stock'}
                             </span>
                           </td>
-                          <td className="p-4 font-bold text-[#141210]">
-                            {p.rating ?? 4.9} ({p.reviews ?? 12} reviews)
+                          <td className="p-4 whitespace-nowrap font-bold text-[#141210]">
+                            <span className="inline-flex items-center gap-1">
+                              <Star className="h-3.5 w-3.5 fill-[#B68D52] text-[#B68D52]" />
+                              <span>{p.rating ?? 4.9}</span>
+                              <span className="text-[#5C4D3C] font-semibold">
+                                ({p.reviews ?? 1} {(p.reviews ?? 1) === 1 ? 'review' : 'reviews'})
+                              </span>
+                            </span>
                           </td>
                           <td className="p-4 text-right">
                             <div className="flex items-center justify-end gap-2">
