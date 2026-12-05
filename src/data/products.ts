@@ -660,12 +660,16 @@ export const inspirationTiles = [
     image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052194/atelier_craft_marketplace/atelier-diy-paint-kit-explorer.jpg',
   },
   {
-    title: 'Royal Discus Aquatic Display',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg',
+    title: 'Royal Kundan Meenakari Jhumkas',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052229/atelier_craft_marketplace/kundan-earrings.jpg',
   },
   {
-    title: 'Lush Rimless Aquascape',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052193/atelier_craft_marketplace/acquario-rimless-tank.jpg',
+    title: 'Ocean Wave Resin Art Tray',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052244/atelier_craft_marketplace/resin-art-tray.jpg',
+  },
+  {
+    title: 'Pressed Flower Resin Earrings',
+    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052248/atelier_craft_marketplace/resin-earrings.jpg',
   },
 ]
 

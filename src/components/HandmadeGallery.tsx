@@ -731,13 +731,13 @@ export default function HandmadeGallery() {
         <section id="inspiration" className="gsap-gallery-section glass-card overflow-hidden p-6 sm:p-10 lg:p-12 border border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F5EFE5] rounded-3xl">
           <div className="text-center max-w-2xl mx-auto">
             <span className="section-eyebrow">
-              <BookOpen className="h-3.5 w-3.5 text-[#7A5B32]" /> Maker & Aquarist Journals
+              <BookOpen className="h-3.5 w-3.5 text-[#7A5B32]" /> Artisan Craft Journals
             </span>
             <h3 className="mt-3 text-3xl sm:text-4xl text-[#141210] font-tagline font-semibold tracking-tight">
-              Inspiration for Every Creator & Aquarist
+              Inspiration for Every Maker &amp; Collector
             </h3>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#5C4D3C]">
-              Explore tactile textures, nature aquascaping guides, and artisanal craft tutorials from our creative collective.
+              Explore tactile textures, botanical resin preservation, and artisanal craft stories from our creative studio.
             </p>
           </div>
 
@@ -782,7 +782,7 @@ export default function HandmadeGallery() {
           {/* Tactile Studio Moodboard preview tiles */}
           <div className="mt-8 pt-8 border-t border-[#6D5738]/20">
             <p className="text-xs font-bold uppercase tracking-widest text-[#5C4D3C] text-center mb-4">
-              Tactile Studio & Living Water Moodboard
+              Tactile Artisan Studio Moodboard
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {inspirationTiles.slice(0, 6).map((tile) => (
