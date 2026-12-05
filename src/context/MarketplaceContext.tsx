@@ -235,7 +235,7 @@ export const DEFAULT_PATRON_USER = {
 export function MarketplaceProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [branding, setBranding] = useState<BrandingSettings>(DEFAULT_BRANDING)
-  const [products, setProducts] = useState<Product[]>(allInitialProducts)
+  const [products, setProducts] = useState<Product[]>([])
   const [cart, setCart] = useState<any[]>([])
   const [wishlist, setWishlist] = useState<any[]>([])
   const [user, setUser] = useState<any>(null)
@@ -427,9 +427,12 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     }
   }, [user, isHydrated])
 
-  // Hydrate from localStorage on client mount, then sync with backend API
+  // Hydrate user session/cart from localStorage on client mount, then load live products from backend DB
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      // Clear any legacy static product cache so only live backend DB products render
+      window.localStorage.removeItem(STORAGE_KEYS.products)
+
       const storedBranding = safeReadStorage<BrandingSettings | null>(STORAGE_KEYS.branding, null)
       if (storedBranding && storedBranding.siteName) {
         setBranding({
@@ -525,7 +528,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
               },
             }))
           }
-          if (Array.isArray(data.products) && data.products.length > 0) {
+          if (Array.isArray(data.products)) {
             setProducts(data.products)
           }
         }
