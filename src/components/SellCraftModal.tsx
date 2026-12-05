@@ -22,15 +22,6 @@ import { categories } from '../data/products'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 import { getWorldModalTheme } from '../utils/worldTheme'
 
-const PRESET_IMAGES = [
-  { label: 'Resin Flora', url: 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Silk Bangles', url: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Soy Candle', url: 'https://images.unsplash.com/photo-1543257580-7269da773bf5?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Discus Fish', url: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg' },
-  { label: 'Planted Tank', url: 'https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Ceramic Decor', url: 'https://images.unsplash.com/photo-1484101403633-562f891dc89a?auto=format&fit=crop&w=800&q=80' },
-]
-
 export default function SellCraftModal() {
   const { isSellOpen, setIsSellOpen, setIsAuthOpen } = useUIModals()
   const {
@@ -43,7 +34,7 @@ export default function SellCraftModal() {
   const wt = getWorldModalTheme(isAquaticTheme)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [imageMode, setImageMode] = useState<'gallery' | 'presets' | 'url'>('gallery')
+  const [imageMode, setImageMode] = useState<'gallery' | 'url'>('gallery')
   const [isUploading, setIsUploading] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState(false)
   const [uploadedProvider, setUploadedProvider] = useState<string | null>(null)
@@ -151,7 +142,15 @@ export default function SellCraftModal() {
       return
     }
 
-    const finalImage = formState.image.trim() || PRESET_IMAGES[0].url
+    const finalImage = formState.image.trim()
+    if (!finalImage) {
+      showToast?.({
+        title: 'Photo Required',
+        message: 'Please upload a craft photo or paste a valid image URL.',
+        type: 'error',
+      })
+      return
+    }
 
     addProduct({
       ...formState,
@@ -301,21 +300,6 @@ export default function SellCraftModal() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setImageMode('presets')}
-                        className={`px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
-                          imageMode === 'presets'
-                            ? isAquaticTheme
-                              ? 'bg-[#E11D48] text-white shadow-xs'
-                              : 'bg-[#D4AF78] text-[#141210]'
-                            : isAquaticTheme
-                            ? 'text-[#2C5270] hover:text-[#0A2540]'
-                            : 'text-[#5C4D3C] hover:text-[#141210]'
-                        }`}
-                      >
-                        Presets
-                      </button>
-                      <button
-                        type="button"
                         onClick={() => setImageMode('url')}
                         className={`px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
                           imageMode === 'url'
@@ -417,31 +401,7 @@ export default function SellCraftModal() {
                     </div>
                   )}
 
-                  {/* MODE 2: Preset Photos */}
-                  {imageMode === 'presets' && (
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap gap-2">
-                        {PRESET_IMAGES.map((img) => {
-                          const isSelected = formState.image === img.url
-                          return (
-                            <button
-                              key={img.label}
-                              type="button"
-                              onClick={() => setFormState({ ...formState, image: img.url })}
-                              className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                                isSelected ? wt.activeTab : wt.inactiveTab
-                              }`}
-                            >
-                              {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
-                              {img.label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* MODE 3: Image URL */}
+                  {/* MODE 2: Image URL */}
                   {imageMode === 'url' && (
                     <div className="relative">
                       <ImageIcon className={`pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 ${wt.accentText}`} />
@@ -525,15 +485,27 @@ export default function SellCraftModal() {
                 {/* Live Mini Preview */}
                 {(formState.title || formState.image) && (
                   <div className={`flex items-center gap-3.5 rounded-2xl ${wt.inset} p-3 shadow-xs`}>
-                    <img
-                      src={formState.image || PRESET_IMAGES[0].url}
-                      alt="Preview"
-                      className={`h-14 w-14 rounded-xl object-cover border ${
-                        isAquaticTheme
-                          ? 'bg-white border-sky-200'
-                          : 'bg-[#EFE8DC] border-[#6D5738]/20'
-                      }`}
-                    />
+                    {formState.image ? (
+                      <img
+                        src={formState.image}
+                        alt="Preview"
+                        className={`h-14 w-14 rounded-xl object-cover border ${
+                          isAquaticTheme
+                            ? 'bg-white border-sky-200'
+                            : 'bg-[#EFE8DC] border-[#6D5738]/20'
+                        }`}
+                      />
+                    ) : (
+                      <div
+                        className={`grid h-14 w-14 place-items-center rounded-xl border ${
+                          isAquaticTheme
+                            ? 'bg-white border-sky-200 text-sky-400'
+                            : 'bg-[#EFE8DC] border-[#6D5738]/20 text-[#8C6834]'
+                        }`}
+                      >
+                        <ImageIcon className="h-5 w-5" />
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
                       <span className={`text-[10px] font-bold uppercase tracking-wider ${wt.muted}`}>
                         {formState.category} • {user.name}

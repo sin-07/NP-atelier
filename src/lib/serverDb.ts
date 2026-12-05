@@ -1,7 +1,7 @@
 import dns from 'dns'
 import fs from 'fs'
 import path from 'path'
-import { allInitialProducts, Product } from '../data/products'
+import { Product } from '../data/products'
 import { getDb } from './mongodb'
 import {
   DEFAULT_GOOGLE_REVIEWS,
@@ -189,7 +189,7 @@ export function invalidateAllCaches() {
 
 // In-memory fallback in case filesystem is restricted or read-only
 let memorySettings: BrandingSettings = { ...DEFAULT_BRANDING }
-let memoryProducts: Product[] = [...allInitialProducts]
+let memoryProducts: Product[] = []
 let memoryOrders: any[] = []
 let memoryDelivery: RegionalDeliverySettings = JSON.parse(JSON.stringify(DEFAULT_DELIVERY_SETTINGS))
 
@@ -305,11 +305,9 @@ export async function getProducts(): Promise<Product[]> {
 
     const docs = await collection.find({}).sort({ _id: -1 }).toArray()
     if (docs.length === 0) {
-      // Auto-seed initial catalog to MongoDB Atlas
-      await collection.insertMany(allInitialProducts.map((p) => ({ ...p })))
-      memoryProducts = [...allInitialProducts]
-      cachedProducts = { data: memoryProducts, expiresAt: now + PRODUCTS_TTL_MS }
-      return memoryProducts
+      memoryProducts = []
+      cachedProducts = { data: [], expiresAt: now + PRODUCTS_TTL_MS }
+      return []
     }
 
     const cleanDocs = docs.map((doc: any) => {
@@ -342,8 +340,6 @@ export async function getProducts(): Promise<Product[]> {
   try {
     ensureDirExists(DATA_DIR)
     if (!fs.existsSync(PRODUCTS_FILE)) {
-      await safeWriteFile(PRODUCTS_FILE, JSON.stringify(allInitialProducts, null, 2), 'utf8')
-      memoryProducts = [...allInitialProducts]
       cachedProducts = { data: memoryProducts, expiresAt: now + PRODUCTS_TTL_MS }
       return memoryProducts
     }

@@ -12,7 +12,6 @@ import {
 } from 'react'
 import { usePathname } from 'next/navigation'
 import {
-  allInitialProducts,
   aquariumCategories,
   craftCategories,
   Product,

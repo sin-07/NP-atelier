@@ -70,23 +70,6 @@ import AdminLoginForm from '../../components/AdminLoginForm'
 import { BrandTitle, NpMonogramSvg } from '../../components/BrandTypography'
 import AdminGoogleReviewsPanel from '../../components/AdminGoogleReviewsPanel'
 
-const PRESET_IMAGES = [
-  // Crafts
-  { label: 'Resin Floral', department: 'crafts', url: 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Silk Bangles', department: 'crafts', url: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Soy Candle', department: 'crafts', url: 'https://images.unsplash.com/photo-1543257580-7269da773bf5?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Botanical Soap', department: 'crafts', url: 'https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Ceramic Decor', department: 'crafts', url: 'https://images.unsplash.com/photo-1484101403633-562f891dc89a?auto=format&fit=crop&w=800&q=80' },
-  // Aquatic
-  { label: 'Discus Fish', department: 'aquarium', url: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg' },
-  { label: 'Show Betta', department: 'aquarium', url: 'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Clownfish', department: 'aquarium', url: 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Planted Tank', department: 'aquarium', url: 'https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Nano Aquarium', department: 'aquarium', url: 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?auto=format&fit=crop&w=800&q=80' },
-  { label: 'External Filter', department: 'aquarium', url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80' },
-  { label: 'Fish Nutrition', department: 'aquarium', url: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=800&q=80' },
-]
-
 export default function AdminPage() {
   const {
     user,
@@ -304,7 +287,7 @@ export default function AdminPage() {
     subCategory: '',
     price: '899',
     description: '',
-    image: PRESET_IMAGES[5].url,
+    image: '',
     stock: 20,
     badges: ['Live Arrival Guarantee', 'In Stock'],
     aquaticSpecs: {
@@ -2896,19 +2879,19 @@ export default function AdminPage() {
               {(() => {
                 const simReg = deliveryForm.regions[simulatedRegion]
                 const simFee = simReg?.enabled ? Number(simReg.fee) || 0 : 0
-                const sampleSubtotal = 1499
-                const sampleDiscount = 150
-                const simTotal = sampleSubtotal - sampleDiscount + simFee
+                const exampleSubtotal = 1499
+                const exampleDiscount = 150
+                const simTotal = exampleSubtotal - exampleDiscount + simFee
 
                 return (
                   <div className="rounded-xl border border-[rgba(122,91,50,0.2)] bg-[#F5F0E8] p-4 text-xs space-y-2">
                     <div className="flex justify-between text-[#5C4D3C]">
-                      <span>Sample Crafts Subtotal (2 items)</span>
-                      <span className="font-bold text-[#141210]">₹{sampleSubtotal}</span>
+                      <span>Order Subtotal (2 items)</span>
+                      <span className="font-bold text-[#141210]">₹{exampleSubtotal}</span>
                     </div>
                     <div className="flex justify-between text-[#7A5B32] font-semibold">
                       <span>Promotional Coupon (ATELIER10)</span>
-                      <span>-₹{sampleDiscount}</span>
+                      <span>-₹{exampleDiscount}</span>
                     </div>
                     <div className="flex justify-between items-center text-[#5C4D3C] pt-1 border-t border-[rgba(122,91,50,0.14)]">
                       <span className="flex items-center gap-1.5">
@@ -3844,39 +3827,6 @@ export default function AdminPage() {
                     placeholder="Or paste image URL (https://res.cloudinary.com/...)"
                     className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] pl-9 pr-3 text-xs text-[#141210] outline-none focus:border-[#8C6834] shadow-xs"
                   />
-                </div>
-
-                {/* Quick Studio Presets */}
-                <div className="space-y-1.5 pt-0.5">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6B5B4A]">
-                    Quick Presets
-                  </span>
-                  <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto">
-                    {PRESET_IMAGES.filter(
-                      (img) => productForm.department === 'all' || img.department === productForm.department
-                    ).map((img) => {
-                      const isSelected = productForm.image === img.url
-                      return (
-                        <button
-                          key={img.label}
-                          type="button"
-                          onClick={() => {
-                            if (productForm.image !== img.url) {
-                              setIsImagePreviewLoading(true)
-                            }
-                            setProductForm({ ...productForm, image: img.url })
-                          }}
-                          className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition shadow-xs cursor-pointer ${
-                            isSelected
-                              ? 'border-[#7A5B32] bg-[#D4AF78] text-[#141210]'
-                              : 'border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] text-[#141210] hover:bg-[#D4AF78]/60'
-                          }`}
-                        >
-                          {img.label}
-                        </button>
-                      )
-                    })}
-                  </div>
                 </div>
               </div>
 
