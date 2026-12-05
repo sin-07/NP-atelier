@@ -494,8 +494,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       setIsAuthLoading(false)
     }
 
-    // 1. Consolidated High-Performance Bootstrap (Branding, Delivery, & Products in 1 round-trip)
-    fetch('/api/bootstrap')
+    // 1. Consolidated High-Performance Bootstrap (Branding, Delivery, & Products in 1 round-trip, never stale-cached)
+    fetch(`/api/bootstrap?t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.success) {
@@ -1182,7 +1182,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
   const refreshOrders = useCallback(async () => {
     try {
-      const res = await fetch('/api/orders')
+      const res = await fetch(`/api/orders?t=${Date.now()}`, { cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
         if (data?.success && Array.isArray(data.orders)) {
@@ -1191,6 +1191,98 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       }
     } catch {}
   }, [])
+
+  const lastProductsFetchRef = useRef<number>(0)
+
+  const refreshProducts = useCallback(async (force = false) => {
+    const now = Date.now()
+    if (!force && now - lastProductsFetchRef.current < 2000) return
+    lastProductsFetchRef.current = now
+
+    try {
+      const res = await fetch(`/api/products?t=${now}`, { cache: 'no-store' })
+      if (res.ok) {
+        const data = await res.json()
+        if (data?.success && Array.isArray(data.products)) {
+          setProducts(data.products)
+        }
+      }
+    } catch {}
+  }, [])
+
+  const broadcastCatalogUpdate = useCallback((updatedProducts?: Product[]) => {
+    if (typeof window === 'undefined') return
+    try {
+      window.localStorage.setItem('ateliernp-catalog-sync-ts', String(Date.now()))
+    } catch {}
+    try {
+      if ('BroadcastChannel' in window) {
+        const ch = new BroadcastChannel('ateliernp-catalog-sync')
+        ch.postMessage({
+          type: 'PRODUCTS_UPDATED',
+          products: Array.isArray(updatedProducts) ? updatedProducts : undefined,
+          ts: Date.now(),
+        })
+        ch.close()
+      }
+    } catch {}
+  }, [])
+
+  // Real-time storefront catalog sync across tabs, focus switches, route changes, and active sessions
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    let channel: BroadcastChannel | null = null
+    if ('BroadcastChannel' in window) {
+      try {
+        channel = new BroadcastChannel('ateliernp-catalog-sync')
+        channel.onmessage = (event) => {
+          if (event.data?.type === 'PRODUCTS_UPDATED') {
+            if (Array.isArray(event.data.products)) {
+              setProducts(event.data.products)
+            } else {
+              refreshProducts(true)
+            }
+          }
+        }
+      } catch {}
+    }
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'ateliernp-catalog-sync-ts') {
+        refreshProducts(true)
+      }
+    }
+
+    const handleFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') {
+        refreshProducts(false)
+      }
+    }
+
+    window.addEventListener('storage', handleStorage)
+    window.addEventListener('focus', handleFocusOrVisible)
+    document.addEventListener('visibilitychange', handleFocusOrVisible)
+
+    const pollInterval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshProducts(false)
+      }
+    }, 15000)
+
+    return () => {
+      channel?.close()
+      window.removeEventListener('storage', handleStorage)
+      window.removeEventListener('focus', handleFocusOrVisible)
+      document.removeEventListener('visibilitychange', handleFocusOrVisible)
+      window.clearInterval(pollInterval)
+    }
+  }, [refreshProducts])
+
+  // Refresh products immediately on route change (e.g., navigating from /admin to /)
+  useEffect(() => {
+    refreshProducts(false)
+  }, [pathname, refreshProducts])
 
   const login = useCallback(
     (userData: {
@@ -1348,13 +1440,27 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       setProducts((current) => [nextProduct, ...current])
 
       try {
-        await fetch('/api/products', {
+        const res = await fetch('/api/products', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(nextProduct),
         })
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.success && Array.isArray(data.products)) {
+            setProducts(data.products)
+            broadcastCatalogUpdate(data.products)
+          } else {
+            broadcastCatalogUpdate()
+          }
+        } else {
+          const errData = await res.json().catch(() => ({}))
+          throw new Error(errData?.error || 'Failed to save product to server')
+        }
       } catch (err) {
         console.error('Failed to sync new product to server:', err)
+        refreshProducts(true)
+        throw err
       }
 
       showToast({
@@ -1363,7 +1469,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         type: 'success',
       })
     },
-    [user?.name, showToast]
+    [user?.name, showToast, broadcastCatalogUpdate, refreshProducts]
   )
 
   const editProduct = useCallback(
@@ -1397,11 +1503,20 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
       if (updatedItem) {
         try {
-          await fetch('/api/products', {
+          const res = await fetch('/api/products', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(updatedItem),
           })
+          if (res.ok) {
+            const data = await res.json()
+            if (data?.success && Array.isArray(data.products)) {
+              setProducts(data.products)
+              broadcastCatalogUpdate(data.products)
+            } else {
+              broadcastCatalogUpdate()
+            }
+          }
         } catch (err) {
           console.error('Failed to sync edited product to server:', err)
         }
@@ -1413,7 +1528,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         type: 'success',
       })
     },
-    [showToast]
+    [showToast, broadcastCatalogUpdate]
   )
 
   const deleteProduct = useCallback(
@@ -1421,7 +1536,16 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       setProducts((current) => current.filter((prod) => prod.id !== productId))
 
       try {
-        await fetch(`/api/products?id=${productId}`, { method: 'DELETE' })
+        const res = await fetch(`/api/products?id=${productId}`, { method: 'DELETE' })
+        if (res.ok) {
+          const data = await res.json()
+          if (data?.success && Array.isArray(data.products)) {
+            setProducts(data.products)
+            broadcastCatalogUpdate(data.products)
+          } else {
+            broadcastCatalogUpdate()
+          }
+        }
       } catch (err) {
         console.error('Failed to sync deleted product to server:', err)
       }
@@ -1432,7 +1556,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         type: 'info',
       })
     },
-    [showToast]
+    [showToast, broadcastCatalogUpdate]
   )
 
   const addReview = useCallback(
@@ -1526,6 +1650,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       addProduct,
       editProduct,
       deleteProduct,
+      refreshProducts,
       addReview,
       showToast,
       removeToast,
@@ -1557,6 +1682,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       triggerGlobalLoader,
       hideGlobalLoader,
       logout,
+      refreshProducts,
     ]
   )
 
