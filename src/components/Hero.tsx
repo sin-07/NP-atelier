@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import gsap from 'gsap'
@@ -164,13 +164,63 @@ const VALUE_PERKS = [
 export default function Hero() {
   const { ref, isVisible } = useRevealOnScroll()
   const reduced = useReducedMotion()
-  const { cart, addToCart, setCartQuantity, removeFromCart, setIsCartOpen, setActiveDepartment } = useMarketplace()
+  const { products, cart, addToCart, setCartQuantity, removeFromCart, setIsCartOpen, setActiveDepartment } = useMarketplace()
   const [activeTab, setActiveTab] = useState<DropKey>('featured')
 
   const heroContainerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
 
-  const currentDrop = HERO_DROPS[activeTab]
+  const craftProducts = useMemo(
+    () => (products || []).filter((p: any) => p.department !== 'aquarium'),
+    [products]
+  )
+
+  const liveDrops = useMemo(() => {
+    if (craftProducts.length === 0) return HERO_DROPS
+
+    const toShowcaseCard = (p: any, idx: number): ShowcaseCard => ({
+      id: p.id,
+      title: p.title,
+      subtitle: p.description || p.category || 'Handcrafted by NP Atelier',
+      artisan: p.artisanName || 'Atelier NP Studio',
+      price: String(p.price || '').startsWith('₹') ? String(p.price) : `₹${p.price}`,
+      category: p.category || 'Artisan Craft',
+      image: p.image || fallbackCraftImage,
+      badge: p.badges?.[0] ? `✦ ${p.badges[0]}` : '✦ Artisan Craft',
+      accentColor: idx % 2 === 0 ? '#D4AF37' : '#B8860B',
+      rating: String(p.rating || '5.0'),
+    })
+
+    const pickPair = (startIdx: number, fallback: { craft: ShowcaseCard; craft2: ShowcaseCard }) => {
+      if (craftProducts.length === 1) {
+        const only = toShowcaseCard(craftProducts[0], 0)
+        return { craft: only, craft2: fallback.craft2 }
+      }
+      const first = craftProducts[startIdx % craftProducts.length]
+      const second = craftProducts[(startIdx + 1) % craftProducts.length]
+      return {
+        craft: toShowcaseCard(first, startIdx),
+        craft2: toShowcaseCard(second, startIdx + 1),
+      }
+    }
+
+    return {
+      featured: {
+        ...HERO_DROPS.featured,
+        ...pickPair(0, HERO_DROPS.featured),
+      },
+      botanical: {
+        ...HERO_DROPS.botanical,
+        ...pickPair(2, HERO_DROPS.botanical),
+      },
+      monogram: {
+        ...HERO_DROPS.monogram,
+        ...pickPair(4, HERO_DROPS.monogram),
+      },
+    }
+  }, [craftProducts])
+
+  const currentDrop = liveDrops[activeTab]
 
   const craftInCart = cart?.find(
     (item: any) =>
@@ -188,7 +238,7 @@ export default function Hero() {
   )
   const craft2Qty = craft2InCart ? craft2InCart.quantity : 0
 
-  // GSAP Snappy Luxury Entrance Animation on Mount
+  // GSAP Snappy Luxury Entrance Animation on Mount (never hides elements at opacity: 0)
   useEffect(() => {
     if (reduced) return
     if (!heroContainerRef.current) return
@@ -198,26 +248,26 @@ export default function Hero() {
 
       tl.fromTo(
         ['.gsap-hero-header', '.gsap-hero-title', '.gsap-hero-text'],
-        { opacity: 0, y: 12 },
-        { opacity: 1, y: 0, duration: 0.42, stagger: 0.05, clearProps: 'all' }
+        { y: 10 },
+        { y: 0, duration: 0.36, stagger: 0.04, clearProps: 'transform' }
       )
         .fromTo(
           ['.gsap-hero-cta', '.gsap-hero-trust'],
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.38, stagger: 0.04, clearProps: 'all' },
-          '-=0.25'
+          { y: 8 },
+          { y: 0, duration: 0.32, stagger: 0.03, clearProps: 'transform' },
+          '-=0.22'
         )
         .fromTo(
           '.gsap-hero-card',
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.42, stagger: 0.06, clearProps: 'all' },
-          '-=0.32'
+          { y: 10 },
+          { y: 0, duration: 0.36, stagger: 0.05, clearProps: 'transform' },
+          '-=0.26'
         )
         .fromTo(
           '.gsap-hero-perk',
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.35, stagger: 0.03, clearProps: 'all' },
-          '-=0.28'
+          { y: 8 },
+          { y: 0, duration: 0.3, stagger: 0.03, clearProps: 'transform' },
+          '-=0.22'
         )
     }, heroContainerRef)
 
@@ -227,12 +277,12 @@ export default function Hero() {
   // Preload Hero drop images so switching is instant and 0-latency
   useEffect(() => {
     const imagesToPreload = [
-      HERO_DROPS.featured.craft.image,
-      HERO_DROPS.featured.craft2.image,
-      HERO_DROPS.botanical.craft.image,
-      HERO_DROPS.botanical.craft2.image,
-      HERO_DROPS.monogram.craft.image,
-      HERO_DROPS.monogram.craft2.image,
+      liveDrops.featured.craft.image,
+      liveDrops.featured.craft2.image,
+      liveDrops.botanical.craft.image,
+      liveDrops.botanical.craft2.image,
+      liveDrops.monogram.craft.image,
+      liveDrops.monogram.craft2.image,
     ]
     imagesToPreload.forEach((src) => {
       if (typeof window !== 'undefined' && src) {
@@ -240,7 +290,7 @@ export default function Hero() {
         img.src = src
       }
     })
-  }, [])
+  }, [liveDrops])
 
   // Silky Smooth Tab Change Animation (skips initial mount)
   const isHeroTabInitial = useRef(true)
@@ -691,7 +741,7 @@ export default function Hero() {
                 href="#collection"
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-[#7A5B32] hover:text-[#141210] transition-colors shrink-0"
               >
-                <span>View All 40+ Crafts</span>
+                <span>{craftProducts.length > 0 ? `View All ${craftProducts.length} Crafts` : 'Explore All Crafts'}</span>
                 <ArrowRight className="h-3 w-3" />
               </a>
             </div>
