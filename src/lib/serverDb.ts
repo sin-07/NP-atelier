@@ -142,6 +142,20 @@ export const DEFAULT_DELIVERY_SETTINGS: RegionalDeliverySettings = {
   },
 }
 
+export interface CustomerReview {
+  id: string
+  author: string
+  email?: string
+  city?: string
+  rating: number
+  title?: string
+  text: string
+  productName?: string
+  status: 'pending' | 'approved' | 'rejected'
+  createdAt: string
+  approvedAt?: string
+}
+
 export const SEED_ORDERS: any[] = []
 
 const DATA_DIR = path.join(process.cwd(), 'src', 'data')
@@ -149,6 +163,7 @@ const SETTINGS_FILE = path.join(DATA_DIR, 'db-settings.json')
 const PRODUCTS_FILE = path.join(DATA_DIR, 'db-products.json')
 const ORDERS_FILE = path.join(DATA_DIR, 'db-orders.json')
 const DELIVERY_FILE = path.join(DATA_DIR, 'db-delivery.json')
+const REVIEWS_FILE = path.join(DATA_DIR, 'db-reviews.json')
 
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)
 
@@ -174,23 +189,27 @@ let cachedSettings: { data: BrandingSettings; expiresAt: number } | null = null
 let cachedDelivery: { data: RegionalDeliverySettings; expiresAt: number } | null = null
 let cachedProducts: { data: Product[]; expiresAt: number } | null = null
 let cachedOrders: { data: any[]; expiresAt: number } | null = null
+let cachedReviews: { data: CustomerReview[]; expiresAt: number } | null = null
 
 const SETTINGS_TTL_MS = 120 * 1000 // 2 minutes
 const DELIVERY_TTL_MS = 120 * 1000 // 2 minutes
 const PRODUCTS_TTL_MS = 60 * 1000  // 60 seconds
 const ORDERS_TTL_MS = 15 * 1000    // 15 seconds
+const REVIEWS_TTL_MS = 30 * 1000   // 30 seconds
 
 export function invalidateAllCaches() {
   cachedSettings = null
   cachedDelivery = null
   cachedProducts = null
   cachedOrders = null
+  cachedReviews = null
 }
 
 // In-memory fallback in case filesystem is restricted or read-only
 let memorySettings: BrandingSettings = { ...DEFAULT_BRANDING }
 let memoryProducts: Product[] = []
 let memoryOrders: any[] = []
+let memoryReviews: CustomerReview[] = []
 let memoryDelivery: RegionalDeliverySettings = JSON.parse(JSON.stringify(DEFAULT_DELIVERY_SETTINGS))
 
 function withDefaultBranding(incoming?: Partial<BrandingSettings> | null): BrandingSettings {
@@ -748,5 +767,142 @@ export async function validateAndCalculateDelivery(regionInput: string): Promise
     enabled: true,
     estimatedDays: regionConfig.estimatedDays || '2-5 Business Days',
   }
+}
+
+// =========================================================================
+// CUSTOMER WEBSITE REVIEWS (MODERATED BY ADMIN)
+// =========================================================================
+export async function getCustomerReviews(onlyApproved = false): Promise<CustomerReview[]> {
+  const now = Date.now()
+  if (cachedReviews && cachedReviews.expiresAt > now) {
+    return onlyApproved
+      ? cachedReviews.data.filter((r) => r.status === 'approved')
+      : cachedReviews.data
+  }
+
+  let list: CustomerReview[] = []
+  let loadedFromMongo = false
+
+  try {
+    const db = await getDb()
+    const docs = await db
+      .collection('customer_reviews')
+      .find({})
+      .sort({ _id: -1 })
+      .toArray()
+
+    list = docs.map((doc: any) => {
+      const { _id, ...rest } = doc
+      return {
+        ...rest,
+        id: String(rest.id || _id.toString()),
+        rating: Math.min(5, Math.max(1, Number(rest.rating) || 5)),
+        status: rest.status || 'pending',
+      } as CustomerReview
+    })
+    loadedFromMongo = true
+  } catch (mongoErr) {
+    console.warn('MongoDB getCustomerReviews fallback to disk:', mongoErr)
+  }
+
+  if (!loadedFromMongo) {
+    try {
+      ensureDirExists(DATA_DIR)
+      if (fs.existsSync(REVIEWS_FILE)) {
+        const raw = await fs.promises.readFile(REVIEWS_FILE, 'utf8')
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed)) {
+          list = parsed
+        }
+      } else {
+        list = [...memoryReviews]
+      }
+    } catch {
+      list = [...memoryReviews]
+    }
+  }
+
+  memoryReviews = list
+  cachedReviews = { data: list, expiresAt: now + REVIEWS_TTL_MS }
+  return onlyApproved ? list.filter((r) => r.status === 'approved') : list
+}
+
+export async function addCustomerReviewToDb(review: CustomerReview): Promise<CustomerReview> {
+  cachedReviews = null
+  const docToSave: CustomerReview = {
+    ...review,
+    status: 'pending',
+    createdAt: review.createdAt || new Date().toISOString(),
+  }
+
+  try {
+    const db = await getDb()
+    await db.collection('customer_reviews').insertOne({ ...docToSave } as any)
+  } catch (mongoErr) {
+    console.warn('MongoDB addCustomerReviewToDb fallback:', mongoErr)
+  }
+
+  const current = await getCustomerReviews(false)
+  const exists = current.some((r) => r.id === docToSave.id)
+  const next = exists ? current : [docToSave, ...current]
+
+  await safeWriteFile(REVIEWS_FILE, JSON.stringify(next, null, 2), 'utf8')
+  memoryReviews = next
+  cachedReviews = { data: next, expiresAt: Date.now() + REVIEWS_TTL_MS }
+  return docToSave
+}
+
+export async function updateCustomerReviewStatusInDb(
+  id: string,
+  status: 'pending' | 'approved' | 'rejected'
+): Promise<CustomerReview[]> {
+  cachedReviews = null
+  const approvedAt = status === 'approved' ? new Date().toISOString() : undefined
+
+  try {
+    const db = await getDb()
+    await db.collection('customer_reviews').updateOne(
+      { id: String(id) },
+      {
+        $set: {
+          status,
+          ...(approvedAt ? { approvedAt } : {}),
+        },
+      }
+    )
+  } catch (mongoErr) {
+    console.warn('MongoDB updateCustomerReviewStatusInDb fallback:', mongoErr)
+  }
+
+  const current = await getCustomerReviews(false)
+  const next = current.map((r) =>
+    String(r.id) === String(id)
+      ? { ...r, status, ...(approvedAt ? { approvedAt } : {}) }
+      : r
+  )
+
+  await safeWriteFile(REVIEWS_FILE, JSON.stringify(next, null, 2), 'utf8')
+  memoryReviews = next
+  cachedReviews = { data: next, expiresAt: Date.now() + REVIEWS_TTL_MS }
+  return next
+}
+
+export async function deleteCustomerReviewFromDb(id: string): Promise<CustomerReview[]> {
+  cachedReviews = null
+
+  try {
+    const db = await getDb()
+    await db.collection('customer_reviews').deleteOne({ id: String(id) })
+  } catch (mongoErr) {
+    console.warn('MongoDB deleteCustomerReviewFromDb fallback:', mongoErr)
+  }
+
+  const current = await getCustomerReviews(false)
+  const next = current.filter((r) => String(r.id) !== String(id))
+
+  await safeWriteFile(REVIEWS_FILE, JSON.stringify(next, null, 2), 'utf8')
+  memoryReviews = next
+  cachedReviews = { data: next, expiresAt: Date.now() + REVIEWS_TTL_MS }
+  return next
 }
 

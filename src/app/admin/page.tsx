@@ -69,6 +69,7 @@ import { fallbackCraftImage } from '../../utils/fallbackImage'
 import AdminLoginForm from '../../components/AdminLoginForm'
 import { BrandTitle, NpMonogramSvg } from '../../components/BrandTypography'
 import AdminGoogleReviewsPanel from '../../components/AdminGoogleReviewsPanel'
+import type { CustomerReview } from '../../lib/serverDb'
 
 export default function AdminPage() {
   const {
@@ -179,6 +180,112 @@ export default function AdminPage() {
       refreshOrders()
     }
   }, [activeTab, refreshOrders])
+
+  // Customer Website Reviews Moderation State
+  const [customerReviews, setCustomerReviews] = useState<CustomerReview[]>([])
+  const [isLoadingCustomerReviews, setIsLoadingCustomerReviews] = useState(false)
+  const [reviewStatusFilter, setReviewStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all')
+  const [updatingReviewId, setUpdatingReviewId] = useState<string | null>(null)
+
+  const fetchCustomerReviews = async () => {
+    setIsLoadingCustomerReviews(true)
+    try {
+      const res = await fetch('/api/reviews?scope=admin', { cache: 'no-store' })
+      if (res.ok) {
+        const data = await res.json()
+        if (data?.success && Array.isArray(data.reviews)) {
+          setCustomerReviews(data.reviews)
+        }
+      }
+    } catch (err) {
+      console.error('Failed to fetch customer reviews:', err)
+    } finally {
+      setIsLoadingCustomerReviews(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchCustomerReviews()
+    }
+  }, [isAuthenticated])
+
+  useEffect(() => {
+    if (isAuthenticated && activeTab === 'reviews') {
+      fetchCustomerReviews()
+    }
+  }, [isAuthenticated, activeTab])
+
+  const handleModerateReview = async (
+    reviewId: string,
+    status: 'pending' | 'approved' | 'rejected'
+  ) => {
+    setUpdatingReviewId(reviewId)
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: reviewId, status }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Failed to update review')
+      }
+      setCustomerReviews(data.reviews)
+      showToast({
+        title:
+          status === 'approved'
+            ? 'Review Verified & Posted'
+            : status === 'rejected'
+            ? 'Review Rejected'
+            : 'Moved to Pending',
+        message:
+          status === 'approved'
+            ? 'Customer review is now live on the website.'
+            : status === 'rejected'
+            ? 'Review has been hidden from the website.'
+            : 'Review moved back to pending verification.',
+        type: status === 'approved' ? 'success' : 'info',
+      })
+    } catch (err: any) {
+      showToast({
+        title: 'Update Failed',
+        message: err?.message || 'Could not update review status.',
+        type: 'error',
+      })
+    } finally {
+      setUpdatingReviewId(null)
+    }
+  }
+
+  const handleDeleteCustomerReview = async (reviewId: string) => {
+    setUpdatingReviewId(reviewId)
+    try {
+      const res = await fetch(`/api/reviews?id=${encodeURIComponent(reviewId)}`, {
+        method: 'DELETE',
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Failed to delete review')
+      }
+      setCustomerReviews(data.reviews)
+      showToast({
+        title: 'Review Deleted',
+        message: 'Review removed permanently.',
+        type: 'info',
+      })
+    } catch (err: any) {
+      showToast({
+        title: 'Delete Failed',
+        message: err?.message || 'Could not delete review.',
+        type: 'error',
+      })
+    } finally {
+      setUpdatingReviewId(null)
+    }
+  }
+
+  const pendingReviewsCount = customerReviews.filter((r) => r.status === 'pending').length
 
   const handleSaveDeliveryCharges = async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
@@ -968,6 +1075,14 @@ export default function AdminPage() {
             },
             { id: 'delivery', label: 'Regional Delivery', icon: Truck },
             { id: 'branding', label: 'Branding Settings', icon: Sparkles },
+            {
+              id: 'reviews',
+              label:
+                pendingReviewsCount > 0
+                  ? `Customer Reviews (${pendingReviewsCount} new)`
+                  : 'Customer Reviews',
+              icon: Star,
+            },
             { id: 'coupons', label: 'Promos & Coupons', icon: Tag },
             { id: 'artisans', label: adminWorld === 'aquarium' ? 'Master Aquarists' : 'Artisan Makers', icon: Users },
           ].map((tab) => {
@@ -3280,7 +3395,211 @@ export default function AdminPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 6: MAKERS & AQUARISTS COLLECTIVE */}
+        {/* TAB 6: CUSTOMER REVIEWS MODERATION */}
+        {/* ========================================================================= */}
+        {activeTab === 'reviews' && (() => {
+          const filteredCustomerReviews = customerReviews.filter((r) =>
+            reviewStatusFilter === 'all' ? true : r.status === reviewStatusFilter
+          )
+          const approvedReviewsCount = customerReviews.filter((r) => r.status === 'approved').length
+          const rejectedReviewsCount = customerReviews.filter((r) => r.status === 'rejected').length
+
+          return (
+            <div className="space-y-5 sm:space-y-6">
+              {/* Summary & Controls */}
+              <div className="glass-card p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/25 bg-[#EFE8DC] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#7A5B32]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>Website Review Moderation</span>
+                    </span>
+                    <h3 className="mt-2 font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
+                      Customer Reviews Queue
+                    </h3>
+                    <p className="text-xs text-[#5C4D3C] mt-0.5">
+                      Users ke website reviews tabhi public ko dikhenge jab aap unhe <strong>Verify &amp; Post</strong> karenge.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={fetchCustomerReviews}
+                    disabled={isLoadingCustomerReviews}
+                    className="inline-flex items-center gap-2 self-start sm:self-auto rounded-full border border-[rgba(122,91,50,0.28)] bg-[#FCF9F4] px-4 py-2 text-xs font-bold text-[#141210] hover:bg-[#EFE8DC] transition cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`h-3.5 w-3.5 ${isLoadingCustomerReviews ? 'animate-spin' : ''}`} />
+                    <span>Refresh</span>
+                  </button>
+                </div>
+
+                {/* Filter Pills */}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {(
+                    [
+                      { id: 'all', label: `All (${customerReviews.length})` },
+                      { id: 'pending', label: `Pending Verification (${pendingReviewsCount})` },
+                      { id: 'approved', label: `Posted Live (${approvedReviewsCount})` },
+                      { id: 'rejected', label: `Rejected (${rejectedReviewsCount})` },
+                    ] as const
+                  ).map((pill) => (
+                    <button
+                      key={pill.id}
+                      type="button"
+                      onClick={() => setReviewStatusFilter(pill.id)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                        reviewStatusFilter === pill.id
+                          ? 'bg-[#D4AF78] text-[#141210] border border-[#B68D52]'
+                          : 'border border-[rgba(122,91,50,0.22)] bg-[#FCF9F4] text-[#5C4D3C] hover:bg-[#EFE8DC]'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Reviews List */}
+              {isLoadingCustomerReviews && customerReviews.length === 0 ? (
+                <div className="glass-card p-8 text-center text-xs font-semibold text-[#5C4D3C]">
+                  Loading customer reviews...
+                </div>
+              ) : filteredCustomerReviews.length === 0 ? (
+                <div className="glass-card p-8 sm:p-10 text-center space-y-2">
+                  <Star className="mx-auto h-8 w-8 text-[#D4AF78]" />
+                  <h4 className="font-tagline text-lg font-bold text-[#141210]">
+                    No Reviews in This Filter
+                  </h4>
+                  <p className="text-xs text-[#5C4D3C]">
+                    Jab bhi koi user website par review submit karega, wo yahan verification ke liye show hoga.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2">
+                  {filteredCustomerReviews.map((rev) => {
+                    const isUpdating = updatingReviewId === rev.id
+                    const dateStr = (() => {
+                      try {
+                        return new Date(rev.createdAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })
+                      } catch {
+                        return ''
+                      }
+                    })()
+
+                    return (
+                      <div
+                        key={rev.id}
+                        className="glass-card p-4 sm:p-5 flex flex-col justify-between gap-4"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-1 text-[#D97706]">
+                              {Array.from({ length: rev.rating || 5 }).map((_, i) => (
+                                <Star key={i} className="h-3.5 w-3.5 fill-[#F59E0B] text-[#D97706]" />
+                              ))}
+                              <span className="ml-1.5 text-[11px] font-bold text-[#141210]">
+                                {rev.rating}/5
+                              </span>
+                            </div>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                                rev.status === 'approved'
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                  : rev.status === 'rejected'
+                                  ? 'bg-rose-100 text-rose-700 border border-rose-200'
+                                  : 'bg-amber-100 text-amber-800 border border-amber-200'
+                              }`}
+                            >
+                              {rev.status === 'approved'
+                                ? 'Posted Live'
+                                : rev.status === 'rejected'
+                                ? 'Rejected'
+                                : 'Pending Verification'}
+                            </span>
+                          </div>
+
+                          {rev.title && (
+                            <h4 className="mt-2.5 font-tagline text-base font-bold text-[#141210]">
+                              {rev.title}
+                            </h4>
+                          )}
+                          <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#3B3026]">
+                            &ldquo;{rev.text}&rdquo;
+                          </p>
+
+                          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#5C4D3C]">
+                            <span className="font-bold text-[#141210]">{rev.author}</span>
+                            {rev.city && <span>• {rev.city}</span>}
+                            {rev.productName && (
+                              <span className="rounded-full bg-[#EFE8DC] px-2 py-0.5 text-[10px] font-bold text-[#7A5B32]">
+                                {rev.productName}
+                              </span>
+                            )}
+                            {dateStr && <span className="ml-auto text-[10px]">{dateStr}</span>}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 border-t border-[rgba(122,91,50,0.16)] pt-3">
+                          {rev.status !== 'approved' && (
+                            <button
+                              type="button"
+                              disabled={isUpdating}
+                              onClick={() => handleModerateReview(rev.id, 'approved')}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 transition cursor-pointer disabled:opacity-60"
+                            >
+                              {isUpdating ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                              )}
+                              <span>Verify &amp; Post</span>
+                            </button>
+                          )}
+                          {rev.status === 'approved' && (
+                            <button
+                              type="button"
+                              disabled={isUpdating}
+                              onClick={() => handleModerateReview(rev.id, 'pending')}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer disabled:opacity-60"
+                            >
+                              <span>Unpublish</span>
+                            </button>
+                          )}
+                          {rev.status !== 'rejected' && (
+                            <button
+                              type="button"
+                              disabled={isUpdating}
+                              onClick={() => handleModerateReview(rev.id, 'rejected')}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-60"
+                            >
+                              <X className="h-3 w-3" />
+                              <span>Reject</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={isUpdating}
+                            onClick={() => handleDeleteCustomerReview(rev.id)}
+                            className="ml-auto grid h-8 w-8 place-items-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white transition cursor-pointer disabled:opacity-60"
+                            title="Delete review"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )
+        })()}
+
+        {/* ========================================================================= */}
+        {/* TAB 7: MAKERS & AQUARISTS COLLECTIVE */}
         {/* ========================================================================= */}
         {activeTab === 'artisans' && (
           <div className="grid gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
