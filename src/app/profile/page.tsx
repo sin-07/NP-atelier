@@ -67,7 +67,6 @@ function ProfileContent() {
   const [pinStatus, setPinStatus] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [savedSuccess, setSavedSuccess] = useState(false)
-  const [previewMode, setPreviewMode] = useState<'card' | 'skeleton'>('card')
 
   // Synchronize initial tab from URL search parameters (e.g. ?tab=orders)
   useEffect(() => {
@@ -549,7 +548,7 @@ function ProfileContent() {
             {/* Saved Delivery Card & Skeleton Section */}
             <div className="space-y-4">
               <div className="rounded-[2.2rem] border border-[rgba(122,91,50,0.22)] bg-[#FAF6EF] p-6 shadow-xs relative overflow-hidden">
-                {/* Header with Card vs Skeleton Toggle Switch */}
+                {/* Header */}
                 <div className="flex items-center justify-between gap-2 border-b border-[rgba(122,91,50,0.18)] pb-3">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-[#7A5B32]" />
@@ -557,86 +556,16 @@ function ProfileContent() {
                       Primary Dispatch Card
                     </span>
                   </div>
-
-                  {/* Interactive Toggle Switch: Card vs Skeleton */}
-                  <div className="flex items-center gap-1 bg-[#EFE8DC] border border-[rgba(122,91,50,0.22)] rounded-full p-0.5 text-[10px]">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewMode('card')}
-                      className={`px-2.5 py-1 rounded-full font-bold transition cursor-pointer ${
-                        previewMode === 'card'
-                          ? 'bg-[#D4AF78] text-[#141210] shadow-xs'
-                          : 'text-[#5C4D3C] hover:text-[#141210]'
-                      }`}
-                      title="View Live Dispatch Card"
-                    >
-                      Live Card
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewMode('skeleton')}
-                      className={`px-2.5 py-1 rounded-full font-bold transition cursor-pointer flex items-center gap-1 ${
-                        previewMode === 'skeleton'
-                          ? 'bg-[#D4AF78] text-[#141210] shadow-xs font-black'
-                          : 'text-[#5C4D3C] hover:text-[#141210]'
-                      }`}
-                      title="View New Gold Shimmer Skeleton"
-                    >
-                      <Sparkles className="h-2.5 w-2.5" />
-                      <span>New Skeleton</span>
-                    </button>
-                  </div>
                 </div>
 
-                {/* SKELETON STATE: When in skeleton mode OR when address is completely empty */}
-                {previewMode === 'skeleton' || (!formState.name && !formState.address && !formState.pincode && previewMode === 'card') ? (
-                  <div className="mt-4 rounded-2xl border-2 border-dashed border-[rgba(122,91,50,0.3)] bg-[#F5F0E8] p-5 shadow-xs relative overflow-hidden space-y-3.5">
-                    {/* Top Row: Skeleton Monogram + Title + Badge */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className="h-7 w-7 rounded-full bg-[#E6DDD0] animate-pulse border border-[rgba(122,91,50,0.2)]" />
-                        <div className="h-4 w-32 rounded-md bg-[#E6DDD0] animate-pulse" />
-                      </div>
-                      <div className="h-5 w-20 rounded-full bg-[#E6DDD0] animate-pulse border border-[rgba(122,91,50,0.2)]" />
-                    </div>
-
-                    {/* Recipient & Street Skeleton Bars */}
-                    <div className="space-y-2 pt-1">
-                      <div className="h-5 w-48 rounded-md bg-[#E6DDD0] animate-pulse" />
-                      <div className="h-3.5 w-full rounded-md bg-[#E6DDD0]/80 animate-pulse" />
-                      <div className="h-3.5 w-4/5 rounded-md bg-[#E6DDD0]/70 animate-pulse" />
-                    </div>
-
-                    {/* City & PIN Capsule Skeleton */}
-                    <div className="pt-1 flex flex-wrap items-center gap-2">
-                      <div className="h-6 w-36 rounded-full bg-[#D4AF78]/30 animate-pulse border border-[#B68D52]/35" />
-                      <div className="h-6 w-24 rounded-full bg-[#E6DDD0]/80 animate-pulse" />
-                    </div>
-
-                    {/* Phone & Barcode Skeleton Footer */}
-                    <div className="pt-2.5 border-t border-[rgba(122,91,50,0.18)] flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="h-3.5 w-3.5 rounded-full bg-[#E6DDD0] animate-pulse" />
-                        <div className="h-3.5 w-28 rounded-md bg-[#E6DDD0] animate-pulse" />
-                      </div>
-
-                      {/* Mini Barcode Skeleton */}
-                      <div className="flex items-center gap-0.5 opacity-45">
-                        <span className="h-4 w-0.5 bg-[#7A5B32]" />
-                        <span className="h-4 w-1 bg-[#7A5B32]" />
-                        <span className="h-4 w-0.5 bg-[#7A5B32]" />
-                        <span className="h-4 w-1.5 bg-[#7A5B32]" />
-                        <span className="h-4 w-0.5 bg-[#7A5B32]" />
-                        <span className="h-4 w-1 bg-[#7A5B32]" />
-                        <span className="h-4 w-0.5 bg-[#7A5B32]" />
-                      </div>
-                    </div>
-
-                    {/* Skeleton Live Watermark Pill */}
-                    <div className="mt-1 rounded-xl bg-[#FCF9F4] border border-[rgba(122,91,50,0.22)] p-2 flex items-center gap-2 text-[10.5px] font-bold text-[#7A5B32] shadow-2xs">
-                      <Sparkles className="h-3.5 w-3.5 text-[#7A5B32] shrink-0 animate-pulse" />
-                      <span>New Gold-Shimmer Skeleton • Real-time dispatch blueprint synced with form</span>
-                    </div>
+                {/* Empty Address State vs Live Dispatch Card */}
+                {!formState.name && !formState.address && !formState.pincode ? (
+                  <div className="mt-4 rounded-2xl border border-dashed border-[rgba(122,91,50,0.3)] bg-[#F5F0E8] p-6 text-center space-y-2">
+                    <MapPin className="mx-auto h-6 w-6 text-[#8C6838]" />
+                    <p className="text-xs font-bold text-[#141210]">No Delivery Address Saved Yet</p>
+                    <p className="text-[11px] text-[#5C4D3C]">
+                      Fill in your delivery address details on the left for faster checkout and dispatch.
+                    </p>
                   </div>
                 ) : (
                   /* LIVE CARD STATE: Royal Dispatch Passport */
