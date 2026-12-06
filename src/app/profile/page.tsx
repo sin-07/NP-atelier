@@ -363,11 +363,10 @@ function ProfileContent() {
             <button
               type="button"
               onClick={() => setActiveTab('profile')}
-              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${
-                activeTab === 'profile'
-                  ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
-                  : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
-              }`}
+              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${activeTab === 'profile'
+                ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
+                : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
+                }`}
             >
               <MapPin className="h-4 w-4" />
               <span>Delivery Address &amp; Profile</span>
@@ -376,11 +375,10 @@ function ProfileContent() {
             <button
               type="button"
               onClick={() => setActiveTab('orders')}
-              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${
-                activeTab === 'orders'
-                  ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
-                  : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
-              }`}
+              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${activeTab === 'orders'
+                ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
+                : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
+                }`}
             >
               <Package className="h-4 w-4" />
               <span>Bespoke Orders</span>
@@ -394,11 +392,10 @@ function ProfileContent() {
             <button
               type="button"
               onClick={() => setActiveTab('wishlist')}
-              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${
-                activeTab === 'wishlist'
-                  ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
-                  : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
-              }`}
+              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${activeTab === 'wishlist'
+                ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
+                : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
+                }`}
             >
               <Heart className="h-4 w-4" />
               <span>Saved Wishlist</span>
@@ -412,11 +409,10 @@ function ProfileContent() {
             <button
               type="button"
               onClick={() => setActiveTab('concierge')}
-              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${
-                activeTab === 'concierge'
-                  ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
-                  : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
-              }`}
+              className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 rounded-xl py-3 px-4 text-xs font-bold transition cursor-pointer ${activeTab === 'concierge'
+                ? 'bg-[#D4AF78] text-[#141210] font-black shadow-sm'
+                : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#FCF9F4]'
+                }`}
             >
               <Store className="h-4 w-4" />
               <span>Artisan Studio &amp; Concierge</span>
@@ -634,8 +630,8 @@ function ProfileContent() {
                           {typeof order.total === 'number'
                             ? `₹${order.total.toLocaleString('en-IN')}`
                             : String(order.total || '₹0').startsWith('₹')
-                            ? order.total
-                            : `₹${order.total}`}
+                              ? order.total
+                              : `₹${order.total}`}
                         </p>
                         <span className="text-[11px] text-[#5C4D3C] font-bold">
                           {order.items?.length || 1} Item(s)

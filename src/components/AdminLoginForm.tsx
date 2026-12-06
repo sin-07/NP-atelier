@@ -54,8 +54,17 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
 
       if (data.success && data.user) {
         if (typeof window !== 'undefined') {
+          const adminAuthUser = {
+            name: data.user.name || `${siteName} Admin`,
+            email: data.user.email || targetEmail,
+            avatar: 'NP',
+            avatarImage: '',
+            role: 'admin',
+            memberSince: '2026',
+          }
           window.localStorage.setItem('ateliernp-admin-authenticated', 'true')
           window.localStorage.setItem('ateliernp-admin-user', JSON.stringify(data.user))
+          window.localStorage.setItem('ateliernp-auth-v2', JSON.stringify(adminAuthUser))
         }
         setIsTransitioning(true)
         return
@@ -86,16 +95,18 @@ export default function AdminLoginForm({ onLoginSuccess }: { onLoginSuccess?: ()
 
     if (isValidEmail && isValidPassword) {
       if (typeof window !== 'undefined') {
+        const fallbackAdminObj = {
+          email: cleanEmail || 'admin@ateliernp.market',
+          name: `${siteName} Operations Master`,
+          role: 'admin',
+          avatar: 'NP',
+          avatarImage: '',
+          memberSince: '2026',
+          loginTime: new Date().toISOString(),
+        }
         window.localStorage.setItem('ateliernp-admin-authenticated', 'true')
-        window.localStorage.setItem(
-          'ateliernp-admin-user',
-          JSON.stringify({
-            email: cleanEmail || 'admin@ateliernp.market',
-            name: `${siteName} Operations Master`,
-            role: 'Master Admin & Creator Ops',
-            loginTime: new Date().toISOString(),
-          })
-        )
+        window.localStorage.setItem('ateliernp-admin-user', JSON.stringify(fallbackAdminObj))
+        window.localStorage.setItem('ateliernp-auth-v2', JSON.stringify(fallbackAdminObj))
       }
       setIsTransitioning(true)
     } else {

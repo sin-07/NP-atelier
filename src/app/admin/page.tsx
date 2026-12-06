@@ -134,6 +134,7 @@ export default function AdminPage() {
       try {
         window.localStorage.removeItem('ateliernp-admin-authenticated')
         window.localStorage.removeItem('ateliernp-admin-user')
+        window.localStorage.removeItem('ateliernp-auth-v2')
       } catch {}
     }
     triggerGlobalLoader({

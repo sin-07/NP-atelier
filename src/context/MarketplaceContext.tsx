@@ -444,8 +444,22 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       if (storedWishlist) setWishlist(storedWishlist)
 
       const storedUser = safeReadStorage<any>(STORAGE_KEYS.auth, null)
+      const isAdminSession = window.localStorage.getItem('ateliernp-admin-authenticated') === 'true'
+      const storedAdminUser = safeReadStorage<any>('ateliernp-admin-user', null)
+
       if (storedUser && storedUser.email && storedUser.email !== 'patron@npatelier.in') {
         setUser(storedUser)
+      } else if (isAdminSession) {
+        const adminName = storedAdminUser?.name || 'NP Atelier Admin'
+        const adminEmail = storedAdminUser?.email || 'npatelierindia@gmail.com'
+        setUser({
+          name: adminName,
+          email: adminEmail,
+          avatar: buildAvatar(adminName),
+          avatarImage: '',
+          role: 'admin',
+          memberSince: '2026',
+        })
       } else {
         setUser(null)
         if (typeof window !== 'undefined') {
@@ -1249,6 +1263,31 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     const handleStorage = (e: StorageEvent) => {
       if (e.key === 'ateliernp-catalog-sync-ts') {
         refreshProducts(true)
+      }
+      if (
+        e.key === STORAGE_KEYS.auth ||
+        e.key === 'ateliernp-admin-authenticated' ||
+        e.key === 'ateliernp-admin-user'
+      ) {
+        const nextStoredUser = safeReadStorage<any>(STORAGE_KEYS.auth, null)
+        const nextAdminAuth =
+          window.localStorage.getItem('ateliernp-admin-authenticated') === 'true'
+        const nextAdminUser = safeReadStorage<any>('ateliernp-admin-user', null)
+        if (nextStoredUser && nextStoredUser.email && nextStoredUser.email !== 'patron@npatelier.in') {
+          setUser(nextStoredUser)
+        } else if (nextAdminAuth) {
+          const adminName = nextAdminUser?.name || 'NP Atelier Admin'
+          setUser({
+            name: adminName,
+            email: nextAdminUser?.email || 'npatelierindia@gmail.com',
+            avatar: buildAvatar(adminName),
+            avatarImage: '',
+            role: 'admin',
+            memberSince: '2026',
+          })
+        } else {
+          setUser(null)
+        }
       }
     }
 
