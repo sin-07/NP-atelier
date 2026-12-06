@@ -62,6 +62,7 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
         observer?.disconnect()
 
         const targets = getTargets()
+        if (!targets || targets.length === 0) return
         gsap.fromTo(
           targets,
           { opacity: fromOpacity, y: resolvedY, scale },

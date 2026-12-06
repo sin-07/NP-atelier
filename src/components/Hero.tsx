@@ -91,46 +91,65 @@ export default function Hero() {
   // GSAP Snappy Luxury Entrance Animation on Mount (never hides elements at opacity: 0)
   useEffect(() => {
     if (reduced) return
-    if (!heroContainerRef.current) return
+    const root = heroContainerRef.current
+    if (!root) return
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out', force3D: true } })
 
-      tl.fromTo(
-        ['.gsap-hero-header', '.gsap-hero-title', '.gsap-hero-text'],
-        { y: 14 },
-        { y: 0, duration: 0.48, stagger: 0.05, clearProps: 'transform' }
-      )
-        .fromTo(
-          ['.gsap-hero-cta', '.gsap-hero-trust'],
+      const headerEls = root.querySelectorAll('.gsap-hero-header, .gsap-hero-title, .gsap-hero-text')
+      if (headerEls.length > 0) {
+        tl.fromTo(
+          headerEls,
+          { y: 14 },
+          { y: 0, duration: 0.48, stagger: 0.05, clearProps: 'transform' }
+        )
+      }
+
+      const ctaEls = root.querySelectorAll('.gsap-hero-cta, .gsap-hero-trust')
+      if (ctaEls.length > 0) {
+        tl.fromTo(
+          ctaEls,
           { y: 10 },
           { y: 0, duration: 0.4, stagger: 0.04, clearProps: 'transform' },
           '-=0.3'
         )
-        .fromTo(
-          '.gsap-hero-card',
+      }
+
+      const cardEls = root.querySelectorAll('.gsap-hero-card')
+      if (cardEls.length > 0) {
+        tl.fromTo(
+          cardEls,
           { y: 14, scale: 0.985 },
           { y: 0, scale: 1, duration: 0.46, stagger: 0.06, clearProps: 'transform' },
           '-=0.32'
         )
-        .fromTo(
-          '.gsap-hero-perk',
+      }
+
+      const perkEls = root.querySelectorAll('.gsap-hero-perk')
+      if (perkEls.length > 0) {
+        tl.fromTo(
+          perkEls,
           { y: 10, scale: 0.99 },
           { y: 0, scale: 1, duration: 0.38, stagger: 0.035, clearProps: 'transform' },
           '-=0.28'
         )
+      }
 
       // Feather-light GPU ambient drift on background glow orbs
-      gsap.to('.gsap-hero-orb', {
-        y: 'random(-10, 10)',
-        x: 'random(-8, 8)',
-        duration: 6.5,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: 0.7,
-        force3D: true,
-      })
+      const orbEls = root.querySelectorAll('.gsap-hero-orb')
+      if (orbEls.length > 0) {
+        gsap.to(orbEls, {
+          y: 'random(-10, 10)',
+          x: 'random(-8, 8)',
+          duration: 6.5,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          stagger: 0.7,
+          force3D: true,
+        })
+      }
     }, heroContainerRef)
 
     return () => ctx.revert()
@@ -146,7 +165,7 @@ export default function Hero() {
     })
   }, [craftProducts])
 
-  // Silky Smooth Tab Change Animation (skips initial mount)
+  // Silky Smooth Tab Change & Card Load Animation
   const isHeroTabInitial = useRef(true)
   useEffect(() => {
     if (isHeroTabInitial.current) {
@@ -155,6 +174,7 @@ export default function Hero() {
     }
     if (reduced || !stageRef.current) return
     const cards = stageRef.current.querySelectorAll('.gsap-hero-card')
+    if (cards.length === 0) return
     gsap.killTweensOf(cards)
     gsap.fromTo(
       cards,
@@ -170,7 +190,7 @@ export default function Hero() {
         clearProps: 'transform,opacity',
       }
     )
-  }, [activeTab, reduced])
+  }, [activeTab, showcaseCards.length, reduced])
 
   const mouseRafRef = useRef<number | null>(null)
 
@@ -198,6 +218,7 @@ export default function Hero() {
       const xRatio = (clientX - rect.left) / rect.width - 0.5
       const yRatio = (clientY - rect.top) / rect.height - 0.5
       const cards = stage.querySelectorAll('.gsap-hero-card')
+      if (cards.length === 0) return
 
       gsap.to(cards, {
         x: xRatio * 8,
@@ -220,6 +241,7 @@ export default function Hero() {
     const stage = stageRef.current
     if (!stage) return
     const cards = stage.querySelectorAll('.gsap-hero-card')
+    if (cards.length === 0) return
     gsap.to(cards, {
       x: 0,
       y: 0,

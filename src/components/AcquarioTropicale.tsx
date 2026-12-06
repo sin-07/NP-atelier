@@ -190,31 +190,38 @@ export default function AcquarioTropicale() {
 
   // Smooth GSAP entrance for Band 1 panoramic canvas (never hides at opacity 0)
   useEffect(() => {
-    if (reduced || !aquaRevealRef.current) return
+    const root = aquaRevealRef.current
+    if (reduced || !root) return
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.gsap-aqua-hero',
-        { y: 14, scale: 0.988 },
-        {
-          y: 0,
-          scale: 1,
-          duration: 0.46,
-          stagger: 0.055,
-          ease: 'power3.out',
+      const heroEls = root.querySelectorAll('.gsap-aqua-hero')
+      if (heroEls.length > 0) {
+        gsap.fromTo(
+          heroEls,
+          { y: 14, scale: 0.988 },
+          {
+            y: 0,
+            scale: 1,
+            duration: 0.46,
+            stagger: 0.055,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform',
+          }
+        )
+      }
+      const orbEls = root.querySelectorAll('.gsap-aqua-orb')
+      if (orbEls.length > 0) {
+        gsap.to(orbEls, {
+          y: 'random(-10, 10)',
+          x: 'random(-8, 8)',
+          duration: 7,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          stagger: 0.8,
           force3D: true,
-          clearProps: 'transform',
-        }
-      )
-      gsap.to('.gsap-aqua-orb', {
-        y: 'random(-10, 10)',
-        x: 'random(-8, 8)',
-        duration: 7,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        stagger: 0.8,
-        force3D: true,
-      })
+        })
+      }
     }, aquaRevealRef)
     return () => ctx.revert()
   }, [reduced, aquaRevealRef])
