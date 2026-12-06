@@ -4,6 +4,7 @@ const nextConfig = {
   compress: true,
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion', 'gsap'],
+    turbopackFileSystemCacheForDev: false,
   },
   images: {
     formats: ['image/avif', 'image/webp'],
