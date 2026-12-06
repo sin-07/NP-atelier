@@ -194,7 +194,7 @@ let cachedReviews: { data: CustomerReview[]; expiresAt: number } | null = null
 const SETTINGS_TTL_MS = 120 * 1000 // 2 minutes
 const DELIVERY_TTL_MS = 120 * 1000 // 2 minutes
 const PRODUCTS_TTL_MS = 0          // Always fetch live products across serverless instances
-const ORDERS_TTL_MS = 15 * 1000    // 15 seconds
+const ORDERS_TTL_MS = 0            // Always fetch live orders from MongoDB across instances
 const REVIEWS_TTL_MS = 30 * 1000   // 30 seconds
 
 export function invalidateAllCaches() {

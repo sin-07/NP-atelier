@@ -405,12 +405,6 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders))
-    }
-  }, [orders])
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
       window.localStorage.setItem(STORAGE_KEYS.coupons, JSON.stringify(availableCoupons))
     }
   }, [availableCoupons])
@@ -426,11 +420,12 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     }
   }, [user, isHydrated])
 
-  // Hydrate user session/cart from localStorage on client mount, then load live products from backend DB
+  // Hydrate user session/cart from localStorage on client mount, then load live products & orders from backend DB
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      // Clear any legacy static product cache so only live backend DB products render
+      // Clear any legacy static product/order caches so only live backend DB records render
       window.localStorage.removeItem(STORAGE_KEYS.products)
+      window.localStorage.removeItem(STORAGE_KEYS.orders)
 
       const storedBranding = safeReadStorage<BrandingSettings | null>(STORAGE_KEYS.branding, null)
       if (storedBranding && storedBranding.siteName) {
@@ -456,9 +451,6 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           window.localStorage.removeItem(STORAGE_KEYS.auth)
         }
       }
-
-      const storedOrders = safeReadStorage<any[] | null>(STORAGE_KEYS.orders, null)
-      if (storedOrders) setOrders(storedOrders)
 
       const storedCoupons = safeReadStorage<any>(STORAGE_KEYS.coupons, null)
       if (storedCoupons) setAvailableCoupons(storedCoupons)
@@ -538,7 +530,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     if (typeof window !== 'undefined') {
       const pathname = window.location.pathname
       if (pathname.includes('/admin') || pathname.includes('/profile')) {
-        fetch('/api/orders')
+        fetch(`/api/orders?t=${Date.now()}`, { cache: 'no-store' })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
             if (data?.success && Array.isArray(data?.orders)) {
@@ -1279,10 +1271,13 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     }
   }, [refreshProducts])
 
-  // Refresh products immediately on route change (e.g., navigating from /admin to /)
+  // Refresh products (and orders when entering admin/profile) immediately on route change
   useEffect(() => {
     refreshProducts(false)
-  }, [pathname, refreshProducts])
+    if (pathname?.includes('/admin') || pathname?.includes('/profile')) {
+      refreshOrders()
+    }
+  }, [pathname, refreshProducts, refreshOrders])
 
   const login = useCallback(
     (userData: {
