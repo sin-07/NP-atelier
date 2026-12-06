@@ -69,6 +69,7 @@ import { fallbackCraftImage } from '../../utils/fallbackImage'
 import AdminLoginForm from '../../components/AdminLoginForm'
 import { BrandTitle, NpMonogramSvg } from '../../components/BrandTypography'
 import AdminGoogleReviewsPanel from '../../components/AdminGoogleReviewsPanel'
+import AtelierSelect from '../../components/AtelierSelect'
 import type { CustomerReview } from '../../lib/serverDb'
 
 export default function AdminPage() {
@@ -1614,20 +1615,25 @@ export default function AdminPage() {
 
               <div className="flex items-center gap-2 sm:gap-3">
                 {/* Category Filter (Strictly scoped to active section) */}
-                <select
+                <AtelierSelect
                   value={productCategory}
-                  onChange={(e) => setProductCategory(e.target.value)}
-                  className="h-10 w-full sm:w-auto rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-bold text-[#141210] outline-none shadow-xs"
-                >
-                  <option value="All">
-                    All {adminWorld === 'aquarium' ? 'Aquatic' : 'Craft'} Categories
-                  </option>
-                  {(adminWorld === 'aquarium' ? allAquariumCategories : allCraftCategories).map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setProductCategory(val)}
+                  size="sm"
+                  searchable={(adminWorld === 'aquarium' ? allAquariumCategories : allCraftCategories).length > 6}
+                  searchPlaceholder="Search category..."
+                  ariaLabel="Filter products by category"
+                  className="w-full sm:w-auto min-w-[180px]"
+                  options={[
+                    {
+                      value: 'All',
+                      label: `All ${adminWorld === 'aquarium' ? 'Aquatic' : 'Craft'} Categories`,
+                    },
+                    ...(adminWorld === 'aquarium' ? allAquariumCategories : allCraftCategories).map((c) => ({
+                      value: c,
+                      label: c,
+                    })),
+                  ]}
+                />
               </div>
             </div>
 
@@ -2093,18 +2099,21 @@ export default function AdminPage() {
                           <label className="block text-xs font-bold text-[#141210] mb-1.5">
                             Store Primary Currency
                           </label>
-                          <select
+                          <AtelierSelect
                             value={brandingForm.currency || '₹'}
-                            onChange={(e) => setBrandingForm({ ...brandingForm, currency: e.target.value })}
-                            className="h-11 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3.5 text-xs sm:text-sm font-bold text-[#141210] outline-none focus:border-[#8C6834] shadow-xs cursor-pointer"
-                          >
-                            <option value="₹">₹ INR — Indian Rupee (Default)</option>
-                            <option value="$">$ USD — US Dollar</option>
-                            <option value="€">€ EUR — Euro</option>
-                            <option value="£">£ GBP — British Pound</option>
-                            <option value="AED">AED — United Arab Emirates Dirham</option>
-                            <option value="¥">¥ JPY — Japanese Yen</option>
-                          </select>
+                            onChange={(val) => setBrandingForm({ ...brandingForm, currency: val })}
+                            size="md"
+                            ariaLabel="Store primary currency"
+                            className="w-full"
+                            options={[
+                              { value: '₹', label: '₹ INR — Indian Rupee (Default)' },
+                              { value: '$', label: '$ USD — US Dollar' },
+                              { value: '€', label: '€ EUR — Euro' },
+                              { value: '£', label: '£ GBP — British Pound' },
+                              { value: 'AED', label: 'AED — United Arab Emirates Dirham' },
+                              { value: '¥', label: '¥ JPY — Japanese Yen' },
+                            ]}
+                          />
                           <p className="mt-1 text-[11px] text-[#5C4D3C]">
                             Applied automatically across all prices, cart summaries, and customer invoices.
                           </p>
@@ -3284,20 +3293,23 @@ export default function AdminPage() {
 
                         {/* Status Select & Action Button */}
                         <div className="flex items-center gap-2 pt-1 border-t border-[rgba(122,91,50,0.14)]">
-                          <div className="flex-1">
-                            <select
+                          <div className="flex-1 min-w-0">
+                            <AtelierSelect
                               value={order.status}
-                              onChange={(e) => updateOrderStatus(order.orderId, e.target.value)}
-                              className="h-8 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-2 text-[11px] font-bold text-[#141210] outline-none shadow-xs truncate"
-                            >
-                              <option value="Pending Confirmation">Pending Confirmation</option>
-                              <option value="Order Confirmed">Order Confirmed</option>
-                              <option value="Aquatic Packing & Oxygenation">Aquatic Packing</option>
-                              <option value="Handcrafting & Packing">Craft Packing</option>
-                              <option value="Shipped (Express Courier)">Shipped</option>
-                              <option value="Delivered">Delivered</option>
-                              <option value="Cancelled">Cancelled</option>
-                            </select>
+                              onChange={(val) => updateOrderStatus(order.orderId, val)}
+                              size="xs"
+                              ariaLabel={`Update status for order ${order.orderId}`}
+                              className="w-full"
+                              options={[
+                                { value: 'Pending Confirmation', label: 'Pending Confirmation' },
+                                { value: 'Order Confirmed', label: 'Order Confirmed' },
+                                { value: 'Aquatic Packing & Oxygenation', label: 'Aquatic Packing' },
+                                { value: 'Handcrafting & Packing', label: 'Craft Packing' },
+                                { value: 'Shipped (Express Courier)', label: 'Shipped' },
+                                { value: 'Delivered', label: 'Delivered' },
+                                { value: 'Cancelled', label: 'Cancelled' },
+                              ]}
+                            />
                           </div>
                           {order.status === 'Pending Confirmation' && (
                             <button
@@ -3383,19 +3395,22 @@ export default function AdminPage() {
                             </td>
                             <td className="p-4 text-sm font-extrabold text-[#7A5B32]">₹{order.total?.toFixed(0)}</td>
                             <td className="p-4">
-                              <select
+                              <AtelierSelect
                                 value={order.status}
-                                onChange={(e) => updateOrderStatus(order.orderId, e.target.value)}
-                                className="rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-2.5 py-1 text-xs font-bold text-[#141210] outline-none shadow-sm"
-                              >
-                                <option value="Pending Confirmation">Pending Confirmation</option>
-                                <option value="Order Confirmed">Order Confirmed</option>
-                                <option value="Aquatic Packing & Oxygenation">Aquatic Packing & Oxygenation</option>
-                                <option value="Handcrafting & Packing">Handcrafting & Packing</option>
-                                <option value="Shipped (Express Courier)">Shipped (Express Courier)</option>
-                                <option value="Delivered">Delivered</option>
-                                <option value="Cancelled">Cancelled</option>
-                              </select>
+                                onChange={(val) => updateOrderStatus(order.orderId, val)}
+                                size="xs"
+                                ariaLabel={`Update status for order ${order.orderId}`}
+                                className="min-w-[185px]"
+                                options={[
+                                  'Pending Confirmation',
+                                  'Order Confirmed',
+                                  'Aquatic Packing & Oxygenation',
+                                  'Handcrafting & Packing',
+                                  'Shipped (Express Courier)',
+                                  'Delivered',
+                                  'Cancelled',
+                                ]}
+                              />
                             </td>
                             <td className="p-4 text-right">
                               <div className="inline-flex items-center justify-end gap-1.5">
@@ -3456,15 +3471,18 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-[#141210]">Discount Type</label>
-                    <select
+                    <AtelierSelect
                       value={newCoupon.type}
-                      onChange={(e) => setNewCoupon({ ...newCoupon, type: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-bold text-[#141210] outline-none shadow-sm"
-                    >
-                      <option value="percent">Percentage (%)</option>
-                      <option value="fixed">Fixed Amount (₹)</option>
-                      <option value="shipping">Free Shipping</option>
-                    </select>
+                      onChange={(val) => setNewCoupon({ ...newCoupon, type: val })}
+                      size="sm"
+                      ariaLabel="Coupon discount type"
+                      className="w-full"
+                      options={[
+                        { value: 'percent', label: 'Percentage (%)' },
+                        { value: 'fixed', label: 'Fixed Amount (₹)' },
+                        { value: 'shipping', label: 'Free Shipping' },
+                      ]}
+                    />
                   </div>
 
                   <div>
@@ -4025,27 +4043,26 @@ export default function AdminPage() {
                     <label className="mb-1 block text-[11px] font-bold text-[#141210]">
                       Selected Category Dropdown
                     </label>
-                    <select
+                    <AtelierSelect
                       value={productForm.category}
-                      onChange={(e) => {
-                        if (e.target.value === '__NEW_CUSTOM_CATEGORY__') {
+                      onChange={(val) => {
+                        if (val === '__NEW_CUSTOM_CATEGORY__') {
                           setIsCustomCategory(true)
                           setCustomCategoryInput('')
                         } else {
-                          setProductForm({ ...productForm, category: e.target.value })
+                          setProductForm({ ...productForm, category: val })
                         }
                       }}
-                      className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-bold text-[#141210] outline-none shadow-sm"
-                    >
-                      {activeDepartmentCategories.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                      <option value="__NEW_CUSTOM_CATEGORY__">
-                        + Create a New Custom Category...
-                      </option>
-                    </select>
+                      size="sm"
+                      searchable={activeDepartmentCategories.length > 6}
+                      searchPlaceholder="Search category..."
+                      ariaLabel="Product category"
+                      className="w-full"
+                      options={[
+                        ...activeDepartmentCategories.map((c) => ({ value: c, label: c })),
+                        { value: '__NEW_CUSTOM_CATEGORY__', label: '+ Create a New Custom Category...' },
+                      ]}
+                    />
                   </div>
                 )}
 
@@ -4137,44 +4154,44 @@ export default function AdminPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
                     <div>
                       <label className="block text-[11px] font-bold text-cyan-900 mb-1">Water Type</label>
-                      <select
+                      <AtelierSelect
                         value={productForm.aquaticSpecs?.waterType || 'Freshwater'}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setProductForm({
                             ...productForm,
                             aquaticSpecs: {
                               ...productForm.aquaticSpecs,
-                              waterType: e.target.value as any,
+                              waterType: val as any,
                             },
                           })
                         }
-                        className="h-9 w-full rounded-lg border border-cyan-700/35 bg-[#FCF9F4] px-2.5 text-xs text-[#141210] focus:border-cyan-700 outline-none"
-                      >
-                        <option value="Freshwater">Freshwater</option>
-                        <option value="Saltwater / Marine">Saltwater / Marine</option>
-                        <option value="Brackish">Brackish</option>
-                      </select>
+                        theme="cyan"
+                        size="sm"
+                        ariaLabel="Water Type"
+                        className="w-full h-9 rounded-lg"
+                        options={['Freshwater', 'Saltwater / Marine', 'Brackish']}
+                      />
                     </div>
 
                     <div>
                       <label className="block text-[11px] font-bold text-cyan-900 mb-1">Care Level</label>
-                      <select
+                      <AtelierSelect
                         value={productForm.aquaticSpecs?.careLevel || 'Easy'}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setProductForm({
                             ...productForm,
                             aquaticSpecs: {
                               ...productForm.aquaticSpecs,
-                              careLevel: e.target.value as any,
+                              careLevel: val as any,
                             },
                           })
                         }
-                        className="h-9 w-full rounded-lg border border-cyan-700/35 bg-[#FCF9F4] px-2.5 text-xs text-[#141210] focus:border-cyan-700 outline-none"
-                      >
-                        <option value="Easy">Easy</option>
-                        <option value="Moderate">Moderate</option>
-                        <option value="Expert">Expert</option>
-                      </select>
+                        theme="cyan"
+                        size="sm"
+                        ariaLabel="Care Level"
+                        className="w-full h-9 rounded-lg"
+                        options={['Easy', 'Moderate', 'Expert']}
+                      />
                     </div>
 
                     <div>

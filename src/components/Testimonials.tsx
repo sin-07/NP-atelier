@@ -22,6 +22,7 @@ import {
   withDefaultGoogleReviews,
 } from '../lib/googleReviews'
 import { useGsapReveal } from '../hooks/useGsapReveal'
+import AtelierSelect from './AtelierSelect'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 
 interface WebsiteCustomerReview {
@@ -661,18 +662,19 @@ export default function Testimonials() {
                     <label className="block text-xs font-bold text-[#141210] mb-1">
                       Product (Optional)
                     </label>
-                    <select
+                    <AtelierSelect
                       value={reviewForm.productName}
-                      onChange={(e) => setReviewForm({ ...reviewForm, productName: e.target.value })}
-                      className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs text-[#141210] outline-none focus:border-[#8C6834]"
-                    >
-                      <option value="">General Store Experience</option>
-                      {products.map((p) => (
-                        <option key={p.id} value={p.title}>
-                          {p.title}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setReviewForm({ ...reviewForm, productName: val })}
+                      size="sm"
+                      searchable={products.length > 6}
+                      searchPlaceholder="Search product..."
+                      ariaLabel="Select product"
+                      className="w-full"
+                      options={[
+                        { value: '', label: 'General Store Experience' },
+                        ...products.map((p) => ({ value: p.title, label: p.title })),
+                      ]}
+                    />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-[#141210] mb-1">

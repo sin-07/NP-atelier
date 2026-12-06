@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { WhatsAppIcon } from './Icons'
 import FullscreenPhotoLightbox from './FullscreenPhotoLightbox'
+import AtelierSelect from './AtelierSelect'
 import { useUIModals } from '../context/UIModalContext'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
@@ -494,15 +495,20 @@ export default function ProductQuickViewModal() {
                                 placeholder="Your Name"
                                 className="h-8 flex-1 rounded-lg border border-[#6D5738]/30 bg-[#FCF9F4] px-2.5 text-xs text-[#141210] placeholder:text-[#5C4D3C]/50 outline-none focus:border-[#B68D52]"
                               />
-                              <select
-                                value={reviewRating}
-                                onChange={(e) => setReviewRating(Number(e.target.value))}
-                                className="h-8 rounded-lg border border-[#6D5738]/30 bg-[#FCF9F4] px-2 text-xs text-[#141210] outline-none focus:border-[#B68D52]"
-                              >
-                                <option value={5}>5 Stars (Excellent)</option>
-                                <option value={4}>4 Stars (Very Good)</option>
-                                <option value={3}>3 Stars (Average)</option>
-                              </select>
+                              <AtelierSelect
+                                value={String(reviewRating)}
+                                onChange={(val) => setReviewRating(Number(val))}
+                                size="xs"
+                                ariaLabel="Review rating"
+                                className="min-w-[148px] bg-[#FCF9F4]"
+                                options={[
+                                  { value: '5', label: '5 Stars (Excellent)' },
+                                  { value: '4', label: '4 Stars (Very Good)' },
+                                  { value: '3', label: '3 Stars (Average)' },
+                                  { value: '2', label: '2 Stars (Fair)' },
+                                  { value: '1', label: '1 Star (Needs Work)' },
+                                ]}
+                              />
                             </div>
                             <input
                               value={reviewComment}

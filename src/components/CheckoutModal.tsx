@@ -21,6 +21,8 @@ import {
   X,
 } from 'lucide-react'
 import { useMarketplace } from '../context/MarketplaceContext'
+import AtelierSelect from './AtelierSelect'
+import { INDIAN_STATES_AND_UTS } from '../data/indianStates'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackCraftImage } from '../utils/fallbackImage'
 import { lookupPincode } from '../utils/pincodeLookup'
@@ -672,12 +674,17 @@ export default function CheckoutModal() {
                             </div>
                             <div>
                               <label className={`mb-1 block text-xs font-bold ${wt.title}`}>State / Union Territory</label>
-                              <input
-                                required
+                              <AtelierSelect
                                 value={formData.state}
-                                onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                                placeholder="e.g. Karnataka"
-                                className={`h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition font-medium ${wt.input}`}
+                                onChange={(val) => setFormData({ ...formData, state: val })}
+                                options={INDIAN_STATES_AND_UTS}
+                                placeholder="Select State / UT"
+                                theme={isAquaticTheme ? 'aquarium' : 'craft'}
+                                size="md"
+                                searchable
+                                searchPlaceholder="Search Indian state..."
+                                ariaLabel="State or Union Territory"
+                                className="w-full"
                               />
                             </div>
                             <div className="sm:col-span-2">

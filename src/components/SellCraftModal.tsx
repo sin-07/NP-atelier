@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
+import AtelierSelect from './AtelierSelect'
 import { categories } from '../data/products'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 import { getWorldModalTheme } from '../utils/worldTheme'
@@ -430,25 +431,17 @@ export default function SellCraftModal() {
 
                   <div>
                     <label className={`mb-1 block text-xs font-bold ${wt.title}`}>Category</label>
-                    <select
+                    <AtelierSelect
                       value={formState.category}
-                      onChange={(e) => setFormState({ ...formState, category: e.target.value })}
-                      className={`h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition font-medium ${wt.input}`}
-                    >
-                      {categories.map((c) => (
-                        <option
-                          key={c}
-                          value={c}
-                          className={
-                            isAquaticTheme
-                              ? 'bg-white text-[#0A2540]'
-                              : 'bg-[#FCF9F4] text-[#141210]'
-                          }
-                        >
-                          {c}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setFormState({ ...formState, category: val })}
+                      options={categories}
+                      theme={isAquaticTheme ? 'aquarium' : 'craft'}
+                      size="md"
+                      searchable={categories.length > 8}
+                      searchPlaceholder="Search category..."
+                      ariaLabel="Craft category"
+                      className="w-full"
+                    />
                   </div>
                 </div>
 

@@ -21,6 +21,7 @@ import {
   Product,
 } from '../data/products'
 import { useGsapReveal, useGsapStagger } from '../hooks/useGsapReveal'
+import AtelierSelect from './AtelierSelect'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackCraftImage } from '../utils/fallbackImage'
@@ -388,24 +389,37 @@ export default function HandmadeGallery() {
                 )}
               </div>
 
-              {/* Control Actions: Sort, Grid Mode & Reset */}
+              {/* Control Actions: Category, Sort, Grid Mode & Reset */}
               <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+                {/* Category Dropdown */}
+                {categoryPills.length > 1 && (
+                  <AtelierSelect
+                    value={activeCategory === 'All' ? 'All Crafts' : activeCategory}
+                    onChange={(val) => setActiveCategory(val)}
+                    options={categoryPills}
+                    searchable={categoryPills.length > 7}
+                    searchPlaceholder="Filter category..."
+                    size="sm"
+                    ariaLabel="Filter by craft category"
+                    className="rounded-2xl min-w-[140px]"
+                  />
+                )}
+
                 {/* Sort Selector */}
-                <div className="relative flex items-center rounded-2xl border border-[#6D5738]/25 bg-[#F5F0E8] px-3 py-2 text-xs font-bold text-[#141210] shadow-xs hover:border-[#B68D52] transition">
-                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#7A5B32] mr-2 shrink-0" />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => {
-                      setSortBy(e.target.value)
-                    }}
-                    className="bg-transparent font-bold text-[#141210] outline-none cursor-pointer pr-4 text-xs [&>option]:bg-[#FCF9F4] [&>option]:text-[#141210]"
-                  >
-                    <option value="featured">Featured Drops</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="rating">Highest Rated</option>
-                  </select>
-                </div>
+                <AtelierSelect
+                  value={sortBy}
+                  onChange={(val) => setSortBy(val)}
+                  icon={<SlidersHorizontal className="h-3.5 w-3.5 text-[#7A5B32]" />}
+                  size="sm"
+                  ariaLabel="Sort products"
+                  className="rounded-2xl min-w-[165px]"
+                  options={[
+                    { value: 'featured', label: 'Featured Drops' },
+                    { value: 'price-asc', label: 'Price: Low to High' },
+                    { value: 'price-desc', label: 'Price: High to Low' },
+                    { value: 'rating', label: 'Highest Rated' },
+                  ]}
+                />
 
                 {/* Layout Density Switcher */}
                 <div className="flex items-center rounded-2xl border border-[#6D5738]/25 bg-[#F5F0E8] p-1 shadow-xs">

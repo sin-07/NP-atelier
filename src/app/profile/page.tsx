@@ -38,6 +38,8 @@ import { lookupPincode } from '../../utils/pincodeLookup'
 import { getSavedShippingAddress, saveShippingAddress } from '../../utils/addressStorage'
 import ToastContainer from '../../components/ToastContainer'
 import { BrandTitle } from '../../components/BrandTypography'
+import AtelierSelect from '../../components/AtelierSelect'
+import { INDIAN_STATES_AND_UTS } from '../../data/indianStates'
 
 function ProfileContent() {
   const router = useRouter()
@@ -505,12 +507,16 @@ function ProfileContent() {
 
                   <div>
                     <label className="mb-1 block text-xs font-bold text-[#141210]">State / Region</label>
-                    <input
-                      type="text"
+                    <AtelierSelect
                       value={formState.state}
-                      onChange={(e) => setFormState({ ...formState, state: e.target.value })}
-                      placeholder="State"
-                      className="h-11 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3.5 text-sm font-medium text-[#141210] placeholder-[#5C4D3C]/55 focus:border-[#8C6834] outline-none transition"
+                      onChange={(val) => setFormState({ ...formState, state: val })}
+                      options={INDIAN_STATES_AND_UTS}
+                      placeholder="Select State"
+                      size="md"
+                      searchable
+                      searchPlaceholder="Search state..."
+                      ariaLabel="State or Region"
+                      className="w-full"
                     />
                   </div>
                 </div>

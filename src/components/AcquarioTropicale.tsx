@@ -31,6 +31,7 @@ import { fallbackAquariumImage } from '../utils/fallbackImage'
 import { AQUATIC_CONTACT_EMAIL } from '../utils/worldTheme'
 import { useGsapReveal, useGsapStagger } from '../hooks/useGsapReveal'
 import useReducedMotion from '../hooks/useReducedMotion'
+import AtelierSelect from './AtelierSelect'
 
 const AQUARIUM_BADGE_FILTERS = [
   'All',
@@ -688,21 +689,42 @@ export default function AcquarioTropicale() {
               />
             </div>
 
-            <div className="flex items-center gap-3 justify-between sm:justify-end">
+            <div className="flex flex-wrap items-center gap-2.5 justify-between sm:justify-end">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-300/80 px-3 py-1.5 text-xs font-bold text-emerald-800">
                 <Waves className="h-3.5 w-3.5 text-emerald-600" />
                 <span>{filteredProducts.length} Specimens</span>
               </span>
-              <select
+              {aquaticCategoryPills.length > 1 && (
+                <AtelierSelect
+                  value={activeCategory}
+                  onChange={(val) => setActiveCategory(val)}
+                  options={aquaticCategoryPills.map((c) => ({
+                    value: c,
+                    label: c === 'All' ? 'All Divisions' : c,
+                  }))}
+                  theme="aquarium"
+                  size="sm"
+                  searchable={aquaticCategoryPills.length > 7}
+                  searchPlaceholder="Filter division..."
+                  ariaLabel="Filter by aquatic division"
+                  className="min-w-[145px]"
+                />
+              )}
+              <AtelierSelect
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="rounded-xl border border-sky-300/70 bg-[#F4FAFE] px-3 py-2 text-xs font-bold text-[#0A2540] outline-none focus:border-emerald-500 cursor-pointer [&>option]:bg-white [&>option]:text-[#0A2540]"
-              >
-                <option value="featured">Featured Specimens</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Top Rated</option>
-              </select>
+                onChange={(val) => setSortBy(val)}
+                icon={<SlidersHorizontal className="h-3.5 w-3.5 text-[#0369A1]" />}
+                theme="aquarium"
+                size="sm"
+                ariaLabel="Sort aquatic specimens"
+                className="min-w-[175px]"
+                options={[
+                  { value: 'featured', label: 'Featured Specimens' },
+                  { value: 'price-asc', label: 'Price: Low to High' },
+                  { value: 'price-desc', label: 'Price: High to Low' },
+                  { value: 'rating', label: 'Top Rated' },
+                ]}
+              />
             </div>
           </div>
 
