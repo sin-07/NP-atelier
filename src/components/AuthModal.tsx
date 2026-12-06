@@ -317,7 +317,7 @@ export default function AuthModal() {
               setIsCheckoutOpen(true)
             }, 150)
           } else {
-            router.push('/profile')
+            router.push('/')
           }
         },
       })
