@@ -9,8 +9,10 @@ import {
   KeyRound,
   Loader2,
   LogIn,
+  Mail,
   MapPin,
   Phone,
+  ShieldCheck,
   Sparkles,
   UserPlus,
   X,
@@ -36,12 +38,21 @@ export default function AuthModal() {
   } = useMarketplace()
   const wt = getWorldModalTheme(isAquaticTheme)
   const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [registerStep, setRegisterStep] = useState<'form' | 'otp'>('form')
+  const [otpCode, setOtpCode] = useState('')
+  const [isSendingOtp, setIsSendingOtp] = useState(false)
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false)
+  const [isSigningIn, setIsSigningIn] = useState(false)
+  const [credentialsSentEmail, setCredentialsSentEmail] = useState<string | null>(null)
   const [isLocatingPin, setIsLocatingPin] = useState(false)
   const [pinStatus, setPinStatus] = useState<string | null>(null)
 
   useEffect(() => {
     if (isAuthOpen) {
       setMode('login')
+      setRegisterStep('form')
+      setOtpCode('')
+      setCredentialsSentEmail(null)
       const prevOverflow = document.body.style.overflow
       document.body.style.overflow = 'hidden'
       return () => {
@@ -113,29 +124,80 @@ export default function AuthModal() {
     }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSendOtp = async () => {
+    const cleanEmail = (formState.email || '').trim().toLowerCase()
+    if (!formState.name.trim() || !cleanEmail.includes('@')) {
+      showToast({
+        title: 'Details Required',
+        message: 'Please enter your full name and valid email address.',
+        type: 'error',
+      })
+      return
+    }
+
+    setIsSendingOtp(true)
+    try {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formState.name.trim(),
+          email: cleanEmail,
+          phone: formState.phone.trim(),
+          address: formState.address.trim(),
+          pincode: formState.pincode.trim(),
+          city: formState.city.trim(),
+          state: formState.state.trim(),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Could not send verification OTP.')
+      }
+
+      setRegisterStep('otp')
+      setOtpCode('')
+      showToast({
+        title: 'OTP Sent to Email',
+        message: `6-digit verification code sent to ${cleanEmail}.`,
+        type: 'success',
+      })
+    } catch (err: any) {
+      showToast({
+        title: 'OTP Failed',
+        message: err?.message || 'Could not send OTP. Please try again.',
+        type: 'error',
+      })
+    } finally {
+      setIsSendingOtp(false)
+    }
+  }
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isVerifyingOtp) return
 
     const cleanEmail = (formState.email || '').trim().toLowerCase()
+    const cleanOtp = otpCode.replace(/[^0-9]/g, '').trim()
+    if (cleanOtp.length !== 6) {
+      showToast({
+        title: 'Invalid OTP',
+        message: 'Please enter the 6-digit OTP sent to your email.',
+        type: 'error',
+      })
+      return
+    }
 
-    if (mode === 'register') {
-      // Save registered profile & shipping address locally without logging in directly
-      if (typeof window !== 'undefined' && cleanEmail) {
-        try {
-          const raw = window.localStorage.getItem('ateliernp-registered-users')
-          const usersMap = raw ? JSON.parse(raw) : {}
-          usersMap[cleanEmail] = {
-            name: formState.name.trim(),
-            email: cleanEmail,
-            password: formState.password,
-            phone: formState.phone.trim(),
-            address: formState.address.trim(),
-            pincode: formState.pincode.trim(),
-            city: formState.city.trim(),
-            state: formState.state.trim(),
-          }
-          window.localStorage.setItem('ateliernp-registered-users', JSON.stringify(usersMap))
-        } catch {}
+    setIsVerifyingOtp(true)
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, otp: cleanOtp }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'OTP verification failed.')
       }
 
       if (formState.address || formState.phone || formState.name) {
@@ -150,62 +212,124 @@ export default function AuthModal() {
         })
       }
 
-      setFormState((prev) => ({ ...prev, password: '' }))
+      setRegisterStep('form')
+      setOtpCode('')
+      setFormState((prev) => ({ ...prev, email: cleanEmail, password: '' }))
+      setCredentialsSentEmail(cleanEmail)
       setMode('login')
       showToast({
-        title: 'Account Created Successfully',
-        message: 'Please sign in with your email and password to continue.',
+        title: 'Email Verified & Account Created',
+        message: `Login ID & Password sent to ${cleanEmail}. Sign in to continue.`,
         type: 'success',
       })
+    } catch (err: any) {
+      showToast({
+        title: 'Verification Failed',
+        message: err?.message || 'Invalid or expired OTP.',
+        type: 'error',
+      })
+    } finally {
+      setIsVerifyingOtp(false)
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (mode === 'register') {
+      if (registerStep === 'otp') {
+        await handleVerifyOtp(e)
+      } else {
+        await handleSendOtp()
+      }
       return
     }
 
-    // Mode: 'login' -> Merge any previously registered details for this email
-    let loginPayload = { ...formState, email: cleanEmail }
-    if (typeof window !== 'undefined' && cleanEmail) {
-      try {
-        const raw = window.localStorage.getItem('ateliernp-registered-users')
-        const usersMap = raw ? JSON.parse(raw) : {}
-        const registered = usersMap[cleanEmail]
-        if (registered) {
-          if (registered.password && formState.password && registered.password !== formState.password) {
-            showToast({
-              title: 'Incorrect Password',
-              message: 'Please enter the password you used during registration.',
-              type: 'error',
-            })
-            return
-          }
-          loginPayload = {
-            ...loginPayload,
-            name: registered.name || loginPayload.name,
-            phone: registered.phone || loginPayload.phone,
-            address: registered.address || loginPayload.address,
-            pincode: registered.pincode || loginPayload.pincode,
-            city: registered.city || loginPayload.city,
-            state: registered.state || loginPayload.state,
-          }
-        }
-      } catch {}
-    }
+    // Mode: 'login' -> Verify against MongoDB users API first
+    if (isSigningIn) return
+    const cleanEmail = (formState.email || '').trim().toLowerCase()
+    setIsSigningIn(true)
 
-    setIsAuthOpen(false)
-    triggerGlobalLoader({
-      mode: 'signin',
-      title: 'Authorizing Patron Access',
-      subtitle: 'Curated Artisan Marketplace & Living Waters',
-      durationMs: 1150,
-      onComplete: () => {
-        login(loginPayload)
-        if (cartItems && cartItems.length > 0) {
-          setTimeout(() => {
-            setIsCheckoutOpen(true)
-          }, 150)
-        } else {
-          router.push('/profile')
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleanEmail,
+          password: formState.password,
+        }),
+      })
+      const data = await res.json()
+
+      let loginPayload: any = null
+
+      if (res.ok && data?.success && data?.user) {
+        loginPayload = data.user
+      } else if (res.status === 404) {
+        // Graceful fallback for any legacy local-only registration
+        let legacyFound = false
+        if (typeof window !== 'undefined' && cleanEmail) {
+          try {
+            const raw = window.localStorage.getItem('ateliernp-registered-users')
+            const usersMap = raw ? JSON.parse(raw) : {}
+            const registered = usersMap[cleanEmail]
+            if (registered) {
+              legacyFound = true
+              if (registered.password && registered.password !== formState.password) {
+                showToast({
+                  title: 'Incorrect Password',
+                  message: 'Please enter the password you used during registration.',
+                  type: 'error',
+                })
+                return
+              }
+              loginPayload = { ...formState, ...registered, email: cleanEmail }
+            }
+          } catch {}
         }
-      },
-    })
+        if (!legacyFound) {
+          showToast({
+            title: 'Account Not Found',
+            message: data?.error || 'Please create an account first.',
+            type: 'error',
+          })
+          return
+        }
+      } else {
+        showToast({
+          title: 'Sign In Failed',
+          message: data?.error || 'Incorrect email or password.',
+          type: 'error',
+        })
+        return
+      }
+
+      setIsAuthOpen(false)
+      triggerGlobalLoader({
+        mode: 'signin',
+        title: 'Authorizing Patron Access',
+        subtitle: 'Curated Artisan Marketplace & Living Waters',
+        durationMs: 1150,
+        onComplete: () => {
+          login(loginPayload)
+          if (cartItems && cartItems.length > 0) {
+            setTimeout(() => {
+              setIsCheckoutOpen(true)
+            }, 150)
+          } else {
+            router.push('/profile')
+          }
+        },
+      })
+    } catch {
+      showToast({
+        title: 'Sign In Error',
+        message: 'Could not reach authentication server. Please try again.',
+        type: 'error',
+      })
+    } finally {
+      setIsSigningIn(false)
+    }
   }
 
   useEffect(() => {
@@ -279,7 +403,10 @@ export default function AuthModal() {
               >
                 <button
                   type="button"
-                  onClick={() => setMode('login')}
+                  onClick={() => {
+                    setMode('login')
+                    setRegisterStep('form')
+                  }}
                   className={`flex-1 rounded-full py-2 text-xs font-bold transition cursor-pointer ${
                     mode === 'login'
                       ? isAquaticTheme
@@ -294,7 +421,11 @@ export default function AuthModal() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setMode('register')}
+                  onClick={() => {
+                    setMode('register')
+                    setRegisterStep('form')
+                    setCredentialsSentEmail(null)
+                  }}
                   className={`flex-1 rounded-full py-2 text-xs font-bold transition cursor-pointer ${
                     mode === 'register'
                       ? isAquaticTheme
@@ -311,8 +442,92 @@ export default function AuthModal() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 p-6 sm:p-8">
-              {/* Mode: Register Fields (Address, PIN code, City, State, Phone) */}
-              {mode === 'register' && (
+              {/* Credentials Sent Confirmation Banner */}
+              {mode === 'login' && credentialsSentEmail && (
+                <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-900 flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">Email Verified &amp; Credentials Sent!</p>
+                    <p className="text-[11px] text-emerald-800 mt-0.5">
+                      Your Login ID &amp; Password have been emailed to <strong>{credentialsSentEmail}</strong>. Enter your password below to sign in.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Mode: Register Step 2 -> 6-Digit Email OTP Verification */}
+              {mode === 'register' && registerStep === 'otp' ? (
+                <div className="space-y-4">
+                  <div className={`rounded-2xl border p-4 text-center space-y-2 ${isAquaticTheme ? 'border-sky-200 bg-[#F0F7FC]' : 'border-[#6D5738]/20 bg-[#F5F0E8]'}`}>
+                    <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                      <Mail className="h-5 w-5" />
+                    </div>
+                    <h4 className={`font-tagline text-lg font-bold ${wt.title}`}>
+                      Verify Your Email Address
+                    </h4>
+                    <p className={`text-xs ${wt.muted}`}>
+                      We sent a 6-digit OTP to <strong className={wt.title}>{formState.email}</strong>. Enter it below to receive your Login ID &amp; Password via email.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className={`mb-1.5 block text-xs font-bold text-center ${wt.title}`}>
+                      Enter 6-Digit Verification OTP
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      required
+                      autoFocus
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                      placeholder="••••••"
+                      className={`h-13 w-full rounded-xl border px-4 text-center text-xl font-extrabold font-mono tracking-[0.55em] outline-none transition ${wt.input}`}
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isVerifyingOtp || otpCode.length !== 6}
+                    className="btn-primary w-full py-3.5 text-xs justify-center font-bold tracking-wide cursor-pointer inline-flex items-center gap-2 disabled:opacity-60"
+                  >
+                    {isVerifyingOtp ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Verifying OTP &amp; Sending Password...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>Verify OTP &amp; Create Account</span>
+                      </>
+                    )}
+                  </button>
+
+                  <div className="flex items-center justify-between text-xs pt-1">
+                    <button
+                      type="button"
+                      disabled={isVerifyingOtp}
+                      onClick={() => setRegisterStep('form')}
+                      className={`font-bold hover:underline cursor-pointer ${wt.muted}`}
+                    >
+                      ← Edit Details
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSendingOtp || isVerifyingOtp}
+                      onClick={handleSendOtp}
+                      className={`font-bold hover:underline cursor-pointer ${wt.accentText}`}
+                    >
+                      {isSendingOtp ? 'Sending...' : 'Resend OTP'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Mode: Register Fields (Address, PIN code, City, State, Phone) */}
+                  {mode === 'register' && (
                 <>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
@@ -438,7 +653,7 @@ export default function AuthModal() {
                 </>
               )}
 
-              {/* Common Fields: Email & Password */}
+              {/* Common Email Field */}
               <div>
                 <label className={`mb-1 block text-xs font-bold ${wt.title}`}>Email Address</label>
                 <input
@@ -451,27 +666,48 @@ export default function AuthModal() {
                 />
               </div>
 
-              <div>
-                <label className={`mb-1 block text-xs font-bold ${wt.title}`}>Password</label>
-                <input
-                  type="password"
-                  required
-                  value={formState.password}
-                  onChange={(e) => setFormState({ ...formState, password: e.target.value })}
-                  placeholder="Enter your password"
-                  className={`h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition font-medium ${wt.input}`}
-                />
-              </div>
+              {mode === 'login' ? (
+                <div>
+                  <label className={`mb-1 block text-xs font-bold ${wt.title}`}>Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={formState.password}
+                    onChange={(e) => setFormState({ ...formState, password: e.target.value })}
+                    placeholder="Enter password sent to your email"
+                    className={`h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition font-medium ${wt.input}`}
+                  />
+                </div>
+              ) : (
+                <div className={`rounded-xl border p-3 text-[11px] flex items-start gap-2 ${isAquaticTheme ? 'border-sky-200 bg-[#F0F7FC] text-[#2C5270]' : 'border-[#6D5738]/20 bg-[#F5F0E8] text-[#5C4D3C]'}`}>
+                  <KeyRound className={`h-4 w-4 shrink-0 mt-0.5 ${wt.accentText}`} />
+                  <span>
+                    We&apos;ll send a <strong>6-digit OTP</strong> to verify your email, and then email your <strong>Login ID &amp; Password</strong> directly to your inbox.
+                  </span>
+                </div>
+              )}
 
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="btn-primary w-full py-3.5 text-xs justify-center font-bold tracking-wide cursor-pointer"
+                  disabled={isSendingOtp || isSigningIn}
+                  className="btn-primary w-full py-3.5 text-xs justify-center font-bold tracking-wide cursor-pointer inline-flex items-center gap-2 disabled:opacity-70"
                 >
-                  {mode === 'login' ? <LogIn className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-                  <span>{mode === 'login' ? 'Sign In to Account' : 'Create Artisan Account with Address'}</span>
+                  {isSendingOtp || isSigningIn ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>{mode === 'login' ? 'Signing In...' : 'Sending Verification OTP...'}</span>
+                    </>
+                  ) : (
+                    <>
+                      {mode === 'login' ? <LogIn className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+                      <span>{mode === 'login' ? 'Sign In to Account' : 'Send Verification OTP'}</span>
+                    </>
+                  )}
                 </button>
               </div>
+                </>
+              )}
 
               {user && (
                 <div className={`border-t pt-3 ${wt.divider}`}>

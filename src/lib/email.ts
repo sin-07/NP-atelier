@@ -341,3 +341,84 @@ export async function sendOrderStatusNotification(order: any, newStatus: string)
     return { sent: false, error: err.message }
   }
 }
+
+/**
+ * Send 6-digit Email Verification OTP when creating a new user account
+ */
+export async function sendSignupOtpEmail(toEmail: string, fullName: string, otp: string) {
+  const firstName = (fullName || 'Patron').trim().split(/\s+/)[0] || 'Patron'
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #FCF9F4; border: 1px solid #E5DCCF; border-radius: 16px; overflow: hidden;">
+      <div style="background: #141210; color: #FAF6EF; padding: 24px; text-align: center;">
+        <h1 style="margin: 0; font-size: 20px; letter-spacing: 1px; color: #D4AF78;">NP ATELIER &amp; ACQUARIO</h1>
+        <p style="margin: 6px 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.85;">Email Verification Code</p>
+      </div>
+      <div style="padding: 28px 24px;">
+        <h2 style="font-size: 18px; color: #141210; margin: 0 0 10px;">Hello ${firstName},</h2>
+        <p style="font-size: 14px; color: #5C4D3C; line-height: 1.6; margin: 0 0 20px;">
+          Use the verification code below to verify your email address and activate your NP Atelier account:
+        </p>
+        <div style="background: #EFE8DC; border: 1px solid #D4AF78; border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 20px;">
+          <span style="font-size: 30px; font-weight: 800; letter-spacing: 8px; color: #141210; font-family: monospace;">${otp}</span>
+        </div>
+        <p style="font-size: 12px; color: #7A5B32; margin: 0;">
+          This OTP is valid for <strong>10 minutes</strong>. Once verified, we will email your Login ID and generated Password.
+        </p>
+      </div>
+    </div>
+  `
+
+  await transporter.sendMail({
+    from: smtpFrom,
+    to: toEmail,
+    subject: `🔐 Your NP Atelier Verification OTP: ${otp}`,
+    html,
+  })
+  return { sent: true }
+}
+
+/**
+ * Send Login ID & auto-generated Password after OTP verification succeeds
+ */
+export async function sendAccountCredentialsEmail(
+  toEmail: string,
+  fullName: string,
+  generatedPassword: string
+) {
+  const firstName = (fullName || 'Patron').trim().split(/\s+/)[0] || 'Patron'
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #FCF9F4; border: 1px solid #E5DCCF; border-radius: 16px; overflow: hidden;">
+      <div style="background: #141210; color: #FAF6EF; padding: 24px; text-align: center;">
+        <h1 style="margin: 0; font-size: 20px; letter-spacing: 1px; color: #D4AF78;">NP ATELIER &amp; ACQUARIO</h1>
+        <p style="margin: 6px 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.85;">Welcome • Account Credentials</p>
+      </div>
+      <div style="padding: 28px 24px;">
+        <h2 style="font-size: 18px; color: #141210; margin: 0 0 10px;">Welcome, ${firstName}!</h2>
+        <p style="font-size: 14px; color: #5C4D3C; line-height: 1.6; margin: 0 0 20px;">
+          Your email has been verified and your NP Atelier account is now active. Use the credentials below to sign in:
+        </p>
+        <div style="background: #EFE8DC; border: 1px solid #D4AF78; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+          <p style="margin: 0 0 10px; font-size: 13px; color: #5C4D3C;">
+            <strong style="color: #7A5B32;">Login ID (Email):</strong><br/>
+            <span style="font-size: 15px; font-weight: 700; color: #141210;">${toEmail}</span>
+          </p>
+          <p style="margin: 0; font-size: 13px; color: #5C4D3C;">
+            <strong style="color: #7A5B32;">Password:</strong><br/>
+            <span style="font-size: 18px; font-weight: 800; color: #141210; font-family: monospace; letter-spacing: 0.5px;">${generatedPassword}</span>
+          </p>
+        </div>
+        <p style="font-size: 12px; color: #7A5B32; margin: 0;">
+          Please keep these credentials safe for signing in to track your orders, wishlist, and checkout.
+        </p>
+      </div>
+    </div>
+  `
+
+  await transporter.sendMail({
+    from: smtpFrom,
+    to: toEmail,
+    subject: `✨ Welcome to NP Atelier — Your Account ID & Password`,
+    html,
+  })
+  return { sent: true }
+}
