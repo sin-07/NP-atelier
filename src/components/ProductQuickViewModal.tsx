@@ -13,8 +13,10 @@ import {
   ShoppingBag,
   ChevronLeft,
   ChevronRight,
+  Maximize2,
 } from 'lucide-react'
 import { WhatsAppIcon } from './Icons'
+import FullscreenPhotoLightbox from './FullscreenPhotoLightbox'
 import { useUIModals } from '../context/UIModalContext'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
@@ -26,6 +28,7 @@ export default function ProductQuickViewModal() {
   const [mounted, setMounted] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<'details' | 'specs' | 'materials' | 'reviews'>('details')
   const [reviewName, setReviewName] = useState('')
   const [reviewComment, setReviewComment] = useState('')
@@ -41,6 +44,7 @@ export default function ProductQuickViewModal() {
     if (quickViewProduct) {
       setQuantity(1)
       setActiveImageIndex(0)
+      setIsLightboxOpen(false)
       setActiveTab('details')
       setReviewName('')
       setReviewComment('')
@@ -49,14 +53,22 @@ export default function ProductQuickViewModal() {
     }
   }, [quickViewProduct])
 
-  // ESC key listener & body scroll lock
+  // ESC closes fullscreen lightbox first, otherwise closes QuickView modal
   useEffect(() => {
     if (!quickViewProduct) return
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeQuickView()
+      if (e.key === 'Escape' && !isLightboxOpen) {
+        closeQuickView()
+      }
     }
     window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [quickViewProduct, isLightboxOpen, closeQuickView])
+
+  // Body scroll lock while modal is open
+  useEffect(() => {
+    if (!quickViewProduct) return
 
     const scrollY = window.scrollY
     const originalOverflow = document.body.style.overflow
@@ -70,14 +82,13 @@ export default function ProductQuickViewModal() {
     document.body.style.width = '100%'
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = originalOverflow
       document.body.style.position = originalPosition
       document.body.style.top = originalTop
       document.body.style.width = originalWidth
       window.scrollTo(0, scrollY)
     }
-  }, [quickViewProduct, closeQuickView])
+  }, [quickViewProduct])
 
   if (!mounted) return null
 
@@ -171,8 +182,10 @@ export default function ProductQuickViewModal() {
   const safeImageIdx = Math.min(activeImageIndex, Math.max(0, galleryImages.length - 1))
   const currentMainImage = galleryImages[safeImageIdx] || fallbackImg
 
-  return createPortal(
-    <AnimatePresence>
+  return (
+    <>
+      {createPortal(
+        <AnimatePresence>
       {quickViewProduct && (
         <motion.div
           key="quick-view-backdrop"
@@ -203,21 +216,24 @@ export default function ProductQuickViewModal() {
             </button>
 
             <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
-              {/* Product Image Gallery Side (1–5 Photos) */}
+              {/* Product Image Gallery Side (1–5 Photos, Tap to Open Full Photo) */}
               <div className="flex flex-col bg-[#EDE4DD] rounded-t-[2rem] lg:rounded-tr-none lg:rounded-l-[2rem] overflow-hidden">
-                <div className="relative flex-1 min-h-[220px] max-h-[260px] sm:max-h-none sm:min-h-[320px] lg:min-h-[420px] overflow-hidden">
+                <div
+                  onClick={() => setIsLightboxOpen(true)}
+                  className="group/photo relative flex-1 min-h-[240px] max-h-[300px] sm:max-h-none sm:min-h-[340px] lg:min-h-[420px] flex items-center justify-center bg-[#EFE8DF] p-2 sm:p-3 overflow-hidden cursor-zoom-in"
+                >
                   <img
                     src={currentMainImage}
                     alt={`${quickViewProduct.title} - photo ${safeImageIdx + 1}`}
                     onError={(e) => {
                       e.currentTarget.src = fallbackImg
                     }}
-                    className="h-full w-full object-cover transition-all duration-200"
+                    className="max-h-full max-w-full w-full h-full object-contain rounded-xl transition-transform duration-300 group-hover/photo:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
                   {/* Badges */}
-                  <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5 max-w-[80%]">
+                  <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5 max-w-[78%] pointer-events-none">
                     {(quickViewProduct.badges || [isAquarium ? 'Curated Aquatics' : 'Artisan Craft']).map((b: string) => (
                       <span
                         key={b}
@@ -234,11 +250,12 @@ export default function ProductQuickViewModal() {
                       <button
                         type="button"
                         aria-label="Previous photo"
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation()
                           setActiveImageIndex((prev) =>
                             prev <= 0 ? galleryImages.length - 1 : prev - 1
                           )
-                        }
+                        }}
                         className="absolute left-3 top-1/2 -translate-y-1/2 z-10 grid h-8 w-8 place-items-center rounded-full bg-[#141210]/75 text-[#FCF9F4] hover:bg-[#141210] transition cursor-pointer shadow-md"
                       >
                         <ChevronLeft className="h-4 w-4" />
@@ -246,23 +263,39 @@ export default function ProductQuickViewModal() {
                       <button
                         type="button"
                         aria-label="Next photo"
-                        onClick={() =>
+                        onClick={(e) => {
+                          e.stopPropagation()
                           setActiveImageIndex((prev) =>
                             prev >= galleryImages.length - 1 ? 0 : prev + 1
                           )
-                        }
+                        }}
                         className="absolute right-3 top-1/2 -translate-y-1/2 z-10 grid h-8 w-8 place-items-center rounded-full bg-[#141210]/75 text-[#FCF9F4] hover:bg-[#141210] transition cursor-pointer shadow-md"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
-                      <span className="absolute bottom-3.5 right-3.5 rounded-full bg-[#141210]/80 px-2.5 py-1 text-[10px] font-bold text-[#FCF9F4]">
-                        {safeImageIdx + 1} / {galleryImages.length}
-                      </span>
                     </>
                   )}
 
+                  {/* Full-screen expand pill & photo counter */}
+                  <button
+                    type="button"
+                    aria-label="Open whole photo in full screen"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setIsLightboxOpen(true)
+                    }}
+                    className="absolute bottom-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#141210]/85 border border-[#D4AF78]/40 px-2.5 py-1 text-[10px] font-bold text-[#FCF9F4] shadow-md hover:bg-[#141210] hover:border-[#D4AF78] transition cursor-pointer"
+                  >
+                    <Maximize2 className="h-3 w-3 text-[#E5C18A]" />
+                    <span>
+                      {galleryImages.length > 1
+                        ? `Full View • ${safeImageIdx + 1}/${galleryImages.length}`
+                        : 'Full View'}
+                    </span>
+                  </button>
+
                   {/* Stock status badge */}
-                  <div className="absolute bottom-3.5 left-3.5">
+                  <div className="absolute bottom-3.5 left-3.5 pointer-events-none">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#141210]/90 border border-emerald-400/50 text-emerald-300 px-3 py-1 text-[10px] font-bold shadow-md">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       <span>{quickViewProduct.stock ? `${quickViewProduct.stock} in stock` : 'In Stock • Ready to Dispatch'}</span>
@@ -556,7 +589,19 @@ export default function ProductQuickViewModal() {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>,
-    document.body
+        </AnimatePresence>,
+        document.body
+      )}
+
+      <FullscreenPhotoLightbox
+        isOpen={isLightboxOpen && Boolean(quickViewProduct)}
+        images={galleryImages.length > 0 ? galleryImages : [fallbackImg]}
+        initialIndex={safeImageIdx}
+        title={quickViewProduct?.title || 'Product Photo'}
+        fallbackImage={fallbackImg}
+        onClose={() => setIsLightboxOpen(false)}
+        onIndexChange={(idx) => setActiveImageIndex(idx)}
+      />
+    </>
   )
 }
