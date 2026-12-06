@@ -226,7 +226,7 @@ export const DEFAULT_PATRON_USER = {
   city: 'Bhopal',
   state: 'Madhya Pradesh',
   avatar: 'NP',
-  avatarImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+  avatarImage: '',
   memberSince: '2026',
   role: 'patron',
 }
@@ -235,6 +235,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   const pathname = usePathname()
   const [branding, setBranding] = useState<BrandingSettings>(DEFAULT_BRANDING)
   const [products, setProducts] = useState<Product[]>([])
+  const [isProductsLoading, setIsProductsLoading] = useState(true)
   const [cart, setCart] = useState<any[]>([])
   const [wishlist, setWishlist] = useState<any[]>([])
   const [user, setUser] = useState<any>(null)
@@ -525,6 +526,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         }
       })
       .catch(() => {})
+      .finally(() => {
+        setIsProductsLoading(false)
+      })
 
     // 2. Only fetch full order history if visitor is browsing admin or customer profile
     if (typeof window !== 'undefined') {
@@ -1199,7 +1203,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           setProducts(data.products)
         }
       }
-    } catch {}
+    } catch {} finally {
+      setIsProductsLoading(false)
+    }
   }, [])
 
   const broadcastCatalogUpdate = useCallback((updatedProducts?: Product[]) => {
@@ -1303,7 +1309,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         city: userData.city || '',
         state: userData.state || '',
         avatar: buildAvatar(cleanedName),
-        avatarImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+        avatarImage: '',
         memberSince: '2026',
         role: isAdminEmail ? 'admin' : 'customer',
       }
@@ -1619,6 +1625,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       selectedRegion,
       setSelectedRegion,
       products,
+      isProductsLoading,
       cartItems,
       cart: cartItems,
       cartSubtotal: cartRawSubtotal,
@@ -1683,6 +1690,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       deliverySettings,
       selectedRegion,
       products,
+      isProductsLoading,
       cartItems,
       cartRawSubtotal,
       cartFinalTotal,

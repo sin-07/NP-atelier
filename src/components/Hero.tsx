@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useRef, useEffect, useMemo } from 'react'
-import Image from 'next/image'
 import { motion } from 'framer-motion'
 import gsap from 'gsap'
 import {
@@ -10,7 +9,6 @@ import {
   PackageCheck,
   ShieldCheck,
   Sparkles,
-  Star,
   Users,
   Leaf,
   Minus,
@@ -19,119 +17,23 @@ import {
   Waves,
   ArrowRight,
 } from 'lucide-react'
-import { useRevealOnScroll } from '../hooks/useRevealOnScroll'
 import useReducedMotion from '../hooks/useReducedMotion'
 import { fallbackCraftImage } from '../utils/fallbackImage'
 import { useMarketplace } from '../context/MarketplaceContext'
+import { useUIModals } from '../context/UIModalContext'
 
 type DropKey = 'featured' | 'botanical' | 'monogram'
 
-interface ShowcaseCard {
-  id: number
-  title: string
-  subtitle: string
-  artisan: string
-  price: string
-  category: string
-  image: string
-  badge: string
-  accentColor: string
-  rating: string
+const DROP_TAB_META: Record<DropKey, { tabLabel: string; shortLabel: string }> = {
+  featured: { tabLabel: 'Signature Drops', shortLabel: 'Signature' },
+  botanical: { tabLabel: 'Curated Highlights', shortLabel: 'Curated' },
+  monogram: { tabLabel: 'Latest Arrivals', shortLabel: 'Latest' },
 }
 
-const HERO_DROPS: Record<
-  DropKey,
-  {
-    tabLabel: string
-    shortLabel: string
-    craft: ShowcaseCard
-    craft2: ShowcaseCard
-  }
-> = {
-  featured: {
-    tabLabel: 'Signature Duos',
-    shortLabel: 'Signature',
-    craft: {
-      id: 7,
-      title: 'Royal Kundan Meenakari Jhumkas',
-      subtitle: 'Hand-enameled bridal jhumkas with pearl drops',
-      artisan: 'Atelier NP Studio',
-      price: '₹899',
-      category: 'Handmade Jewelry',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052229/atelier_craft_marketplace/kundan-earrings.jpg',
-      badge: '✦ Signature Jewelry',
-      accentColor: '#D4AF37',
-      rating: '4.9',
-    },
-    craft2: {
-      id: 10,
-      title: 'Ocean Wave Resin Art Serving Tray',
-      subtitle: 'Layered crystal ocean epoxy resin on mango wood',
-      artisan: 'NP Resin Art Studio',
-      price: '₹1,199',
-      category: 'DIY Home Decor & Crafts',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052244/atelier_craft_marketplace/resin-art-tray.jpg',
-      badge: '✦ Statement Piece',
-      accentColor: '#B8860B',
-      rating: '5.0',
-    },
-  },
-  botanical: {
-    tabLabel: 'Botanical & Flora',
-    shortLabel: 'Botanical',
-    craft: {
-      id: 5,
-      title: 'Pressed Flower Resin Teardrop Earrings',
-      subtitle: 'Real foraged wild meadow blooms in crystal resin',
-      artisan: 'Flora Atelier Studio',
-      price: '₹649',
-      category: 'Handmade Jewelry',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052248/atelier_craft_marketplace/resin-earrings.jpg',
-      badge: '✦ 100% Hand-Foraged',
-      accentColor: '#B8860B',
-      rating: '4.95',
-    },
-    craft2: {
-      id: 9,
-      title: 'Botanical Soy Wax Candle',
-      subtitle: 'Hand-poured soy wax with dried rose & lavender',
-      artisan: 'Flora Atelier Studio',
-      price: '₹549',
-      category: 'DIY Home Decor & Crafts',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052201/atelier_craft_marketplace/botanical-candle.jpg',
-      badge: '✦ Hand-Poured Soy',
-      accentColor: '#D4AF37',
-      rating: '4.98',
-    },
-  },
-  monogram: {
-    tabLabel: 'Bespoke Keepsakes',
-    shortLabel: 'Bespoke',
-    craft: {
-      id: 6,
-      title: 'Artisan Silk Thread Bangles Set',
-      subtitle: 'Hand-wrapped raw silk with gold zari & pearls',
-      artisan: 'Atelier NP Studio',
-      price: '₹499',
-      category: 'Handmade Jewelry',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052253/atelier_craft_marketplace/silk-thread-bangles.jpg',
-      badge: '✦ 1-of-1 Bespoke',
-      accentColor: '#D4AF37',
-      rating: '5.0',
-    },
-    craft2: {
-      id: 23,
-      title: 'Pastel Beaded Phone Charm Wristlet',
-      subtitle: 'Hand-strung glass & freshwater pearl charm',
-      artisan: 'Atelier NP Studio',
-      price: '₹349',
-      category: 'Cute Handmade Accessories',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052242/atelier_craft_marketplace/phone-charms.jpg',
-      badge: '✦ Artisan Favorite',
-      accentColor: '#B8860B',
-      rating: '4.9',
-    },
-  },
+const TAB_START_INDEX: Record<DropKey, number> = {
+  featured: 0,
+  botanical: 2,
+  monogram: 4,
 }
 
 const VALUE_PERKS = [
@@ -162,9 +64,9 @@ const VALUE_PERKS = [
 ]
 
 export default function Hero() {
-  const { ref, isVisible } = useRevealOnScroll()
   const reduced = useReducedMotion()
-  const { products, cart, addToCart, setCartQuantity, removeFromCart, setIsCartOpen, setActiveDepartment } = useMarketplace()
+  const { products, isProductsLoading, cart, addToCart, setCartQuantity, removeFromCart, setIsCartOpen, setActiveDepartment } = useMarketplace()
+  const { openQuickView } = useUIModals()
   const [activeTab, setActiveTab] = useState<DropKey>('featured')
 
   const heroContainerRef = useRef<HTMLDivElement>(null)
@@ -175,68 +77,16 @@ export default function Hero() {
     [products]
   )
 
-  const liveDrops = useMemo(() => {
-    if (craftProducts.length === 0) return HERO_DROPS
-
-    const toShowcaseCard = (p: any, idx: number): ShowcaseCard => ({
-      id: p.id,
-      title: p.title,
-      subtitle: p.description || p.category || 'Handcrafted by NP Atelier',
-      artisan: p.artisanName || 'Atelier NP Studio',
-      price: String(p.price || '').startsWith('₹') ? String(p.price) : `₹${p.price}`,
-      category: p.category || 'Artisan Craft',
-      image: p.image || fallbackCraftImage,
-      badge: p.badges?.[0] ? `✦ ${p.badges[0]}` : '✦ Artisan Craft',
-      accentColor: idx % 2 === 0 ? '#D4AF37' : '#B8860B',
-      rating: String(p.rating || '5.0'),
-    })
-
-    const pickPair = (startIdx: number, fallback: { craft: ShowcaseCard; craft2: ShowcaseCard }) => {
-      if (craftProducts.length === 1) {
-        const only = toShowcaseCard(craftProducts[0], 0)
-        return { craft: only, craft2: fallback.craft2 }
-      }
-      const first = craftProducts[startIdx % craftProducts.length]
-      const second = craftProducts[(startIdx + 1) % craftProducts.length]
-      return {
-        craft: toShowcaseCard(first, startIdx),
-        craft2: toShowcaseCard(second, startIdx + 1),
-      }
+  const showcaseCards = useMemo(() => {
+    if (craftProducts.length === 0) return []
+    const startIdx = TAB_START_INDEX[activeTab] || 0
+    const first = craftProducts[startIdx % craftProducts.length]
+    const list = [first]
+    if (craftProducts.length > 1) {
+      list.push(craftProducts[(startIdx + 1) % craftProducts.length])
     }
-
-    return {
-      featured: {
-        ...HERO_DROPS.featured,
-        ...pickPair(0, HERO_DROPS.featured),
-      },
-      botanical: {
-        ...HERO_DROPS.botanical,
-        ...pickPair(2, HERO_DROPS.botanical),
-      },
-      monogram: {
-        ...HERO_DROPS.monogram,
-        ...pickPair(4, HERO_DROPS.monogram),
-      },
-    }
-  }, [craftProducts])
-
-  const currentDrop = liveDrops[activeTab]
-
-  const craftInCart = cart?.find(
-    (item: any) =>
-      (String(item.cartItemId) === String(currentDrop.craft.id) ||
-        String(item.productId) === String(currentDrop.craft.id)) &&
-      !item.customization
-  )
-  const craftQty = craftInCart ? craftInCart.quantity : 0
-
-  const craft2InCart = cart?.find(
-    (item: any) =>
-      (String(item.cartItemId) === String(currentDrop.craft2.id) ||
-        String(item.productId) === String(currentDrop.craft2.id)) &&
-      !item.customization
-  )
-  const craft2Qty = craft2InCart ? craft2InCart.quantity : 0
+    return list
+  }, [craftProducts, activeTab])
 
   // GSAP Snappy Luxury Entrance Animation on Mount (never hides elements at opacity: 0)
   useEffect(() => {
@@ -274,23 +124,15 @@ export default function Hero() {
     return () => ctx.revert()
   }, [reduced])
 
-  // Preload Hero drop images so switching is instant and 0-latency
+  // Preload live Hero craft images for instant tab switching
   useEffect(() => {
-    const imagesToPreload = [
-      liveDrops.featured.craft.image,
-      liveDrops.featured.craft2.image,
-      liveDrops.botanical.craft.image,
-      liveDrops.botanical.craft2.image,
-      liveDrops.monogram.craft.image,
-      liveDrops.monogram.craft2.image,
-    ]
-    imagesToPreload.forEach((src) => {
-      if (typeof window !== 'undefined' && src) {
+    craftProducts.slice(0, 6).forEach((p: any) => {
+      if (typeof window !== 'undefined' && p?.image) {
         const img = new window.Image()
-        img.src = src
+        img.src = p.image
       }
     })
-  }, [liveDrops])
+  }, [craftProducts])
 
   // Silky Smooth Tab Change Animation (skips initial mount)
   const isHeroTabInitial = useRef(true)
@@ -368,20 +210,8 @@ export default function Hero() {
     })
   }
 
-  const handleQuickAdd = (item: ShowcaseCard) => {
-    addToCart(
-      {
-        id: item.id,
-        title: item.title,
-        price: item.price,
-        category: item.category,
-        image: item.image,
-        badges: [item.badge.replace(/^[^a-zA-Z0-9]+/, '').trim()],
-        description: item.subtitle,
-        rating: Number(item.rating) || 5.0,
-      },
-      1
-    )
+  const handleQuickAdd = (product: any) => {
+    addToCart(product, 1)
     setIsCartOpen(true)
   }
 
@@ -402,7 +232,7 @@ export default function Hero() {
   }
 
   return (
-    <section id="home" ref={ref} className={`section-shell pt-4 sm:pt-8 ${isVisible ? 'is-visible' : ''}`}>
+    <section id="home" className="section-shell pt-4 sm:pt-8 is-visible">
       {/* Grand Architectural Canvas */}
       <div
         ref={heroContainerRef}
@@ -534,7 +364,7 @@ export default function Hero() {
 
               {/* Seamless Full-Width 3-Tab Segmented Switcher with Smooth Sliding Pill */}
               <div className="grid grid-cols-3 gap-1 rounded-2xl sm:rounded-full border border-[#8C6D46]/28 bg-[#EFE8DC] p-1 shadow-xs relative">
-                {(Object.keys(HERO_DROPS) as DropKey[]).map((key) => {
+                {(Object.keys(DROP_TAB_META) as DropKey[]).map((key) => {
                   const isActive = activeTab === key
                   return (
                     <button
@@ -554,179 +384,153 @@ export default function Hero() {
                           transition={{ type: 'spring', stiffness: 450, damping: 35 }}
                         />
                       )}
-                      <span className="relative z-10 hidden sm:inline">{HERO_DROPS[key].tabLabel}</span>
-                      <span className="relative z-10 sm:hidden">{HERO_DROPS[key].shortLabel}</span>
+                      <span className="relative z-10 hidden sm:inline">{DROP_TAB_META[key].tabLabel}</span>
+                      <span className="relative z-10 sm:hidden">{DROP_TAB_META[key].shortLabel}</span>
                     </button>
                   )
                 })}
               </div>
             </div>
 
-            {/* Dual Stage Cards Container */}
+            {/* Live Admin-Curated Stage Cards (with Skeleton Loader while fetching DB) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative">
-              {/* Card 1: Artisan Craft Showcase */}
-              <article className="gsap-hero-card group relative overflow-hidden rounded-[2rem] border border-[#8C6D46]/28 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-3.5 shadow-[0_12px_30px_rgba(72,54,30,0.09)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_16px_36px_rgba(72,54,30,0.14)]">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.4rem] bg-[#EDE4DD] border border-[#8C6D46]/22">
-                  <Image
-                    src={currentDrop.craft.image}
-                    alt={currentDrop.craft.title}
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
-                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 pointer-events-none" />
-
-                  {/* Top Floating Badge */}
-                  <div className="absolute left-2.5 top-2.5">
-                    <span className="inline-flex items-center rounded-full border border-[#6D5738]/50 bg-[#0B0B0A]/90 px-2.5 py-1 text-[10px] font-bold text-[#D4AF78] shadow-xs">
-                      {currentDrop.craft.badge}
-                    </span>
-                  </div>
-
-                  {/* Bottom Image Overlay Tag */}
-                  <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between rounded-xl bg-[#151412]/90 border border-[#6D5738]/45 px-3 py-1.5 shadow-sm">
-                    <span className="text-[11px] font-bold text-[#F5EBDD] truncate max-w-[130px]">
-                      {currentDrop.craft.title}
-                    </span>
-                    <span className="font-extrabold text-[#D4AF78] text-xs">
-                      {currentDrop.craft.price}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card Sub-Info & Action */}
-                <div className="mt-3 px-1 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A5B32] block">
-                      {currentDrop.craft.category}
-                    </span>
-                    <p className="text-xs text-[#5C4D3C] font-medium">{currentDrop.craft.artisan}</p>
-                  </div>
-
-                  {craftQty > 0 ? (
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[#D4AF78] p-1 shadow-xs"
-                    >
-                      <button
-                        type="button"
-                        aria-label="Decrease quantity"
-                        onClick={() => {
-                          if (craftQty <= 1) removeFromCart(currentDrop.craft.id)
-                          else setCartQuantity(currentDrop.craft.id, craftQty - 1)
-                        }}
-                        className="grid h-6 w-6 place-items-center rounded-full bg-[#FAF6EF] text-[#7A5B32] hover:bg-[#E7DDD0] transition active:scale-90 cursor-pointer"
-                      >
-                        <Minus className="h-3 w-3 stroke-[2.8]" />
-                      </button>
-                      <span className="px-1 text-xs font-black text-[#141210] min-w-5 text-center font-mono">
-                        {craftQty}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Increase quantity"
-                        onClick={() => setCartQuantity(currentDrop.craft.id, craftQty + 1)}
-                        className="grid h-6 w-6 place-items-center rounded-full bg-[#D4AF78] text-[#141210] hover:bg-[#E5C18A] transition active:scale-90 cursor-pointer shadow-xs"
-                      >
-                        <Plus className="h-3 w-3 stroke-[2.8]" />
-                      </button>
+              {isProductsLoading && showcaseCards.length === 0 ? (
+                [0, 1].map((skeletonIdx) => (
+                  <div
+                    key={`hero-skeleton-${skeletonIdx}`}
+                    className="rounded-[2rem] border border-[#8C6D46]/24 bg-[#FCF9F4] p-3.5 shadow-[0_12px_30px_rgba(72,54,30,0.06)] animate-pulse"
+                  >
+                    <div className="aspect-[4/5] w-full rounded-[1.4rem] bg-[#E8DFD1]" />
+                    <div className="mt-3 px-1 flex items-center justify-between gap-2">
+                      <div className="space-y-1.5 flex-1">
+                        <div className="h-2.5 w-24 rounded-full bg-[#E5DCCD]" />
+                        <div className="h-3 w-32 rounded-full bg-[#E5DCCD]" />
+                      </div>
+                      <div className="h-7 w-16 rounded-full bg-[#E5DCCD]" />
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleQuickAdd(currentDrop.craft)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] border border-[#F5DC9A]/60 px-3.5 py-1.5 text-xs font-extrabold text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)] transition hover:brightness-105 active:scale-95 cursor-pointer"
-                      title={`Add ${currentDrop.craft.title} to bag`}
-                    >
-                      <ShoppingBag className="h-3 w-3" />
-                      <span>Bag</span>
-                    </button>
-                  )}
-                </div>
-              </article>
-
-              {/* Card 2: Artisanal Decor & Keepsake Showcase */}
-              <article className="gsap-hero-card group relative overflow-hidden rounded-[2rem] border border-[#8C6D46]/28 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-3.5 shadow-[0_12px_30px_rgba(72,54,30,0.09)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_16px_36px_rgba(72,54,30,0.14)]">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.4rem] bg-[#EDE4DD] border border-[#8C6D46]/22">
-                  <Image
-                    src={currentDrop.craft2.image}
-                    alt={currentDrop.craft2.title}
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
-                    className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 pointer-events-none" />
-
-                  {/* Top Floating Badge */}
-                  <div className="absolute left-2.5 top-2.5">
-                    <span className="inline-flex items-center rounded-full border border-[#6D5738]/50 bg-[#0B0B0A]/90 px-2.5 py-1 text-[10px] font-bold text-[#D4AF78] shadow-xs">
-                      {currentDrop.craft2.badge}
-                    </span>
                   </div>
-
-                  {/* Bottom Image Overlay Tag */}
-                  <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between rounded-xl bg-[#151412]/90 border border-[#6D5738]/45 px-3 py-1.5 shadow-sm">
-                    <span className="text-[11px] font-bold text-[#F5EBDD] truncate max-w-[130px]">
-                      {currentDrop.craft2.title}
-                    </span>
-                    <span className="font-extrabold text-[#D4AF78] text-xs">
-                      {currentDrop.craft2.price}
-                    </span>
+                ))
+              ) : showcaseCards.length === 0 ? (
+                <div className="sm:col-span-2 rounded-[2rem] border border-dashed border-[#8C6D46]/35 bg-[#FCF9F4]/90 p-8 sm:p-10 text-center space-y-3 shadow-xs">
+                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EFE8DC] text-[#7A5B32]">
+                    <Sparkles className="h-6 w-6" />
                   </div>
+                  <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
+                    Fresh Artisan Creations Coming Soon
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#5C4D3C] max-w-md mx-auto">
+                    Our studio catalog updates live as new handmade pieces are published. Check back shortly or explore below.
+                  </p>
                 </div>
+              ) : (
+                showcaseCards.map((item: any, cardIdx: number) => {
+                  const itemInCart = cart?.find(
+                    (c: any) =>
+                      (String(c.cartItemId) === String(item.id) ||
+                        String(c.productId) === String(item.id)) &&
+                      !c.customization
+                  )
+                  const qty = itemInCart ? itemInCart.quantity : 0
+                  const badgeLabel = item.badges?.[0] ? `✦ ${item.badges[0]}` : '✦ Artisan Craft'
+                  const formattedPrice = String(item.price || '').startsWith('₹')
+                    ? String(item.price)
+                    : `₹${item.price}`
 
-                {/* Card Sub-Info & Action */}
-                <div className="mt-3 px-1 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A5B32] block">
-                      {currentDrop.craft2.category}
-                    </span>
-                    <p className="text-xs text-[#5C4D3C] font-medium">{currentDrop.craft2.artisan}</p>
-                  </div>
+                  return (
+                    <article
+                      key={`${item.id}-${cardIdx}`}
+                      onClick={() => openQuickView(item)}
+                      className="gsap-hero-card group relative overflow-hidden rounded-[2rem] border border-[#8C6D46]/28 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-3.5 shadow-[0_12px_30px_rgba(72,54,30,0.09)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_16px_36px_rgba(72,54,30,0.14)] cursor-pointer"
+                    >
+                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.4rem] bg-[#EDE4DD] border border-[#8C6D46]/22">
+                        <img
+                          src={item.image || fallbackCraftImage}
+                          alt={item.title}
+                          loading="eager"
+                          decoding="async"
+                          onError={(e) => {
+                            e.currentTarget.src = fallbackCraftImage
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 pointer-events-none" />
 
-                  {craft2Qty > 0 ? (
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[#D4AF78] p-1 shadow-xs"
-                    >
-                      <button
-                        type="button"
-                        aria-label="Decrease quantity"
-                        onClick={() => {
-                          if (craft2Qty <= 1) removeFromCart(currentDrop.craft2.id)
-                          else setCartQuantity(currentDrop.craft2.id, craft2Qty - 1)
-                        }}
-                        className="grid h-6 w-6 place-items-center rounded-full bg-[#FAF6EF] text-[#7A5B32] hover:bg-[#E7DDD0] transition active:scale-90 cursor-pointer"
-                      >
-                        <Minus className="h-3 w-3 stroke-[2.8]" />
-                      </button>
-                      <span className="px-1 text-xs font-black text-[#141210] min-w-5 text-center font-mono">
-                        {craft2Qty}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Increase quantity"
-                        onClick={() => setCartQuantity(currentDrop.craft2.id, craft2Qty + 1)}
-                        className="grid h-6 w-6 place-items-center rounded-full bg-[#D4AF78] text-[#141210] hover:bg-[#E5C18A] transition active:scale-90 cursor-pointer shadow-xs"
-                      >
-                        <Plus className="h-3 w-3 stroke-[2.8]" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleQuickAdd(currentDrop.craft2)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] border border-[#F5DC9A]/60 px-3.5 py-1.5 text-xs font-extrabold text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)] transition hover:brightness-105 active:scale-95 cursor-pointer"
-                      title={`Add ${currentDrop.craft2.title} to bag`}
-                    >
-                      <ShoppingBag className="h-3 w-3" />
-                      <span>Bag</span>
-                    </button>
-                  )}
-                </div>
-              </article>
+                        {/* Top Floating Badge */}
+                        <div className="absolute left-2.5 top-2.5">
+                          <span className="inline-flex items-center rounded-full border border-[#6D5738]/50 bg-[#0B0B0A]/90 px-2.5 py-1 text-[10px] font-bold text-[#D4AF78] shadow-xs">
+                            {badgeLabel}
+                          </span>
+                        </div>
+
+                        {/* Bottom Image Overlay Tag */}
+                        <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2 rounded-xl bg-[#151412]/90 border border-[#6D5738]/45 px-3 py-1.5 shadow-sm">
+                          <span className="text-[11px] font-bold text-[#F5EBDD] truncate max-w-[140px]">
+                            {item.title}
+                          </span>
+                          <span className="font-extrabold text-[#D4AF78] text-xs shrink-0">
+                            {formattedPrice}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Card Sub-Info & Action */}
+                      <div className="mt-3 px-1 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A5B32] block truncate">
+                            {item.category}
+                          </span>
+                          <p className="text-xs text-[#5C4D3C] font-medium truncate">
+                            {item.artisanName || 'NP Atelier Studio'}
+                          </p>
+                        </div>
+
+                        {qty > 0 ? (
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[#D4AF78] p-1 shadow-xs shrink-0"
+                          >
+                            <button
+                              type="button"
+                              aria-label="Decrease quantity"
+                              onClick={() => {
+                                if (qty <= 1) removeFromCart(item.id)
+                                else setCartQuantity(item.id, qty - 1)
+                              }}
+                              className="grid h-6 w-6 place-items-center rounded-full bg-[#FAF6EF] text-[#7A5B32] hover:bg-[#E7DDD0] transition active:scale-90 cursor-pointer"
+                            >
+                              <Minus className="h-3 w-3 stroke-[2.8]" />
+                            </button>
+                            <span className="px-1 text-xs font-black text-[#141210] min-w-5 text-center font-mono">
+                              {qty}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label="Increase quantity"
+                              onClick={() => setCartQuantity(item.id, qty + 1)}
+                              className="grid h-6 w-6 place-items-center rounded-full bg-[#D4AF78] text-[#141210] hover:bg-[#E5C18A] transition active:scale-90 cursor-pointer shadow-xs"
+                            >
+                              <Plus className="h-3 w-3 stroke-[2.8]" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleQuickAdd(item)
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] border border-[#F5DC9A]/60 px-3.5 py-1.5 text-xs font-extrabold text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)] transition hover:brightness-105 active:scale-95 cursor-pointer shrink-0"
+                            title={`Add ${item.title} to bag`}
+                          >
+                            <ShoppingBag className="h-3 w-3" />
+                            <span>Bag</span>
+                          </button>
+                        )}
+                      </div>
+                    </article>
+                  )
+                })
+              )}
             </div>
 
             {/* Bottom Quick Feature Strip */}

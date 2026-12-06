@@ -9,17 +9,6 @@ import { fallbackAquariumImage, fallbackCraftImage } from '../utils/fallbackImag
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 import { getWorldModalTheme } from '../utils/worldTheme'
 
-const SEARCH_CATEGORIES = [
-  'All',
-  'Acquario Tropicale',
-  'Live Freshwater Fish',
-  'Marine & Saltwater Fish',
-  'Aquariums & Nano Tanks',
-  'Handmade Jewelry',
-  'Home Decor',
-  'Beauty',
-]
-
 export default function QuickSearchModal() {
   const { isQuickSearchOpen, setIsQuickSearchOpen, openQuickView } = useUIModals()
   const {
@@ -30,6 +19,19 @@ export default function QuickSearchModal() {
     isAquaticTheme,
   } = useMarketplace()
   const wt = getWorldModalTheme(isAquaticTheme)
+
+  const dynamicSearchCategories = useMemo(() => {
+    const liveCats = Array.from(
+      new Set<string>(products.map((p: any) => String(p.category || '').trim()).filter(Boolean))
+    )
+    const hasAqua = products.some(
+      (p: any) =>
+        p.department === 'aquarium' ||
+        String(p.category || '').toLowerCase().includes('fish') ||
+        String(p.category || '').toLowerCase().includes('aquarium')
+    )
+    return ['All', ...(hasAqua ? ['Acquario Tropicale'] : []), ...liveCats]
+  }, [products])
 
   const [query, setQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
@@ -171,7 +173,7 @@ export default function QuickSearchModal() {
 
             {/* Quick Category Filter Bar */}
             <div className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar ${wt.subHeader} px-3 sm:px-5 py-2.5`}>
-              {SEARCH_CATEGORIES.map((cat) => (
+              {dynamicSearchCategories.map((cat) => (
                 <button
                   key={cat}
                   type="button"

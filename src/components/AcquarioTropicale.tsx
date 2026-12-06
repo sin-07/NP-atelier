@@ -22,8 +22,6 @@ import {
 import ProductCard from './ProductCard'
 import {
   aquariumCategories,
-  aquariumCategoryGroups,
-  fishAndAquariumProducts,
   Product,
 } from '../data/products'
 import { useMarketplace } from '../context/MarketplaceContext'
@@ -42,117 +40,16 @@ const AQUARIUM_BADGE_FILTERS = [
 
 type StageTabKey = 'fish' | 'tanks' | 'flora'
 
-interface StageShowcase {
-  indexLabel: string
-  tabLabel: string
-  shortLabel: string
-  primary: {
-    title: string
-    subtitle: string
-    category: string
-    price: string
-    badge: string
-    image: string
-  }
-  companion: {
-    title: string
-    subtitle: string
-    category: string
-    price: string
-    badge: string
-    image: string
-  }
-  telemetry: {
-    heading: string
-    specs: string
-    note: string
-  }
-}
-
-const AQUARIO_STAGE_DROPS: Record<StageTabKey, StageShowcase> = {
-  fish: {
-    indexLabel: '01',
-    tabLabel: 'Centerpiece Fauna',
-    shortLabel: 'Fauna',
-    primary: {
-      title: 'Royal Blue Diamond Discus Pair',
-      subtitle: 'Captive Bred • Peaceful Show Centerpiece',
-      category: 'Live Freshwater Fish',
-      price: '₹2,999',
-      badge: 'Captive Bred',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg',
-    },
-    companion: {
-      title: 'Neon Blue Dwarf Gourami Trio',
-      subtitle: 'Community Safe • Active Top-Swimmer',
-      category: 'Live Freshwater Fish',
-      price: '₹549',
-      badge: 'Live Guarantee',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052188/atelier_craft_marketplace/acquario-dwarf-gourami.jpg',
-    },
-    telemetry: {
-      heading: 'Acclimation Chemistry',
-      specs: '26–29°C • pH 6.4–7.0',
-      note: 'Quarantined 14 days before oxygen crating',
-    },
-  },
-  tanks: {
-    indexLabel: '02',
-    tabLabel: 'Rimless Glass',
-    shortLabel: 'Glass',
-    primary: {
-      title: 'Ultra-Clear Rimless 60P Aquarium (64L)',
-      subtitle: '6mm Optiwhite Low-Iron Edge-Mitered Glass',
-      category: 'Aquariums & Nano Tanks',
-      price: '₹4,499',
-      badge: '91% Clarity',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052193/atelier_craft_marketplace/acquario-rimless-tank.jpg',
-    },
-    companion: {
-      title: 'Ocellaris Clownfish Bonded Pair',
-      subtitle: 'Reef Safe • Saltwater Ready',
-      category: 'Marine & Saltwater Fish',
-      price: '₹1,899',
-      badge: 'Marine Classic',
-      image: 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=800&q=80',
-    },
-    telemetry: {
-      heading: 'Optical Transmission',
-      specs: '91.5% Light Clarity',
-      note: 'Invisible silicone seams with foam leveling mat',
-    },
-  },
-  flora: {
-    indexLabel: '03',
-    tabLabel: 'Planted Flora',
-    shortLabel: 'Flora',
-    primary: {
-      title: 'Anubias Petite on Driftwood Bonsai',
-      subtitle: '100% Snail-Free Tissue Culture • Low-Tech Ready',
-      category: 'Live Aquatic Plants & Aquascaping',
-      price: '₹799',
-      badge: 'No CO2 Needed',
-      image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052191/atelier_craft_marketplace/acquario-planted-bonsai.jpg',
-    },
-    companion: {
-      title: 'Samurai Koi Halfmoon Betta',
-      subtitle: 'Show Grade Dragon Scale',
-      category: 'Live Freshwater Fish',
-      price: '₹899',
-      badge: 'Show Grade',
-      image: 'https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=800&q=80',
-    },
-    telemetry: {
-      heading: 'Walstad & Bio-Filter Prep',
-      specs: 'Zero Algae • Zero Pests',
-      note: 'Root-conditioned in mineral-rich studio tubs',
-    },
-  },
-}
+const STAGE_TABS: Array<{ key: StageTabKey; indexLabel: string; tabLabel: string; shortLabel: string }> = [
+  { key: 'fish', indexLabel: '01', tabLabel: 'Featured Drops', shortLabel: 'Featured' },
+  { key: 'tanks', indexLabel: '02', tabLabel: 'Habitats & Gear', shortLabel: 'Gear' },
+  { key: 'flora', indexLabel: '03', tabLabel: 'Latest Arrivals', shortLabel: 'Latest' },
+]
 
 export default function AcquarioTropicale() {
   const {
     products,
+    isProductsLoading,
     addToCart,
     toggleWishlist,
     isWishlisted,
@@ -168,30 +65,61 @@ export default function AcquarioTropicale() {
   const deferredSearchTerm = useDeferredValue(searchTerm)
   const [visibleCount, setVisibleCount] = useState(12)
 
-  // Filter ONLY aquarium products - fall back cleanly to built-in aquarium catalog
+  // Strictly show genuine Admin-added aquarium products from backend DB (zero dummy fallback)
   const allAquariumProducts = useMemo(() => {
-    const filtered = products.filter((p: Product) => {
+    return products.filter((p: Product) => {
       return p.department === 'aquarium' || aquariumCategories.includes(p.category)
     })
-    return filtered.length > 0 ? filtered : fishAndAquariumProducts
   }, [products])
 
-  const categoryCounts = useMemo(() => {
-    const map: Record<string, number> = {}
-    for (const item of allAquariumProducts) {
-      map[item.category] = (map[item.category] || 0) + 1
+  const liveStageSelection = useMemo(() => {
+    if (allAquariumProducts.length === 0) return { primary: null, companion: null }
+    const offset = stageTab === 'fish' ? 0 : stageTab === 'tanks' ? 2 : 4
+    const primary = allAquariumProducts[offset % allAquariumProducts.length]
+    const companion =
+      allAquariumProducts.length > 1
+        ? allAquariumProducts[(offset + 1) % allAquariumProducts.length]
+        : null
+    return { primary, companion }
+  }, [allAquariumProducts, stageTab])
+
+  const liveDivisionGroups = useMemo(() => {
+    const map = new Map<string, { title: string; image: string; count: number }>()
+    for (const p of allAquariumProducts) {
+      const cat = (p.category || '').trim()
+      if (!cat) continue
+      const existing = map.get(cat)
+      if (existing) {
+        existing.count += 1
+      } else {
+        map.set(cat, {
+          title: cat,
+          image: p.image || fallbackAquariumImage,
+          count: 1,
+        })
+      }
     }
-    return map
+    return Array.from(map.values()).slice(0, 4)
   }, [allAquariumProducts])
 
   const aquaticCategoryPills = useMemo(() => {
     const dynamicCats = Array.from(
-      new Set([
-        ...aquariumCategories,
-        ...allAquariumProducts.map((p: Product) => p.category).filter(Boolean),
-      ])
+      new Set<string>(
+        allAquariumProducts.map((p: Product) => String(p.category || '').trim()).filter(Boolean)
+      )
     )
     return ['All', ...dynamicCats]
+  }, [allAquariumProducts])
+
+  const dynamicAquaticBadges = useMemo(() => {
+    const set = new Set<string>()
+    for (const p of allAquariumProducts) {
+      for (const b of p.badges || []) {
+        if (b && b.trim()) set.add(b.trim())
+      }
+    }
+    const list = Array.from(set).slice(0, 6)
+    return list.length > 0 ? ['All', ...list] : ['All', ...AQUARIUM_BADGE_FILTERS.slice(1, 3)]
   }, [allAquariumProducts])
 
   useEffect(() => {
@@ -250,8 +178,6 @@ export default function AcquarioTropicale() {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
-
-  const currentStage = AQUARIO_STAGE_DROPS[stageTab]
 
   return (
     <section
@@ -387,19 +313,18 @@ export default function AcquarioTropicale() {
             </div>
           </div>
 
-          {/* RIGHT 7 COLS: Asymmetric Panoramic Museum Collage (1 Main Feature + 2 Compact Bento Tiles) */}
+          {/* RIGHT 7 COLS: Live Admin Specimen Showcase Stage */}
           <div className="lg:col-span-7 space-y-4">
             {/* Numbered Underline Stage Selector */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex items-center gap-1 rounded-full border border-sky-300/75 bg-white/90 p-1 shadow-xs">
-                {(Object.keys(AQUARIO_STAGE_DROPS) as StageTabKey[]).map((key) => {
-                  const active = stageTab === key
-                  const item = AQUARIO_STAGE_DROPS[key]
+                {STAGE_TABS.map((item) => {
+                  const active = stageTab === item.key
                   return (
                     <button
-                      key={key}
+                      key={item.key}
                       type="button"
-                      onClick={() => setStageTab(key)}
+                      onClick={() => setStageTab(item.key)}
                       className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-bold transition-colors duration-150 cursor-pointer focus:outline-none ${
                         active
                           ? 'bg-gradient-to-r from-[#0369A1] to-[#059669] text-white shadow-xs'
@@ -422,206 +347,244 @@ export default function AcquarioTropicale() {
               </span>
             </div>
 
-            {/* Primary Wide Panoramic Habitat Feature */}
-            <article
-              onClick={() => scrollToCatalogue(currentStage.primary.category)}
-              className="group relative cursor-pointer overflow-hidden rounded-[2rem] border border-sky-300/70 bg-white shadow-[0_18px_42px_rgba(12,74,110,0.10)] transition duration-300 hover:border-emerald-500/70"
-            >
-              <div className="relative aspect-[16/9] sm:aspect-[16/9] w-full overflow-hidden bg-[#E2F0FA]">
-                <img
-                  src={currentStage.primary.image}
-                  alt={currentStage.primary.title}
-                  loading="eager"
-                  decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.src = fallbackAquariumImage
-                  }}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07182B]/95 via-[#07182B]/45 to-transparent" />
-
-                {/* Top Badges */}
-                <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-emerald-400/60 px-3 py-1 text-[10.5px] font-extrabold text-emerald-800 shadow-xs">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {currentStage.primary.badge}
-                  </span>
-                  <span className="inline-flex items-center rounded-full bg-[#0369A1]/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-xs">
-                    Pre-Book Drop
-                  </span>
-                </div>
-
-                {/* Bottom Un-cluttered Editorial Caption */}
-                <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 !text-white">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300 drop-shadow-xs">
-                      {currentStage.primary.category}
-                    </span>
-                    <h2 className="font-tagline text-xl sm:text-2xl font-bold leading-snug !text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.65)]">
-                      {currentStage.primary.title}
-                    </h2>
-                    <span className="block text-xs text-sky-100 mt-0.5 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)]">
-                      {currentStage.primary.subtitle}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-black text-[#0A2540] shadow-xs">
-                      {currentStage.primary.price}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white group-hover:bg-emerald-500 transition">
-                      <span>Inspect</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
+            {isProductsLoading && allAquariumProducts.length === 0 ? (
+              <div className="space-y-4 animate-pulse">
+                <div className="aspect-[16/9] w-full rounded-[2rem] bg-[#DFEEF9] border border-sky-200/70" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="h-28 rounded-2xl bg-[#E8F3FB] border border-sky-200/70" />
+                  <div className="h-28 rounded-2xl bg-[#E8F6F2] border border-emerald-200/70" />
                 </div>
               </div>
-            </article>
+            ) : liveStageSelection.primary ? (
+              <>
+                {/* Primary Wide Panoramic Specimen Feature */}
+                <article
+                  onClick={() => openQuickView(liveStageSelection.primary!)}
+                  className="group relative cursor-pointer overflow-hidden rounded-[2rem] border border-sky-300/70 bg-white shadow-[0_18px_42px_rgba(12,74,110,0.10)] transition duration-300 hover:border-emerald-500/70"
+                >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#E2F0FA]">
+                    <img
+                      src={liveStageSelection.primary.image || fallbackAquariumImage}
+                      alt={liveStageSelection.primary.title}
+                      loading="eager"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.src = fallbackAquariumImage
+                      }}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07182B]/95 via-[#07182B]/45 to-transparent" />
 
-            {/* Bottom 2-Tile Mosaic Row: Companion Specimen + Water Telemetry */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <article
-                onClick={() => scrollToCatalogue(currentStage.companion.category)}
-                className="group flex items-center gap-3.5 cursor-pointer rounded-2xl border border-sky-300/70 bg-white/95 p-3 shadow-[0_8px_22px_rgba(12,74,110,0.07)] transition hover:-translate-y-0.5 hover:border-emerald-500/75"
-              >
-                <div className="h-20 w-20 rounded-xl overflow-hidden bg-[#E2F0FA] border border-sky-200 shrink-0">
-                  <img
-                    src={currentStage.companion.image}
-                    alt={currentStage.companion.title}
-                    loading="eager"
-                    decoding="async"
-                    onError={(e) => {
-                      e.currentTarget.src = fallbackAquariumImage
-                    }}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block truncate">
-                    {currentStage.companion.badge}
-                  </span>
-                  <h3 className="font-tagline text-sm font-bold text-[#0A2540] leading-snug line-clamp-1 mt-0.5">
-                    {currentStage.companion.title}
-                  </h3>
-                  <p className="text-[11px] text-[#2C5270] truncate mt-0.5">
-                    {currentStage.companion.subtitle}
-                  </p>
-                  <div className="mt-1.5 flex items-center justify-between">
-                    <span className="text-xs font-black text-[#0369A1]">
-                      {currentStage.companion.price}
-                    </span>
-                    <span className="text-[11px] font-bold text-emerald-700 group-hover:underline inline-flex items-center gap-0.5">
-                      View <ChevronRight className="h-3 w-3" />
-                    </span>
+                    <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-emerald-400/60 px-3 py-1 text-[10.5px] font-extrabold text-emerald-800 shadow-xs">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        {liveStageSelection.primary.badges?.[0] || 'Curated Aquatics'}
+                      </span>
+                      <span className="inline-flex items-center rounded-full bg-[#0369A1]/95 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow-xs">
+                        Live Listing
+                      </span>
+                    </div>
+
+                    <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 !text-white">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-300 drop-shadow-xs">
+                          {liveStageSelection.primary.category}
+                        </span>
+                        <h2 className="font-tagline text-xl sm:text-2xl font-bold leading-snug !text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.65)]">
+                          {liveStageSelection.primary.title}
+                        </h2>
+                        <span className="block text-xs text-sky-100 mt-0.5 line-clamp-1 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)]">
+                          {liveStageSelection.primary.description}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-black text-[#0A2540] shadow-xs">
+                          {liveStageSelection.primary.price}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white group-hover:bg-emerald-500 transition">
+                          <span>Inspect</span>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                {/* Bottom 2-Tile Mosaic Row: Companion Specimen + Water Telemetry */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {liveStageSelection.companion ? (
+                    <article
+                      onClick={() => openQuickView(liveStageSelection.companion!)}
+                      className="group flex items-center gap-3.5 cursor-pointer rounded-2xl border border-sky-300/70 bg-white/95 p-3 shadow-[0_8px_22px_rgba(12,74,110,0.07)] transition hover:-translate-y-0.5 hover:border-emerald-500/75"
+                    >
+                      <div className="h-20 w-20 rounded-xl overflow-hidden bg-[#E2F0FA] border border-sky-200 shrink-0">
+                        <img
+                          src={liveStageSelection.companion.image || fallbackAquariumImage}
+                          alt={liveStageSelection.companion.title}
+                          loading="eager"
+                          decoding="async"
+                          onError={(e) => {
+                            e.currentTarget.src = fallbackAquariumImage
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block truncate">
+                          {liveStageSelection.companion.badges?.[0] || liveStageSelection.companion.category}
+                        </span>
+                        <h3 className="font-tagline text-sm font-bold text-[#0A2540] leading-snug line-clamp-1 mt-0.5">
+                          {liveStageSelection.companion.title}
+                        </h3>
+                        <p className="text-[11px] text-[#2C5270] truncate mt-0.5">
+                          {liveStageSelection.companion.description || liveStageSelection.companion.category}
+                        </p>
+                        <div className="mt-1.5 flex items-center justify-between">
+                          <span className="text-xs font-black text-[#0369A1]">
+                            {liveStageSelection.companion.price}
+                          </span>
+                          <span className="text-[11px] font-bold text-emerald-700 group-hover:underline inline-flex items-center gap-0.5">
+                            View <ChevronRight className="h-3 w-3" />
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  ) : (
+                    <div className="flex flex-col justify-between rounded-2xl border border-sky-300/65 bg-white/95 p-4 shadow-[0_8px_22px_rgba(12,74,110,0.06)]">
+                      <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-700">
+                        Patna Nature Studio
+                      </span>
+                      <p className="font-tagline text-base font-bold text-[#0A2540] mt-1">
+                        Live Oxygen Crating &amp; Dispatch
+                      </p>
+                      <p className="text-[11px] text-[#2C5270] mt-1">
+                        Every aquatic drop is conditioned before insulated transit.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col justify-between rounded-2xl border border-emerald-400/45 bg-gradient-to-br from-[#F4FAFE] via-white to-[#ECFDF5] p-4 shadow-[0_8px_22px_rgba(12,74,110,0.06)]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[#0369A1]">
+                        <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
+                        <span>Acclimation Chemistry</span>
+                      </span>
+                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    </div>
+                    <p className="font-tagline text-lg font-bold text-[#0A2540] mt-1.5">
+                      {liveStageSelection.primary.aquaticSpecs?.waterType || 'Freshwater'} •{' '}
+                      {liveStageSelection.primary.aquaticSpecs?.careLevel || 'Quarantined'}
+                    </p>
+                    <p className="text-[11px] font-medium text-[#2C5270] mt-1 leading-relaxed">
+                      Quarantined in Patna studio tubs with oxygen crating guarantee.
+                    </p>
                   </div>
                 </div>
-              </article>
-
-              <div className="flex flex-col justify-between rounded-2xl border border-emerald-400/45 bg-gradient-to-br from-[#F4FAFE] via-white to-[#ECFDF5] p-4 shadow-[0_8px_22px_rgba(12,74,110,0.06)]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-[#0369A1]">
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>{currentStage.telemetry.heading}</span>
-                  </span>
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              </>
+            ) : (
+              <div className="rounded-[2rem] border border-dashed border-sky-300 bg-white/90 p-8 sm:p-12 text-center space-y-3 shadow-xs">
+                <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#E0F2FE] text-[#0369A1]">
+                  <Fish className="h-7 w-7" />
                 </div>
-                <p className="font-tagline text-lg font-bold text-[#0A2540] mt-1.5">
-                  {currentStage.telemetry.specs}
-                </p>
-                <p className="text-[11px] font-medium text-[#2C5270] mt-1 leading-relaxed">
-                  {currentStage.telemetry.note}
+                <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#0A2540]">
+                  Aquatic Collection Launching Soon
+                </h3>
+                <p className="text-xs sm:text-sm text-[#2C5270] max-w-md mx-auto leading-relaxed">
+                  Our live aquatic species, planted habitats, and Optiwhite tanks will appear here as soon as our Admin team publishes new specimens.
                 </p>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
 
       {/* =====================================================================
-          BAND 2: NUMBERED HABITAT DIVISIONS STRIP
+          BAND 2: DYNAMIC HABITAT DIVISIONS STRIP
          ===================================================================== */}
-      <div className="section-shell mt-10 sm:mt-14">
-        <div className="flex flex-wrap items-end justify-between gap-2 mb-4 px-1">
-          <div>
-            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">
-              Explore By Division
-            </span>
-            <h2 className="font-tagline text-xl sm:text-2xl font-bold text-[#0A2540] mt-0.5">
-              Aquatic Worlds &amp; Habitat Gear
-            </h2>
-          </div>
-          {activeCategory !== 'All' && (
-            <button
-              type="button"
-              onClick={() => setActiveCategory('All')}
-              className="text-xs font-bold text-[#0369A1] hover:text-emerald-700 hover:underline cursor-pointer"
-            >
-              Show All Divisions ✕
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {aquariumCategoryGroups.slice(0, 4).map((cat, idx) => {
-            const isSelected = activeCategory === cat.title
-            const count = categoryCounts[cat.title] || 0
-            return (
+      {liveDivisionGroups.length > 0 && (
+        <div className="section-shell mt-10 sm:mt-14">
+          <div className="flex flex-wrap items-end justify-between gap-2 mb-4 px-1">
+            <div>
+              <span className="text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">
+                Explore By Division
+              </span>
+              <h2 className="font-tagline text-xl sm:text-2xl font-bold text-[#0A2540] mt-0.5">
+                Aquatic Worlds &amp; Habitat Gear
+              </h2>
+            </div>
+            {activeCategory !== 'All' && (
               <button
-                key={cat.title}
                 type="button"
-                onClick={() => {
-                  const nextCat = isSelected ? 'All' : cat.title
-                  setActiveCategory(nextCat)
-                }}
-                className={`group flex items-center gap-3.5 rounded-2xl border p-3 text-left transition duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
-                  isSelected
-                    ? 'border-[#0369A1] bg-gradient-to-r from-[#E0F2FE] via-[#FFFFFF] to-[#ECFDF5] shadow-[0_8px_22px_rgba(3,105,161,0.14)] ring-1 ring-[#0369A1]/30'
-                    : 'border-sky-300/65 bg-white hover:border-emerald-500/75 hover:-translate-y-0.5 shadow-[0_6px_18px_rgba(12,74,110,0.06)]'
-                }`}
+                onClick={() => setActiveCategory('All')}
+                className="text-xs font-bold text-[#0369A1] hover:text-emerald-700 hover:underline cursor-pointer"
               >
-                <div className="relative h-16 w-16 rounded-xl overflow-hidden bg-[#E2F0FA] border border-sky-200/80 shrink-0">
-                  <img
-                    src={cat.image}
-                    alt={cat.title}
-                    width={96}
-                    height={96}
-                    loading="lazy"
-                    decoding="async"
-                    onError={(e) => {
-                      e.currentTarget.src = fallbackAquariumImage
-                    }}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                  />
-                  <span className="absolute top-1 left-1 rounded bg-[#0A2540]/80 px-1 py-0.5 font-mono text-[9px] font-bold text-white">
-                    0{idx + 1}
-                  </span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="inline-block text-[9.5px] font-extrabold uppercase tracking-wider text-emerald-700">
-                    {cat.badge}
-                  </span>
-                  <h3 className="font-tagline text-sm font-bold text-[#0A2540] leading-snug truncate mt-0.5">
-                    {cat.title}
-                  </h3>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-semibold text-[#2C5270]">
-                      {count} {count === 1 ? 'listing' : 'listings'}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-0.5 font-extrabold ${
-                        isSelected ? 'text-[#0369A1]' : 'text-sky-700 group-hover:text-emerald-700'
-                      }`}
-                    >
-                      {isSelected ? 'Selected' : 'Filter'}
-                      <ChevronRight className="h-3 w-3" />
+                Show All Divisions ✕
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {liveDivisionGroups.map((cat, idx) => {
+              const isSelected = activeCategory === cat.title
+              return (
+                <button
+                  key={cat.title}
+                  type="button"
+                  onClick={() => {
+                    const nextCat = isSelected ? 'All' : cat.title
+                    setActiveCategory(nextCat)
+                  }}
+                  className={`group flex items-center gap-3.5 rounded-2xl border p-3 text-left transition duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+                    isSelected
+                      ? 'border-[#0369A1] bg-gradient-to-r from-[#E0F2FE] via-[#FFFFFF] to-[#ECFDF5] shadow-[0_8px_22px_rgba(3,105,161,0.14)] ring-1 ring-[#0369A1]/30'
+                      : 'border-sky-300/65 bg-white hover:border-emerald-500/75 hover:-translate-y-0.5 shadow-[0_6px_18px_rgba(12,74,110,0.06)]'
+                  }`}
+                >
+                  <div className="relative h-16 w-16 rounded-xl overflow-hidden bg-[#E2F0FA] border border-sky-200/80 shrink-0">
+                    <img
+                      src={cat.image}
+                      alt={cat.title}
+                      width={96}
+                      height={96}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.src = fallbackAquariumImage
+                      }}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                    <span className="absolute top-1 left-1 rounded bg-[#0A2540]/80 px-1 py-0.5 font-mono text-[9px] font-bold text-white">
+                      0{idx + 1}
                     </span>
                   </div>
-                </div>
-              </button>
-            )
-          })}
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-block text-[9.5px] font-extrabold uppercase tracking-wider text-emerald-700">
+                      Aquatic Division
+                    </span>
+                    <h3 className="font-tagline text-sm font-bold text-[#0A2540] leading-snug truncate mt-0.5">
+                      {cat.title}
+                    </h3>
+                    <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-semibold text-[#2C5270]">
+                        {cat.count} {cat.count === 1 ? 'listing' : 'listings'}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-0.5 font-extrabold ${
+                          isSelected ? 'text-[#0369A1]' : 'text-sky-700 group-hover:text-emerald-700'
+                        }`}
+                      >
+                        {isSelected ? 'Selected' : 'Filter'}
+                        <ChevronRight className="h-3 w-3" />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* =====================================================================
           BAND 3: SPECIMEN CATALOGUE COMMAND DOCK & GRID
@@ -686,7 +649,7 @@ export default function AcquarioTropicale() {
               <Filter className="h-3 w-3 text-emerald-600" />
               <span>Filter:</span>
             </span>
-            {AQUARIUM_BADGE_FILTERS.map((badge) => {
+            {dynamicAquaticBadges.map((badge) => {
               const isSelected = activeBadge === badge
               return (
                 <button
@@ -706,9 +669,22 @@ export default function AcquarioTropicale() {
           </div>
         </div>
 
-        {/* Specimen Product Cards Grid */}
+        {/* Specimen Product Cards Grid (with Skeleton Loader while fetching DB) */}
         <div id="aquario-cards-grid" className="mt-7 sm:mt-8">
-          {displayedProducts.length > 0 ? (
+          {isProductsLoading && allAquariumProducts.length === 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div
+                  key={`aqua-skeleton-${idx}`}
+                  className="rounded-2xl border border-sky-200/70 bg-white p-3 space-y-3 animate-pulse"
+                >
+                  <div className="aspect-square w-full rounded-xl bg-[#DFEEF9]" />
+                  <div className="h-3 w-1/2 rounded-full bg-[#E8F3FB]" />
+                  <div className="h-4 w-5/6 rounded-full bg-[#E8F3FB]" />
+                </div>
+              ))}
+            </div>
+          ) : displayedProducts.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
               {displayedProducts.map((product) => (
                 <ProductCard
@@ -729,22 +705,28 @@ export default function AcquarioTropicale() {
             <div className="rounded-3xl border border-sky-300/65 bg-white p-10 text-center space-y-3 shadow-xs">
               <Fish className="h-10 w-10 text-emerald-600 mx-auto opacity-90" />
               <h3 className="font-tagline text-xl font-bold text-[#0A2540]">
-                No Aquatic Specimens Found
+                {allAquariumProducts.length === 0
+                  ? 'Aquatic Specimens Launching Soon'
+                  : 'No Aquatic Specimens Found'}
               </h3>
               <p className="text-xs text-[#2C5270] max-w-sm mx-auto">
-                Try clearing your search terms or filter tags to discover more tropical wonders.
+                {allAquariumProducts.length === 0
+                  ? 'Specimens published by Admin under Aquatics will appear here automatically. You can pre-book or inquire via WhatsApp anytime.'
+                  : 'Try clearing your search terms or filter tags to discover more tropical wonders.'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveCategory('All')
-                  setActiveBadge('All')
-                  setSearchTerm('')
-                }}
-                className="rounded-full bg-[#0369A1] text-white px-5 py-2 text-xs font-bold hover:bg-[#0284C7] transition cursor-pointer shadow-xs"
-              >
-                Reset Aquatic Filters
-              </button>
+              {allAquariumProducts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory('All')
+                    setActiveBadge('All')
+                    setSearchTerm('')
+                  }}
+                  className="rounded-full bg-[#0369A1] text-white px-5 py-2 text-xs font-bold hover:bg-[#0284C7] transition cursor-pointer shadow-xs"
+                >
+                  Reset Aquatic Filters
+                </button>
+              )}
             </div>
           )}
 

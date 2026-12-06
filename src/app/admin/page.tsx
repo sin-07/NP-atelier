@@ -3738,32 +3738,103 @@ export default function AdminPage() {
         })()}
 
         {/* ========================================================================= */}
-        {/* TAB 7: MAKERS & AQUARISTS COLLECTIVE */}
+        {/* TAB 7: MAKERS & AQUARISTS COLLECTIVE (DYNAMIC FROM LIVE DB PRODUCTS) */}
         {/* ========================================================================= */}
-        {activeTab === 'artisans' && (
-          <div className="grid gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              { name: 'Dr. Vikram Aqua Studio', specialty: 'Captive Discus & Planted Tanks', items: 8, location: 'Kochi & Bengaluru', status: 'Master Aquarist' },
-              { name: 'Ananya & Maya', specialty: 'Silk Thread & Kundan Jewelry', items: 8, location: 'Jaipur / CA', status: 'Master Maker' },
-              { name: 'Reef Wonders Lab', specialty: 'Marine Clownfish & Zoanthid Corals', items: 4, location: 'Goa Coast', status: 'Reef Certified' },
-              { name: 'Clara & Fern', specialty: 'UV Pressed Florals & Resins', items: 6, location: 'Portland / Mumbai', status: 'Top Rated' },
-              { name: 'AquaScape Hardscape Co', specialty: 'Ohko Stone & Bonsai Driftwood', items: 5, location: 'Hyderabad', status: 'Hardscape Guild' },
-              { name: 'Aiden Apothecary', specialty: 'Botanical Soy Wax Candles', items: 5, location: 'Shimla Studios', status: 'Clean Certified' },
-            ].map((artisan, idx) => (
-              <div key={idx} className="glass-card p-4 sm:p-6">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-                    {artisan.status}
-                  </span>
-                  <span className="text-xs font-bold text-[#7A5B32]">{artisan.items} Offerings</span>
+        {activeTab === 'artisans' && (() => {
+          const studioMap = new Map<
+            string,
+            {
+              name: string
+              categories: Set<string>
+              items: number
+              department: 'crafts' | 'aquarium' | 'both'
+            }
+          >()
+
+          for (const p of products) {
+            const isAqua =
+              p.department === 'aquarium' || allAquariumCategories.includes(p.category)
+            if (isAqua && adminWorld !== 'aquarium') continue
+            if (!isAqua && adminWorld !== 'crafts') continue
+
+            const name =
+              (p.artisanName || '').trim() ||
+              (isAqua ? 'Acquario Tropicale Studio' : 'NP Atelier Craft Studio')
+            const existing = studioMap.get(name)
+            if (existing) {
+              existing.items += 1
+              if (p.category) existing.categories.add(p.category)
+            } else {
+              studioMap.set(name, {
+                name,
+                categories: new Set(p.category ? [p.category] : []),
+                items: 1,
+                department: isAqua ? 'aquarium' : 'crafts',
+              })
+            }
+          }
+
+          const studioList = Array.from(studioMap.values())
+          const founderCard =
+            adminWorld === 'aquarium'
+              ? {
+                  name: 'S. Nandan Verma',
+                  specialty: 'Co-Founder • Aquarist & Living Waters Curator',
+                  location: 'Patna Nature Studio',
+                  status: 'Lead Aquarist',
+                }
+              : {
+                  name: 'Poonam Verma',
+                  specialty: 'Founder • Lead Resin Artist & Craft Educator',
+                  location: 'NP Atelier Studio, Patna',
+                  status: 'Founder Studio',
+                }
+
+          return (
+            <div className="space-y-4">
+              <div className="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
+                    {founderCard.name}
+                  </h3>
+                  <p className="text-xs font-semibold text-[#5C4D3C]">
+                    {founderCard.specialty} • {founderCard.location}
+                  </p>
                 </div>
-                <h4 className="mt-2.5 sm:mt-3 font-tagline text-lg sm:text-xl font-bold text-[#141210]">{artisan.name}</h4>
-                <p className="text-xs font-semibold text-[#5C4D3C]">{artisan.specialty}</p>
-                <p className="mt-1.5 sm:mt-2 text-xs text-[#5C4D3C]">{artisan.location}</p>
+                <span className="rounded-full bg-[#EFE8DC] border border-[#8C6D46]/30 px-3 py-1 text-[11px] font-bold text-[#7A5B32]">
+                  {founderCard.status}
+                </span>
               </div>
-            ))}
-          </div>
-        )}
+
+              {studioList.length === 0 ? (
+                <div className="glass-card p-8 text-center text-xs text-[#5C4D3C]">
+                  No active maker studios in this department yet. Products you publish will populate studio breakdowns automatically.
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {studioList.map((studio) => (
+                    <div key={studio.name} className="glass-card p-4 sm:p-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                          Verified Live Studio
+                        </span>
+                        <span className="text-xs font-bold text-[#7A5B32]">
+                          {studio.items} {studio.items === 1 ? 'Offering' : 'Offerings'}
+                        </span>
+                      </div>
+                      <h4 className="mt-2.5 sm:mt-3 font-tagline text-lg sm:text-xl font-bold text-[#141210]">
+                        {studio.name}
+                      </h4>
+                      <p className="mt-1 text-xs font-semibold text-[#5C4D3C] line-clamp-2">
+                        {Array.from(studio.categories).join(' • ') || 'Handcrafted Editions'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })()}
       </div>
 
       {/* ========================================================================= */}

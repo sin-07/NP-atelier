@@ -1,79 +1,29 @@
 "use client"
 
-import { useMemo, useState, useRef, useEffect, useCallback, useDeferredValue } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useMemo, useState, useEffect, useCallback, useDeferredValue } from 'react'
+import { motion } from 'framer-motion'
 import {
-  ArrowUpRight,
-  BookOpen,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Droplets,
-  Fish,
   Grid2X2,
-  Heart,
-  Info,
   LayoutGrid,
-  Minus,
-  MessageCircle,
   Package,
-  Plus,
   RotateCcw,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  Star,
-  Waves,
   X,
 } from 'lucide-react'
 import ProductCard from './ProductCard'
 import { AtelierScriptText } from './BrandTypography'
 import {
   aquariumCategories,
-  aquariumCategoryGroups,
-  craftCategories,
-  categoryGroups,
-  inspirationTiles,
   Product,
 } from '../data/products'
 import { useGsapReveal } from '../hooks/useGsapReveal'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackCraftImage } from '../utils/fallbackImage'
-import { buildSingleProductWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
-import { lockScroll, unlockScroll } from '../utils/scrollLock'
-
-const BADGE_TAGS = [
-  'All',
-  'Trending',
-  'New',
-  'Atelier Signature',
-  'Handmade',
-  'Best Seller',
-  'Under ₹1,500',
-]
-
-const MAKER_ARTICLES = [
-  {
-    title: 'Hand-Cast Silk Thread & Kundan Jewelry Craftsmanship',
-    date: 'February 14, 2026',
-    image: 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052229/atelier_craft_marketplace/kundan-earrings.jpg',
-    category: 'Artisan Jewelry',
-  },
-  {
-    title: '10 Easy DIY Craft Ideas to Elevate Your Home Sanctuary',
-    date: 'January 18, 2026',
-    image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80',
-    category: 'DIY Home Decor',
-  },
-  {
-    title: 'The Art of Botanical UV Resin & Floral Preservation',
-    date: 'May 12, 2026',
-    image: 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=700&q=80',
-    category: 'Resin Art Studio',
-  },
-]
 
 export default function HandmadeGallery() {
   const { containerRef } = useGsapReveal({
@@ -84,14 +34,12 @@ export default function HandmadeGallery() {
   })
   const {
     products,
-    branding,
+    isProductsLoading,
     activeDepartment,
-    setActiveDepartment,
     addToCart,
     toggleWishlist,
     isWishlisted,
     setIsCartOpen,
-    addReview,
   } = useMarketplace()
   const { openQuickView } = useUIModals()
 
@@ -139,40 +87,64 @@ export default function HandmadeGallery() {
 
 
 
-  // Determine which showcase cards to show based strictly on crafts
-  const currentCategoryGroups = useMemo(() => {
-    return categoryGroups
-  }, [])
-
-  // Dynamic Category Pills based exclusively on craft categories
-  const categoryPills = useMemo(() => {
-    const dynamicCrafts = Array.from(
-      new Set([
-        ...craftCategories,
-        ...products
-          .filter(
-            (p: Product) =>
-              p.department === 'crafts' ||
-              (!p.department && !aquariumCategories.includes(p.category))
-          )
-          .map((p: Product) => p.category)
-          .filter(Boolean),
-      ])
-    )
-    return ['All Crafts', ...dynamicCrafts]
-  }, [products])
-
-  const filteredProducts = useMemo(() => {
-    const query = deferredSearchTerm.trim().toLowerCase()
-
-    let result = products.filter((product: Product) => {
-      // Exclude ALL aquarium items - Crafts section ONLY
+  const craftProducts = useMemo(() => {
+    return products.filter((product: Product) => {
       const isAquarium =
         product.department === 'aquarium' ||
         aquariumCategories.includes(product.category) ||
         Boolean(product.aquaticSpecs)
-      if (isAquarium) return false
+      return !isAquarium
+    })
+  }, [products])
 
+  // Dynamic category showcase cards built strictly from live Admin-created craft products
+  const currentCategoryGroups = useMemo(() => {
+    const map = new Map<string, { title: string; image: string; count: number }>()
+    for (const p of craftProducts) {
+      const cat = (p.category || '').trim()
+      if (!cat) continue
+      const existing = map.get(cat)
+      if (existing) {
+        existing.count += 1
+      } else {
+        map.set(cat, {
+          title: cat,
+          image: p.image || fallbackCraftImage,
+          count: 1,
+        })
+      }
+    }
+    return Array.from(map.values()).slice(0, 4)
+  }, [craftProducts])
+
+  // Dynamic Category Pills based exclusively on populated Craft categories
+  const categoryPills = useMemo(() => {
+    const dynamicCrafts = Array.from(
+      new Set<string>(
+        craftProducts.map((p: Product) => String(p.category || '').trim()).filter(Boolean)
+      )
+    )
+    return ['All Crafts', ...dynamicCrafts]
+  }, [craftProducts])
+
+  // Dynamic Badge Filter Pills based on badges present on live products
+  const badgeFilterPills = useMemo(() => {
+    const tags = new Set<string>()
+    let hasUnder1500 = false
+    for (const p of craftProducts) {
+      for (const b of p.badges || []) {
+        if (b && b.trim()) tags.add(b.trim())
+      }
+      const priceNum = Number.parseFloat(String(p.price).replace(/[^0-9.]/g, '')) || 0
+      if (priceNum > 0 && priceNum <= 1500) hasUnder1500 = true
+    }
+    return ['All', ...Array.from(tags).slice(0, 5), ...(hasUnder1500 ? ['Under ₹1,500'] : [])]
+  }, [craftProducts])
+
+  const filteredProducts = useMemo(() => {
+    const query = deferredSearchTerm.trim().toLowerCase()
+
+    const result = craftProducts.filter((product: Product) => {
       // Category filter
       let matchesCategory = true
       if (activeCategory !== 'All' && activeCategory !== 'All Crafts') {
@@ -219,7 +191,7 @@ export default function HandmadeGallery() {
     }
 
     return result
-  }, [activeDepartment, activeCategory, activeBadge, products, deferredSearchTerm, sortBy])
+  }, [craftProducts, activeCategory, activeBadge, deferredSearchTerm, sortBy])
 
   // Pagination & progressive display metrics
   const totalItems = filteredProducts.length
@@ -319,53 +291,55 @@ export default function HandmadeGallery() {
           </p>
         </div>
 
-        {/* Visual Category Showcase Cards */}
-        <div className="gsap-gallery-section grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
-          {currentCategoryGroups.map((cat) => {
-            const isSelected = activeCategory === cat.title
-            return (
-              <button
-                key={cat.title}
-                type="button"
-                onClick={() => {
-                  setActiveCategory(isSelected ? 'All' : cat.title)
-                }}
-                className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition duration-300 cursor-pointer ${
-                  isSelected
-                    ? 'border-[#B68D52] ring-2 ring-[#D4AF78]/45 shadow-[0_12px_32px_rgba(109,87,56,0.16)] bg-gradient-to-b from-[#FAF6EF] via-[#FCF9F4] to-[#F3ECE1]'
-                    : 'border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F4EDE2] hover:border-[#B68D52]/65 hover:shadow-[0_10px_28px_rgba(68,52,32,0.12)] hover:-translate-y-0.5'
-                }`}
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE8DC]">
-                  <img
-                    src={cat.image}
-                    alt={cat.title}
-                    width={400}
-                    height={250}
-                    loading="lazy"
-                    decoding="async"
-                    onError={(e) => {
-                      e.currentTarget.src = fallbackCraftImage
-                    }}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                  <span className="absolute bottom-2 left-2.5 right-2.5 truncate font-tagline text-xs sm:text-sm font-bold text-[#F9F5EE]">
-                    {cat.title}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between p-2.5 sm:p-3 bg-[#FCF9F4]">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B32] truncate max-w-[120px]">
-                    {cat.badge}
-                  </span>
-                  <span className="text-[10px] text-[#141210] font-bold shrink-0">
-                    {isSelected ? 'Selected ✓' : 'Browse →'}
-                  </span>
-                </div>
-              </button>
-            )
-          })}
-        </div>
+        {/* Visual Category Showcase Cards (strictly from live Admin categories) */}
+        {currentCategoryGroups.length > 0 && (
+          <div className="gsap-gallery-section grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
+            {currentCategoryGroups.map((cat) => {
+              const isSelected = activeCategory === cat.title
+              return (
+                <button
+                  key={cat.title}
+                  type="button"
+                  onClick={() => {
+                    setActiveCategory(isSelected ? 'All' : cat.title)
+                  }}
+                  className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition duration-300 cursor-pointer ${
+                    isSelected
+                      ? 'border-[#B68D52] ring-2 ring-[#D4AF78]/45 shadow-[0_12px_32px_rgba(109,87,56,0.16)] bg-gradient-to-b from-[#FAF6EF] via-[#FCF9F4] to-[#F3ECE1]'
+                      : 'border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F4EDE2] hover:border-[#B68D52]/65 hover:shadow-[0_10px_28px_rgba(68,52,32,0.12)] hover:-translate-y-0.5'
+                  }`}
+                >
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE8DC]">
+                    <img
+                      src={cat.image}
+                      alt={cat.title}
+                      width={400}
+                      height={250}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.src = fallbackCraftImage
+                      }}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                    <span className="absolute bottom-2 left-2.5 right-2.5 truncate font-tagline text-xs sm:text-sm font-bold text-[#F9F5EE]">
+                      {cat.title}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-2.5 sm:p-3 bg-[#FCF9F4]">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B32] truncate max-w-[120px]">
+                      {cat.count} {cat.count === 1 ? 'creation' : 'creations'}
+                    </span>
+                    <span className="text-[10px] text-[#141210] font-bold shrink-0">
+                      {isSelected ? 'Selected ✓' : 'Browse →'}
+                    </span>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         {/* LUXURY COMMAND & FILTER SKELETON */}
         <div className="gsap-gallery-section relative rounded-[2rem] sm:rounded-[2.5rem] border border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F5EFE5] p-4 sm:p-6 lg:p-7 shadow-[0_18px_42px_rgba(68,52,32,0.08)] overflow-hidden">
@@ -525,7 +499,7 @@ export default function HandmadeGallery() {
               </div>
 
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-1 flex-1">
-                {BADGE_TAGS.map((tag) => {
+                {badgeFilterPills.map((tag) => {
                   const isSelected = activeBadge === tag
                   return (
                     <button
@@ -550,21 +524,44 @@ export default function HandmadeGallery() {
           </div>
         </div>
 
-        {/* Product Cards Display */}
-        {filteredProducts.length === 0 ? (
+        {/* Product Cards Display (with Skeleton Loading State) */}
+        {isProductsLoading && craftProducts.length === 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={`catalog-skeleton-${idx}`}
+                className="rounded-[1.65rem] border border-[#8C6D46]/20 bg-[#FCF9F4] p-3 space-y-3 animate-pulse"
+              >
+                <div className="aspect-square sm:aspect-[4/4.3] w-full rounded-2xl bg-[#E8DFD1]" />
+                <div className="h-3 w-1/2 rounded-full bg-[#E5DCCD]" />
+                <div className="h-4 w-5/6 rounded-full bg-[#E5DCCD]" />
+                <div className="flex justify-between pt-2">
+                  <div className="h-5 w-16 rounded-full bg-[#E5DCCD]" />
+                  <div className="h-7 w-20 rounded-full bg-[#E5DCCD]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="glass-card flex flex-col items-center justify-center p-12 text-center border border-[#6D5738]/20 bg-[#FCF9F4] rounded-2xl">
             <Package className="h-12 w-12 text-[#5C4D3C]" />
-            <h3 className="mt-4 font-tagline text-2xl font-bold text-[#141210]">No Items Found</h3>
+            <h3 className="mt-4 font-tagline text-2xl font-bold text-[#141210]">
+              {craftProducts.length === 0 ? 'Fresh Creations Launching Soon' : 'No Items Found'}
+            </h3>
             <p className="mt-2 text-sm text-[#5C4D3C]">
-              Try adjusting your category or filter selection.
+              {craftProducts.length === 0
+                ? 'Products added by Admin will appear here automatically.'
+                : 'Try adjusting your category or filter selection.'}
             </p>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="btn-primary mt-6 text-xs"
-            >
-              Reset All Filters
-            </button>
+            {craftProducts.length > 0 && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="btn-primary mt-6 text-xs"
+              >
+                Reset All Filters
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -727,86 +724,37 @@ export default function HandmadeGallery() {
           </>
         )}
 
-        {/* INSPIRATION & JOURNALS */}
-        <section id="inspiration" className="gsap-gallery-section glass-card overflow-hidden p-6 sm:p-10 lg:p-12 border border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F5EFE5] rounded-3xl">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="section-eyebrow">
-              <BookOpen className="h-3.5 w-3.5 text-[#7A5B32]" /> Artisan Craft Journals
-            </span>
-            <h3 className="mt-3 text-3xl sm:text-4xl text-[#141210] font-tagline font-semibold tracking-tight">
-              Inspiration for Every Maker &amp; Collector
-            </h3>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#5C4D3C]">
-              Explore tactile textures, botanical resin preservation, and artisanal craft stories from our creative studio.
-            </p>
-          </div>
-
-          {/* 3 Editorial Cards */}
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {MAKER_ARTICLES.map((article, i) => (
-              <div
-                key={i}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#6D5738]/20 bg-[#FCF9F4] p-4 transition-[border-color,box-shadow] duration-200 ease-out hover:border-[#B68D52]/70 hover:shadow-[0_12px_28px_rgba(68,52,32,0.12)]"
-              >
-                <div>
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-[#EFE8DC]">
-                    <img
-                      src={article.image}
-                      alt={article.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute top-2.5 left-2.5 rounded-full bg-[#141210]/85 border border-[#D4AF78]/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#E5C18A] shadow-sm">
-                      {article.category}
-                    </span>
-                  </div>
-                  <div className="mt-4 space-y-1.5">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#5C4D3C]">
-                      {article.date}
-                    </p>
-                    <h4 className="font-tagline text-xl font-bold leading-snug text-[#141210] transition group-hover:text-[#7A5B32]">
-                      {article.title}
-                    </h4>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#6D5738]/20 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#7A5B32] flex items-center gap-1 group-hover:underline">
-                    Read Journal <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Tactile Studio Moodboard preview tiles */}
-          <div className="mt-8 pt-8 border-t border-[#6D5738]/20">
+        {/* LIVE STUDIO VISUAL SHOWCASE STRIP (Strictly Admin-Added Products) */}
+        {craftProducts.length >= 2 && (
+          <section id="inspiration" className="gsap-gallery-section rounded-3xl border border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F5EFE5] p-5 sm:p-8 shadow-xs">
             <p className="text-xs font-bold uppercase tracking-widest text-[#5C4D3C] text-center mb-4">
-              Tactile Artisan Studio Moodboard
+              Live Studio Creation Gallery
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {inspirationTiles.slice(0, 6).map((tile) => (
-                <div
-                  key={tile.title}
-                  className="group relative aspect-square overflow-hidden rounded-xl border border-[#6D5738]/20 bg-[#EFE8DC]"
+              {craftProducts.slice(0, 6).map((prod) => (
+                <button
+                  key={`mood-${prod.id}`}
+                  type="button"
+                  onClick={() => handleQuickView(prod)}
+                  className="group relative aspect-square overflow-hidden rounded-xl border border-[#6D5738]/20 bg-[#EFE8DC] cursor-pointer text-left"
                 >
                   <img
-                    src={tile.image}
-                    alt={tile.title}
+                    src={prod.image || fallbackCraftImage}
+                    alt={prod.title}
                     loading="lazy"
                     onError={(e) => {
                       e.currentTarget.src = fallbackCraftImage
                     }}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2">
-                    <span className="text-[10px] font-bold text-[#F9F5EE] truncate">{tile.title}</span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2.5">
+                    <span className="text-[10px] font-bold text-[#F9F5EE] line-clamp-2">{prod.title}</span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </div>
     </section>
   )

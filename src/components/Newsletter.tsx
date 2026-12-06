@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react'
-import { CheckCircle2, Mail, Send, Sparkles } from 'lucide-react'
+import { CheckCircle2, Loader2, Mail, Send, Sparkles } from 'lucide-react'
 import { useGsapReveal } from '../hooks/useGsapReveal'
 import { useMarketplace } from '../context/MarketplaceContext'
 
@@ -11,20 +11,45 @@ export default function Newsletter() {
     yOffset: 12,
     duration: 0.35,
   })
-  const { showToast, applyCouponCode } = useMarketplace()
+  const { branding, showToast } = useMarketplace()
   const [email, setEmail] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubscribed, setIsSubscribed] = useState(false)
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email.trim()) return
+    const cleanEmail = email.trim()
+    if (!cleanEmail || isSubmitting) return
 
-    setIsSubscribed(true)
-    showToast({
-      title: 'Welcome to the Circle',
-      message: 'Thank you for subscribing to NP Atelier Studio Notes.',
-      type: 'success',
-    })
+    setIsSubmitting(true)
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Newsletter Subscriber',
+          email: cleanEmail,
+          subject: 'NP Atelier Circle Subscription',
+          message: `New visitor subscribed to NP Atelier Circle studio updates: ${cleanEmail}`,
+        }),
+      })
+      if (!res.ok) throw new Error('Subscription failed')
+      setIsSubscribed(true)
+      setEmail('')
+      showToast({
+        title: 'Welcome to the Circle',
+        message: 'Thank you for subscribing to NP Atelier Studio Notes.',
+        type: 'success',
+      })
+    } catch {
+      showToast({
+        title: 'Could Not Subscribe',
+        message: 'Please try again in a moment.',
+        type: 'error',
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -39,12 +64,15 @@ export default function Newsletter() {
               Join the Soft <span className="italic font-normal text-gold-gradient">Handmade Circle</span>
             </h2>
             <p className="body-lead mt-4 max-w-xl text-[#524436]">
-              Get notified of limited batch drops, maker studio journals, and seasonal DIY tutorials directly from our atelier.
+              Get notified of limited batch drops and seasonal handmade releases directly from our studio.
             </p>
             <div className="mt-5 flex items-center gap-3">
               <img
-                src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=300&q=80"
-                alt="Artisan studio box"
+                src={
+                  branding?.logoImageUrl ||
+                  'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg'
+                }
+                alt={branding?.siteName || 'NP Atelier'}
                 width={48}
                 height={48}
                 loading="lazy"
@@ -65,7 +93,7 @@ export default function Newsletter() {
                 </div>
                 <h3 className="mt-3 font-tagline text-2xl font-bold text-[#141210]">You&apos;re on the list!</h3>
                 <p className="mt-1 text-xs text-[#5C4D3C]">
-                  Thank you for joining. You will receive exclusive early access to artisan drops and studio journals.
+                  Thank you for joining. You will receive updates on our latest studio drops.
                 </p>
               </div>
             ) : (
@@ -75,6 +103,7 @@ export default function Newsletter() {
                   <input
                     type="email"
                     required
+                    disabled={isSubmitting}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address"
@@ -83,10 +112,20 @@ export default function Newsletter() {
                 </div>
                 <button
                   type="submit"
-                  className="btn-primary h-14 px-8 text-sm font-bold shrink-0 shadow-sm cursor-pointer"
+                  disabled={isSubmitting}
+                  className="btn-primary h-14 px-8 text-sm font-bold shrink-0 shadow-sm cursor-pointer disabled:opacity-70"
                 >
-                  <Send className="h-4 w-4" />
-                  Subscribe
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Joining...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      <span>Subscribe</span>
+                    </>
+                  )}
                 </button>
               </form>
             )}

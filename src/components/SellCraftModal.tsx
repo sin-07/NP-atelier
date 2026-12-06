@@ -409,7 +409,7 @@ export default function SellCraftModal() {
                         value={formState.image}
                         onChange={(e) => setFormState({ ...formState, image: e.target.value })}
                         className={`h-11 w-full rounded-xl border pl-10 pr-4 text-xs outline-none transition font-medium ${wt.input}`}
-                        placeholder="https://res.cloudinary.com/... or https://images.unsplash.com/..."
+                        placeholder="https://res.cloudinary.com/..."
                       />
                     </div>
                   )}
