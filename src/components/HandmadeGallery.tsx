@@ -20,7 +20,7 @@ import {
   aquariumCategories,
   Product,
 } from '../data/products'
-import { useGsapReveal } from '../hooks/useGsapReveal'
+import { useGsapReveal, useGsapStagger } from '../hooks/useGsapReveal'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackCraftImage } from '../utils/fallbackImage'
@@ -28,9 +28,9 @@ import { fallbackCraftImage } from '../utils/fallbackImage'
 export default function HandmadeGallery() {
   const { containerRef } = useGsapReveal({
     selector: '.gsap-gallery-section',
-    stagger: 0.035,
-    yOffset: 12,
-    duration: 0.35,
+    stagger: 0.04,
+    yOffset: 14,
+    duration: 0.45,
   })
   const {
     products,
@@ -84,6 +84,12 @@ export default function HandmadeGallery() {
     setCurrentPage(1)
     setVisibleCount(12)
   }
+
+  const craftGridRef = useGsapStagger<HTMLDivElement>(
+    ':scope > *',
+    [activeDepartment, activeCategory, activeBadge, deferredSearchTerm, sortBy, currentPage, visibleCount, layoutMode, products.length],
+    { y: 12, scale: 0.985, duration: 0.42, stagger: 0.03 }
+  )
 
 
 
@@ -567,6 +573,7 @@ export default function HandmadeGallery() {
           <>
             <div
               id="collection-browse"
+              ref={craftGridRef}
               className={`grid transition-all duration-200 ${
                 layoutMode === 'grid'
                   ? 'grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5'

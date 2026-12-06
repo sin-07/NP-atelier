@@ -22,28 +22,23 @@ const Newsletter = dynamic(() => import('./Newsletter'))
 
 const pageSlideVariants: Variants = {
   enter: (direction: number) => ({
-    x: direction === 0 ? 0 : direction > 0 ? 48 : -48,
+    x: direction === 0 ? 0 : direction > 0 ? 36 : -36,
     opacity: 0,
-    filter: 'blur(2px)',
   }),
   center: {
     x: 0,
     opacity: 1,
-    filter: 'blur(0px)',
     transition: {
-      x: { type: 'spring', stiffness: 280, damping: 28 },
-      opacity: { duration: 0.22, ease: 'easeOut' },
-      filter: { duration: 0.2 },
+      x: { type: 'spring', stiffness: 320, damping: 30 },
+      opacity: { duration: 0.2, ease: 'easeOut' },
     },
   },
   exit: (direction: number) => ({
-    x: direction === 0 ? 0 : direction > 0 ? -48 : 48,
+    x: direction === 0 ? 0 : direction > 0 ? -36 : 36,
     opacity: 0,
-    filter: 'blur(2px)',
     transition: {
-      x: { duration: 0.16, ease: 'easeIn' },
-      opacity: { duration: 0.14, ease: 'easeIn' },
-      filter: { duration: 0.14 },
+      x: { duration: 0.15, ease: 'easeIn' },
+      opacity: { duration: 0.13, ease: 'easeIn' },
     },
   }),
 }

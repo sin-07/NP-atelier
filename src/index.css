@@ -571,20 +571,10 @@
     border-color: rgba(2, 132, 199, 0.65);
   }
 
-  /* Reveal on Scroll */
-  .reveal {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-    transition:
-      opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .reveal.is-visible,
-  .is-visible .reveal,
-  .is-visible.reveal {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+  /* GPU acceleration utility for GSAP & smooth composite transforms */
+  .gsap-gpu {
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
 }
 

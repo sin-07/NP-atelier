@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo, useState, useEffect, useDeferredValue } from 'react'
+import { useMemo, useState, useEffect, useRef, useDeferredValue } from 'react'
+import gsap from 'gsap'
 import {
   Fish,
   Waves,
@@ -28,6 +29,8 @@ import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackAquariumImage } from '../utils/fallbackImage'
 import { AQUATIC_CONTACT_EMAIL } from '../utils/worldTheme'
+import { useGsapReveal, useGsapStagger } from '../hooks/useGsapReveal'
+import useReducedMotion from '../hooks/useReducedMotion'
 
 const AQUARIUM_BADGE_FILTERS = [
   'All',
@@ -56,6 +59,16 @@ export default function AcquarioTropicale() {
     setIsCartOpen,
   } = useMarketplace()
   const { openQuickView } = useUIModals()
+
+  const reduced = useReducedMotion()
+  const { containerRef: aquaRevealRef } = useGsapReveal<HTMLElement>({
+    selector: '.gsap-aqua-reveal',
+    y: 14,
+    duration: 0.46,
+    stagger: 0.045,
+  })
+  const aquaStageRef = useRef<HTMLDivElement>(null)
+  const isStageInitialRef = useRef(true)
 
   const [stageTab, setStageTab] = useState<StageTabKey>('fish')
   const [activeCategory, setActiveCategory] = useState('All')
@@ -169,6 +182,69 @@ export default function AcquarioTropicale() {
     return filteredProducts.slice(0, visibleCount)
   }, [filteredProducts, visibleCount])
 
+  const aquaGridRef = useGsapStagger<HTMLDivElement>(
+    ':scope > *',
+    [activeCategory, activeBadge, deferredSearchTerm, sortBy, visibleCount, displayedProducts.length],
+    { y: 12, scale: 0.985, duration: 0.42, stagger: 0.032 }
+  )
+
+  // Smooth GSAP entrance for Band 1 panoramic canvas (never hides at opacity 0)
+  useEffect(() => {
+    if (reduced || !aquaRevealRef.current) return
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.gsap-aqua-hero',
+        { y: 14, scale: 0.988 },
+        {
+          y: 0,
+          scale: 1,
+          duration: 0.46,
+          stagger: 0.055,
+          ease: 'power3.out',
+          force3D: true,
+          clearProps: 'transform',
+        }
+      )
+      gsap.to('.gsap-aqua-orb', {
+        y: 'random(-10, 10)',
+        x: 'random(-8, 8)',
+        duration: 7,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        stagger: 0.8,
+        force3D: true,
+      })
+    }, aquaRevealRef)
+    return () => ctx.revert()
+  }, [reduced, aquaRevealRef])
+
+  // Silky stage tab cross-glide
+  useEffect(() => {
+    if (isStageInitialRef.current) {
+      isStageInitialRef.current = false
+      return
+    }
+    if (reduced || !aquaStageRef.current) return
+    const cards = aquaStageRef.current.querySelectorAll('.gsap-aqua-stage-card')
+    if (!cards.length) return
+    gsap.killTweensOf(cards)
+    gsap.fromTo(
+      cards,
+      { opacity: 0.88, y: 8, scale: 0.988 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.34,
+        stagger: 0.045,
+        ease: 'power3.out',
+        force3D: true,
+        clearProps: 'transform,opacity',
+      }
+    )
+  }, [stageTab, reduced])
+
   const scrollToCatalogue = (categoryFilter?: string) => {
     if (categoryFilter) {
       setActiveCategory(categoryFilter)
@@ -182,6 +258,7 @@ export default function AcquarioTropicale() {
   return (
     <section
       id="acquario-tropicale"
+      ref={aquaRevealRef}
       className="relative scroll-mt-24 pt-4 sm:pt-6 pb-16 sm:pb-24 bg-[#F0F7FC] text-[#0A2540] overflow-x-clip"
     >
       {/* Anchor for backwards compatibility */}
@@ -189,11 +266,11 @@ export default function AcquarioTropicale() {
 
       {/* Subtle Open-Canvas Atmospheric Glows (Zero outer white card box) */}
       <div
-        className="pointer-events-none absolute -top-20 -left-24 h-96 w-96 rounded-full"
+        className="gsap-aqua-orb pointer-events-none absolute -top-20 -left-24 h-96 w-96 rounded-full"
         style={{ background: 'radial-gradient(circle, rgba(2,132,199,0.14) 0%, transparent 70%)' }}
       />
       <div
-        className="pointer-events-none absolute top-16 right-0 h-[28rem] w-[28rem] rounded-full"
+        className="gsap-aqua-orb pointer-events-none absolute top-16 right-0 h-[28rem] w-[28rem] rounded-full"
         style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 70%)' }}
       />
 
@@ -226,7 +303,7 @@ export default function AcquarioTropicale() {
         {/* Open 12-Col Architectural Mosaic (Left Editorial Column + Right Feature Panorama & Bento) */}
         <div className="mt-7 sm:mt-10 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* LEFT 5 COLS: Editorial Narrative & Telemetry */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-6 pt-1">
+          <div className="gsap-aqua-hero lg:col-span-5 flex flex-col justify-between space-y-6 pt-1">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/75 bg-white/85 px-3 py-1 text-[11px] font-bold text-[#0369A1] shadow-2xs">
                 <Waves className="h-3.5 w-3.5 text-emerald-600" />
@@ -314,7 +391,7 @@ export default function AcquarioTropicale() {
           </div>
 
           {/* RIGHT 7 COLS: Live Admin Specimen Showcase Stage */}
-          <div className="lg:col-span-7 space-y-4">
+          <div ref={aquaStageRef} className="gsap-aqua-hero lg:col-span-7 space-y-4">
             {/* Numbered Underline Stage Selector */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex items-center gap-1 rounded-full border border-sky-300/75 bg-white/90 p-1 shadow-xs">
@@ -360,7 +437,7 @@ export default function AcquarioTropicale() {
                 {/* Primary Wide Panoramic Specimen Feature */}
                 <article
                   onClick={() => openQuickView(liveStageSelection.primary!)}
-                  className="group relative cursor-pointer overflow-hidden rounded-[2rem] border border-sky-300/70 bg-white shadow-[0_18px_42px_rgba(12,74,110,0.10)] transition duration-300 hover:border-emerald-500/70"
+                  className="gsap-aqua-stage-card group relative cursor-pointer overflow-hidden rounded-[2rem] border border-sky-300/70 bg-white shadow-[0_18px_42px_rgba(12,74,110,0.10)] transition duration-300 hover:border-emerald-500/70"
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#E2F0FA]">
                     <img
@@ -503,7 +580,7 @@ export default function AcquarioTropicale() {
           BAND 2: DYNAMIC HABITAT DIVISIONS STRIP
          ===================================================================== */}
       {liveDivisionGroups.length > 0 && (
-        <div className="section-shell mt-10 sm:mt-14">
+        <div className="gsap-aqua-reveal section-shell mt-10 sm:mt-14">
           <div className="flex flex-wrap items-end justify-between gap-2 mb-4 px-1">
             <div>
               <span className="text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-emerald-700">
@@ -685,7 +762,7 @@ export default function AcquarioTropicale() {
               ))}
             </div>
           ) : displayedProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+            <div ref={aquaGridRef} className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
               {displayedProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -748,7 +825,7 @@ export default function AcquarioTropicale() {
       {/* =====================================================================
           BAND 4: HOW LIVE DISPATCH WORKS + AQUARIST CONCIERGE BANNER
          ===================================================================== */}
-      <div className="section-shell mt-12 sm:mt-16 space-y-6">
+      <div className="gsap-aqua-reveal section-shell mt-12 sm:mt-16 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-sky-300/65 bg-white p-5 shadow-xs">
             <div className="flex items-center gap-3">

@@ -94,31 +94,43 @@ export default function Hero() {
     if (!heroContainerRef.current) return
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power2.out' } })
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out', force3D: true } })
 
       tl.fromTo(
         ['.gsap-hero-header', '.gsap-hero-title', '.gsap-hero-text'],
-        { y: 10 },
-        { y: 0, duration: 0.36, stagger: 0.04, clearProps: 'transform' }
+        { y: 14 },
+        { y: 0, duration: 0.48, stagger: 0.05, clearProps: 'transform' }
       )
         .fromTo(
           ['.gsap-hero-cta', '.gsap-hero-trust'],
-          { y: 8 },
-          { y: 0, duration: 0.32, stagger: 0.03, clearProps: 'transform' },
-          '-=0.22'
+          { y: 10 },
+          { y: 0, duration: 0.4, stagger: 0.04, clearProps: 'transform' },
+          '-=0.3'
         )
         .fromTo(
           '.gsap-hero-card',
-          { y: 10 },
-          { y: 0, duration: 0.36, stagger: 0.05, clearProps: 'transform' },
-          '-=0.26'
+          { y: 14, scale: 0.985 },
+          { y: 0, scale: 1, duration: 0.46, stagger: 0.06, clearProps: 'transform' },
+          '-=0.32'
         )
         .fromTo(
           '.gsap-hero-perk',
-          { y: 8 },
-          { y: 0, duration: 0.3, stagger: 0.03, clearProps: 'transform' },
-          '-=0.22'
+          { y: 10, scale: 0.99 },
+          { y: 0, scale: 1, duration: 0.38, stagger: 0.035, clearProps: 'transform' },
+          '-=0.28'
         )
+
+      // Feather-light GPU ambient drift on background glow orbs
+      gsap.to('.gsap-hero-orb', {
+        y: 'random(-10, 10)',
+        x: 'random(-8, 8)',
+        duration: 6.5,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        stagger: 0.7,
+        force3D: true,
+      })
     }, heroContainerRef)
 
     return () => ctx.revert()
@@ -141,15 +153,24 @@ export default function Hero() {
       isHeroTabInitial.current = false
       return
     }
-    if (!stageRef.current) return
+    if (reduced || !stageRef.current) return
     const cards = stageRef.current.querySelectorAll('.gsap-hero-card')
     gsap.killTweensOf(cards)
     gsap.fromTo(
       cards,
-      { opacity: 0.75, scale: 0.99 },
-      { opacity: 1, scale: 1, duration: 0.22, stagger: 0.03, ease: 'power2.out', clearProps: 'opacity,scale' }
+      { opacity: 0.88, y: 8, scale: 0.985 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.34,
+        stagger: 0.045,
+        ease: 'power3.out',
+        force3D: true,
+        clearProps: 'transform,opacity',
+      }
     )
-  }, [activeTab])
+  }, [activeTab, reduced])
 
   const mouseRafRef = useRef<number | null>(null)
 
@@ -232,23 +253,23 @@ export default function Hero() {
   }
 
   return (
-    <section id="home" className="section-shell pt-4 sm:pt-8 is-visible">
+    <section id="home" className="section-shell pt-4 sm:pt-8">
       {/* Grand Architectural Canvas */}
       <div
         ref={heroContainerRef}
-        className="reveal is-visible relative overflow-hidden rounded-[2.5rem] border border-[#8C6D46]/25 bg-gradient-to-br from-[#FAF7F2] via-[#F5F0E8] to-[#EDE4DD] p-6 sm:p-10 lg:p-12 shadow-[0_20px_50px_rgba(72,54,30,0.09),0_0_1px_1px_rgba(139,109,71,0.18)]"
+        className="gsap-gpu relative overflow-hidden rounded-[2.5rem] border border-[#8C6D46]/25 bg-gradient-to-br from-[#FAF7F2] via-[#F5F0E8] to-[#EDE4DD] p-6 sm:p-10 lg:p-12 shadow-[0_20px_50px_rgba(72,54,30,0.09),0_0_1px_1px_rgba(139,109,71,0.18)]"
       >
         {/* Soft Ambient Radiance Highlights */}
         <div
-          className="absolute -left-20 -top-20 h-80 w-80 rounded-full pointer-events-none"
+          className="gsap-hero-orb absolute -left-20 -top-20 h-80 w-80 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(212,175,120,0.20) 0%, transparent 70%)' }}
         />
         <div
-          className="absolute right-0 top-1/3 h-96 w-96 rounded-full pointer-events-none"
+          className="gsap-hero-orb absolute right-0 top-1/3 h-96 w-96 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(184,146,90,0.16) 0%, transparent 70%)' }}
         />
         <div
-          className="absolute -bottom-20 left-1/3 h-80 w-80 rounded-full pointer-events-none"
+          className="gsap-hero-orb absolute -bottom-20 left-1/3 h-80 w-80 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.12) 0%, transparent 70%)' }}
         />
 

@@ -16,6 +16,11 @@ export interface GsapRevealOptions {
   selector?: string
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export function useGsapReveal<T extends HTMLElement = HTMLElement>(
   options: GsapRevealOptions = {}
 ) {
@@ -23,77 +28,70 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
   const hasAnimatedRef = useRef(false)
 
   const {
-    threshold = 0.05,
-    rootMargin = '0px 0px 120px 0px',
-    y = 12,
+    threshold = 0.04,
+    rootMargin = '0px 0px 140px 0px',
+    y = 14,
     yOffset,
-    duration = 0.35,
-    stagger = 0.035,
+    scale = 0.985,
+    duration = 0.46,
+    stagger = 0.045,
     delay = 0,
     targetSelector,
     selector,
   } = options
 
-  const resolvedY = yOffset !== undefined ? Math.min(yOffset, 14) : y
+  const resolvedY = yOffset !== undefined ? Math.min(yOffset, 18) : y
   const resolvedSelector = selector || targetSelector || '.gsap-reveal-item'
 
   useEffect(() => {
     const node = containerRef.current
     if (!node || typeof window === 'undefined') return
+    if (prefersReducedMotion()) return
 
     let observer: IntersectionObserver | null = null
 
     const ctx = gsap.context(() => {
-      // Check if element is already in view on mount (e.g. initial page load)
-      const rect = node.getBoundingClientRect()
-      const isAlreadyVisible = rect.top < window.innerHeight && rect.bottom > 0
+      const getTargets = () => {
+        const matched = resolvedSelector ? node.querySelectorAll(resolvedSelector) : null
+        return matched && matched.length > 0 ? matched : [node]
+      }
 
-      if (isAlreadyVisible && !hasAnimatedRef.current) {
+      const playReveal = (fromOpacity: number, customDuration: number) => {
+        if (hasAnimatedRef.current) return
         hasAnimatedRef.current = true
-        const targets = resolvedSelector ? node.querySelectorAll(resolvedSelector) : [node]
-        if (targets && targets.length > 0) {
-          gsap.fromTo(
-            targets,
-            { opacity: 0, y: resolvedY },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.32,
-              stagger: 0.03,
-              ease: 'power2.out',
-              clearProps: 'all',
-            }
-          )
-        }
+        observer?.disconnect()
+
+        const targets = getTargets()
+        gsap.fromTo(
+          targets,
+          { opacity: fromOpacity, y: resolvedY, scale },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: customDuration,
+            stagger: { amount: Math.min(stagger * 5, 0.24), from: 'start' },
+            delay,
+            ease: 'power3.out',
+            force3D: true,
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          }
+        )
+      }
+
+      // Immediately glide in if already inside or above the viewport on mount
+      const rect = node.getBoundingClientRect()
+      if (rect.top < window.innerHeight * 0.96 && rect.bottom > -40) {
+        playReveal(0.9, Math.min(duration, 0.4))
         return
       }
 
-      // Ahead-of-scroll observer (triggers 120px before user arrives for seamless smoothness)
+      // Ahead-of-scroll observer so animations begin before sections enter frame
       observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting && !hasAnimatedRef.current) {
-            hasAnimatedRef.current = true
-            observer?.disconnect()
-
-            const targets = resolvedSelector
-              ? node.querySelectorAll(resolvedSelector)
-              : [node]
-
-            if (targets && targets.length > 0) {
-              gsap.fromTo(
-                targets,
-                { opacity: 0, y: resolvedY },
-                {
-                  opacity: 1,
-                  y: 0,
-                  duration,
-                  stagger,
-                  delay,
-                  ease: 'power2.out',
-                  clearProps: 'all',
-                }
-              )
-            }
+            playReveal(0.08, duration)
           }
         },
         { threshold, rootMargin }
@@ -106,7 +104,66 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
       observer?.disconnect()
       ctx.revert()
     }
-  }, [threshold, rootMargin, resolvedY, duration, stagger, delay, resolvedSelector])
+  }, [threshold, rootMargin, resolvedY, scale, duration, stagger, delay, resolvedSelector])
 
   return { containerRef, ref: containerRef }
+}
+
+export interface GsapStaggerOptions {
+  y?: number
+  scale?: number
+  duration?: number
+  stagger?: number
+}
+
+/**
+ * GPU-accelerated stagger animation for dynamic grids (never hides cards at opacity 0).
+ */
+export function useGsapStagger<T extends HTMLElement = HTMLElement>(
+  selector: string,
+  deps: unknown[],
+  options: GsapStaggerOptions = {}
+) {
+  const containerRef = useRef<T | null>(null)
+  const {
+    y = 12,
+    scale = 0.985,
+    duration = 0.42,
+    stagger = 0.032,
+  } = options
+
+  useEffect(() => {
+    const node = containerRef.current
+    if (!node || typeof window === 'undefined') return
+    if (prefersReducedMotion()) return
+
+    const ctx = gsap.context(() => {
+      const targets = node.querySelectorAll(selector)
+      if (!targets || targets.length === 0) return
+
+      const cappedStagger = targets.length > 0 ? Math.min(stagger, 0.28 / targets.length) : stagger
+
+      gsap.killTweensOf(targets)
+      gsap.fromTo(
+        targets,
+        { opacity: 0.85, y, scale },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration,
+          stagger: cappedStagger,
+          ease: 'power3.out',
+          force3D: true,
+          overwrite: 'auto',
+          clearProps: 'transform,opacity',
+        }
+      )
+    }, containerRef)
+
+    return () => ctx.revert()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
+
+  return containerRef
 }
