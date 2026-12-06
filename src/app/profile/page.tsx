@@ -426,9 +426,9 @@ function ProfileContent() {
 
         {/* Tab 1: Profile & Delivery Address */}
         {activeTab === 'profile' && (
-          <div className="grid gap-8 lg:grid-cols-3">
+          <div className="max-w-3xl mx-auto">
             {/* Form Section */}
-            <div className="lg:col-span-2 rounded-[2rem] border border-[rgba(122,91,50,0.22)] bg-[#FCF9F4] p-6 sm:p-8 shadow-xs">
+            <div className="rounded-[2rem] border border-[rgba(122,91,50,0.22)] bg-[#FCF9F4] p-6 sm:p-8 shadow-xs">
               <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-4">
                 <div>
                   <h2 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">Personal &amp; Delivery Details</h2>
@@ -543,118 +543,6 @@ function ProfileContent() {
                   </button>
                 </div>
               </form>
-            </div>
-
-            {/* Saved Delivery Card & Skeleton Section */}
-            <div className="space-y-4">
-              <div className="rounded-[2.2rem] border border-[rgba(122,91,50,0.22)] bg-[#FAF6EF] p-6 shadow-xs relative overflow-hidden">
-                {/* Header */}
-                <div className="flex items-center justify-between gap-2 border-b border-[rgba(122,91,50,0.18)] pb-3">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-[#7A5B32]" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#7A5B32]">
-                      Primary Dispatch Card
-                    </span>
-                  </div>
-                </div>
-
-                {/* Empty Address State vs Live Dispatch Card */}
-                {!formState.name && !formState.address && !formState.pincode ? (
-                  <div className="mt-4 rounded-2xl border border-dashed border-[rgba(122,91,50,0.3)] bg-[#F5F0E8] p-6 text-center space-y-2">
-                    <MapPin className="mx-auto h-6 w-6 text-[#8C6838]" />
-                    <p className="text-xs font-bold text-[#141210]">No Delivery Address Saved Yet</p>
-                    <p className="text-[11px] text-[#5C4D3C]">
-                      Fill in your delivery address details on the left for faster checkout and dispatch.
-                    </p>
-                  </div>
-                ) : (
-                  /* LIVE CARD STATE: Royal Dispatch Passport */
-                  <div className="mt-4 rounded-2xl bg-[#FCF9F4] p-5 border border-[rgba(122,91,50,0.24)] shadow-[0_8px_25px_rgba(20,18,16,0.06)] space-y-3 relative overflow-hidden">
-                    {/* Vintage Postage Stamp Watermark in Top Right */}
-                    <div className="absolute right-3 top-3 hidden sm:flex flex-col items-center justify-center h-12 w-11 rounded-lg border border-dashed border-[rgba(122,91,50,0.38)] bg-[#F5F0E8] p-1 text-center select-none opacity-90">
-                      <span className="text-[7.5px] font-black uppercase text-[#7A5B32] leading-none">ATELIER</span>
-                      <span className="text-[9px] font-tagline font-black text-[#141210]">POST</span>
-                      <span className="text-[7px] text-[#7A5B32] font-bold">2026</span>
-                    </div>
-
-                    {/* Top Identity Row */}
-                    <div className="flex items-center justify-between pr-0 sm:pr-14">
-                      <div>
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-[#7A5B32]">Consignee</span>
-                        <p className="font-tagline text-lg font-bold text-[#141210] truncate">
-                          {formState.name || user?.name || 'Artisan Collector'}
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-600/30 shrink-0">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                        <span>Ready</span>
-                      </span>
-                    </div>
-
-                    {/* Street Address */}
-                    <div className="text-xs text-[#5C4D3C] leading-relaxed">
-                      {formState.address || 'Street address details entered on left will appear here.'}
-                    </div>
-
-                    {/* Destination Capsule Badge */}
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFE8DC] border border-[rgba(122,91,50,0.22)] px-3 py-1 text-xs font-bold text-[#7A5B32] shadow-2xs">
-                      <MapPin className="h-3.5 w-3.5 text-[#7A5B32] shrink-0" />
-                      <span>
-                        {[formState.city, formState.state, formState.pincode].filter(Boolean).join(', ') || 'India'}
-                      </span>
-                    </div>
-
-                    {/* Contact Phone & Barcode Serial */}
-                    <div className="pt-2 border-t border-[rgba(122,91,50,0.18)] flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-1.5 text-[#5C4D3C]">
-                        <Phone className="h-3.5 w-3.5 text-[#7A5B32]" />
-                        <span className="font-mono text-[#141210]">{formState.phone || 'Phone not set'}</span>
-                      </div>
-
-                      {/* Stylized Courier Barcode */}
-                      <div className="flex items-center gap-1 text-[9px] font-mono text-[#7A5B32] font-bold">
-                        <span className="tracking-widest">|||| ||| ||||</span>
-                        <span className="hidden sm:inline">EXP-{formState.pincode || '2026'}</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Auto-Attach WhatsApp Express Notification */}
-                <div className="mt-4 rounded-xl bg-[#EFE8DC]/75 p-3 text-[11px] text-[#5C4D3C] border border-[rgba(122,91,50,0.2)] flex items-start gap-2 shadow-2xs">
-                  <Truck className="h-4 w-4 text-[#7A5B32] shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-[#141210]">1-Click WhatsApp Express:</strong> This address card is automatically formatted and attached to your WhatsApp order receipt for instant courier dispatch.
-                  </span>
-                </div>
-              </div>
-
-              {/* Enhanced Patron Security & Transit Protection Card */}
-              <div className="rounded-[2.2rem] border border-[rgba(122,91,50,0.22)] bg-[#FCF9F4] p-5 sm:p-6 shadow-xs space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#141210]">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700" />
-                  <span>Patron Vault &amp; Transit Protection</span>
-                </div>
-                <p className="text-xs text-[#5C4D3C] leading-relaxed">
-                  Your delivery address and contact information are encrypted with zero 3rd-party tracking. Fragile crafts and live aquatics include certified transit guarantee.
-                </p>
-
-                {/* Security Feature Badges */}
-                <div className="flex flex-wrap gap-2 pt-1 text-[10px] font-bold text-[#7A5B32]">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[rgba(122,91,50,0.22)] px-2.5 py-1">
-                    <CheckCircle2 className="h-3 w-3 text-emerald-700" />
-                    256-Bit Encrypted
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[rgba(122,91,50,0.22)] px-2.5 py-1">
-                    <CheckCircle2 className="h-3 w-3 text-emerald-700" />
-                    Zero Data Leakage
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[rgba(122,91,50,0.22)] px-2.5 py-1">
-                    <CheckCircle2 className="h-3 w-3 text-emerald-700" />
-                    Insulated Courier Crating
-                  </span>
-                </div>
-              </div>
             </div>
           </div>
         )}
