@@ -1415,6 +1415,20 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         productData.department === 'aquarium' ||
         aquariumCategories.includes(productData.category)
 
+      const fallbackImage = isAquarium
+        ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg'
+        : 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052208/atelier_craft_marketplace/ceramic-mug.jpg'
+
+      const normalizedImages = Array.from(
+        new Set(
+          [productData.image, ...(Array.isArray(productData.images) ? productData.images : [])]
+            .map((u) => String(u || '').trim())
+            .filter(Boolean)
+        )
+      ).slice(0, 5)
+
+      const finalImages = normalizedImages.length > 0 ? normalizedImages : [fallbackImage]
+
       const nextProduct: Product = {
         id: Date.now(),
         title: productData.title.trim(),
@@ -1423,11 +1437,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         category: productData.category.trim(),
         subCategory: productData.subCategory || productData.category.trim(),
         price: formattedPrice,
-        image:
-          productData.image?.trim() ||
-          (isAquarium
-            ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052251/atelier_craft_marketplace/royal-discus-aquarium.jpg'
-            : 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052208/atelier_craft_marketplace/ceramic-mug.jpg'),
+        image: finalImages[0],
+        images: finalImages,
         badges: productData.badges || ['New', 'In Stock'],
         rating: 5.0,
         reviews: 1,
@@ -1488,9 +1499,26 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
               updatedData.department === 'aquarium' ||
               aquariumCategories.includes(updatedData.category || prod.category)
 
+            const normalizedImages =
+              updatedData.image !== undefined || Array.isArray(updatedData.images)
+                ? Array.from(
+                    new Set(
+                      [
+                        updatedData.image,
+                        ...(Array.isArray(updatedData.images) ? updatedData.images : []),
+                      ]
+                        .map((u) => String(u || '').trim())
+                        .filter(Boolean)
+                    )
+                  ).slice(0, 5)
+                : undefined
+
             updatedItem = {
               ...prod,
               ...updatedData,
+              ...(normalizedImages && normalizedImages.length > 0
+                ? { image: normalizedImages[0], images: normalizedImages }
+                : {}),
               department: isAquarium ? 'aquarium' : 'crafts',
               price: updatedPrice,
               aquaticSpecs: isAquarium ? (updatedData.aquaticSpecs || prod.aquaticSpecs) : undefined,

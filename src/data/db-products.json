@@ -1,25 +1,5 @@
 [
   {
-    "id": 1796485604225,
-    "title": "test",
-    "description": "testing",
-    "department": "crafts",
-    "category": "Handmade Jewelry",
-    "subCategory": "Handmade Jewelry",
-    "price": "₹499",
-    "image": "https://res.cloudinary.com/dxli2mlbq/image/upload/v1796485597/atelier_craft_marketplace/WhatsApp_Image_2026-11-25_at_1_1796485597099.jpg",
-    "badges": [
-      "Handmade",
-      "New"
-    ],
-    "rating": 5,
-    "reviews": 1,
-    "stock": 25,
-    "isUserCreated": true,
-    "artisanName": "Local Artisan",
-    "createdAt": "2026-12-05T15:46:44.709Z"
-  },
-  {
     "id": 1796449191049,
     "title": "Personalised Baby Birth Announcement Resin Keepsake – Custom Name, Date, Time & Birth Weight",
     "description": "Celebrate precious first moments with a beautifully handcrafted resin birth announcement keepsake. Personalised with the baby's name, birth date, time and weight, adorned with delicate floral details. A timeless keepsake to cherish forever.",

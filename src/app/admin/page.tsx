@@ -368,8 +368,10 @@ export default function AdminPage() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [isSavingProduct, setIsSavingProduct] = useState(false)
   const [isUploadingImage, setIsUploadingImage] = useState(false)
+  const [uploadingSlotsCount, setUploadingSlotsCount] = useState(0)
   const [isImagePreviewLoading, setIsImagePreviewLoading] = useState(false)
   const [isDraggingImage, setIsDraggingImage] = useState(false)
+  const [imageUrlInput, setImageUrlInput] = useState('')
   const [isCustomCategory, setIsCustomCategory] = useState(false)
   const [customCategoryInput, setCustomCategoryInput] = useState('')
   const productFileInputRef = useRef<HTMLInputElement>(null)
@@ -382,6 +384,7 @@ export default function AdminPage() {
     price: string
     description: string
     image: string
+    images: string[]
     stock: number
     badges: string[]
     aquaticSpecs?: AquaticSpecs
@@ -395,6 +398,7 @@ export default function AdminPage() {
     price: '899',
     description: '',
     image: '',
+    images: [],
     stock: 20,
     badges: ['Live Arrival Guarantee', 'In Stock'],
     aquaticSpecs: {
@@ -617,6 +621,8 @@ export default function AdminPage() {
     setIsCustomCategory(false)
     setCustomCategoryInput('')
     setIsImagePreviewLoading(false)
+    setImageUrlInput('')
+    setUploadingSlotsCount(0)
     setProductForm({
       title: '',
       department: isAquarium ? 'aquarium' : 'crafts',
@@ -625,6 +631,7 @@ export default function AdminPage() {
       price: isAquarium ? '899' : '499',
       description: '',
       image: '',
+      images: [],
       stock: 25,
       badges: isAquarium ? ['Live Arrival Guarantee', 'In Stock'] : ['Handmade', 'New'],
       aquaticSpecs: {
@@ -649,6 +656,17 @@ export default function AdminPage() {
 
     setIsCustomCategory(isCustom)
     setCustomCategoryInput(isCustom ? product.category : '')
+    setIsImagePreviewLoading(false)
+    setImageUrlInput('')
+    setUploadingSlotsCount(0)
+
+    const existingImages = Array.from(
+      new Set(
+        [product.image, ...(Array.isArray(product.images) ? product.images : [])]
+          .map((u) => String(u || '').trim())
+          .filter(Boolean)
+      )
+    ).slice(0, 5)
 
     setProductForm({
       title: product.title,
@@ -657,7 +675,8 @@ export default function AdminPage() {
       subCategory: product.subCategory || '',
       price: String(product.price).replace(/[^0-9.]/g, ''),
       description: product.description || '',
-      image: product.image,
+      image: existingImages[0] || '',
+      images: existingImages,
       stock: product.stock !== undefined ? product.stock : 20,
       badges: product.badges || ['In Stock'],
       aquaticSpecs: product.aquaticSpecs || {
@@ -677,6 +696,24 @@ export default function AdminPage() {
     e.preventDefault()
     if (isSavingProduct) return
 
+    const pendingUrl = imageUrlInput.trim()
+    const normalizedImages = Array.from(
+      new Set(
+        [...(productForm.images || []), ...(pendingUrl ? [pendingUrl] : []), productForm.image]
+          .map((u) => String(u || '').trim())
+          .filter(Boolean)
+      )
+    ).slice(0, 5)
+
+    if (normalizedImages.length < 1) {
+      showToast({
+        title: 'Product Image Required',
+        message: 'Minimum 1 product image is required (maximum 5 allowed).',
+        type: 'error',
+      })
+      return
+    }
+
     setIsSavingProduct(true)
     try {
       const resolvedCat = isCustomCategory
@@ -688,6 +725,8 @@ export default function AdminPage() {
 
       const finalProduct: any = {
         ...productForm,
+        image: normalizedImages[0],
+        images: normalizedImages,
         department: isAquariumDept ? 'aquarium' : 'crafts',
         category: resolvedCat,
         subCategory: productForm.subCategory.trim() || resolvedCat,
@@ -713,81 +752,131 @@ export default function AdminPage() {
     }
   }
 
-  const uploadProductImageFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
+  const MAX_PRODUCT_IMAGES = 5
+
+  const uploadSingleFileToCloudinary = async (file: File): Promise<string> => {
+    let data: any = null
+    // 1. Try standard multipart FormData upload
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      })
+      if (res.ok) {
+        data = await res.json()
+      }
+    } catch (uploadErr) {
+      console.warn('Multipart upload attempt failed, falling back to dataUrl:', uploadErr)
+    }
+
+    // 2. Fallback to base64 dataUrl if multipart fails
+    if (!data?.success) {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result as string)
+        reader.onerror = reject
+        reader.readAsDataURL(file)
+      })
+
+      const res2 = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl }),
+      })
+      if (res2.ok) {
+        data = await res2.json()
+      }
+    }
+
+    if (data?.success && data?.url) {
+      return String(data.url)
+    }
+    throw new Error(data?.error || 'Upload failed. Please check file format.')
+  }
+
+  const uploadProductImageFiles = async (fileList: FileList | File[]) => {
+    const incomingFiles = Array.from(fileList).filter((f) => f.type.startsWith('image/'))
+    if (incomingFiles.length === 0) {
       showToast({
         title: 'Invalid File',
-        message: 'Please select a valid image file (PNG, JPG, WEBP).',
+        message: 'Please select valid image files (PNG, JPG, WEBP).',
         type: 'error',
       })
       return
     }
 
+    const remainingSlots = MAX_PRODUCT_IMAGES - productForm.images.length
+    if (remainingSlots <= 0) {
+      showToast({
+        title: 'Maximum 5 Images Allowed',
+        message: 'Remove an existing photo before adding a new one.',
+        type: 'info',
+      })
+      return
+    }
+
+    const filesToUpload = incomingFiles.slice(0, remainingSlots)
+    if (incomingFiles.length > remainingSlots) {
+      showToast({
+        title: 'Limit Reached (Max 5)',
+        message: `Uploading ${filesToUpload.length} photo(s) to fit the 5-photo limit.`,
+        type: 'info',
+      })
+    }
+
     setIsUploadingImage(true)
+    setUploadingSlotsCount(filesToUpload.length)
     setIsImagePreviewLoading(true)
+
+    let uploadedCount = 0
     try {
-      let data: any = null
-      // 1. Try standard multipart FormData upload
-      try {
-        const formData = new FormData()
-        formData.append('file', file)
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        })
-        if (res.ok) {
-          data = await res.json()
-        }
-      } catch (uploadErr) {
-        console.warn('Multipart upload attempt failed, falling back to dataUrl:', uploadErr)
-      }
-
-      // 2. If multipart upload failed or returned unsuccess, fallback to base64
-      if (!data?.success) {
-        const dataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader()
-          reader.onload = () => resolve(reader.result as string)
-          reader.onerror = reject
-          reader.readAsDataURL(file)
-        })
-
-        const res2 = await fetch('/api/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ dataUrl }),
-        })
-        if (res2.ok) {
-          data = await res2.json()
+      for (const file of filesToUpload) {
+        try {
+          const uploadedUrl = await uploadSingleFileToCloudinary(file)
+          uploadedCount += 1
+          setProductForm((prev) => {
+            if (prev.images.length >= MAX_PRODUCT_IMAGES) return prev
+            const nextImages = Array.from(new Set([...prev.images, uploadedUrl])).slice(
+              0,
+              MAX_PRODUCT_IMAGES
+            )
+            return {
+              ...prev,
+              image: nextImages[0] || '',
+              images: nextImages,
+            }
+          })
+        } catch (err: any) {
+          showToast({
+            title: 'Upload Failed',
+            message: err?.message || `Could not upload ${file.name}.`,
+            type: 'error',
+          })
+        } finally {
+          setUploadingSlotsCount((c) => Math.max(0, c - 1))
         }
       }
 
-      if (data?.success && data?.url) {
-        setProductForm((prev) => ({ ...prev, image: data.url }))
+      if (uploadedCount > 0) {
         showToast({
-          title: 'Image Uploaded',
-          message: 'Product image successfully uploaded to Cloudinary.',
+          title: uploadedCount > 1 ? `${uploadedCount} Images Uploaded` : 'Image Uploaded',
+          message: 'Photos saved to Cloudinary CDN.',
           type: 'success',
         })
-      } else {
-        setIsImagePreviewLoading(false)
-        throw new Error(data?.error || 'Upload failed. Please check file format.')
       }
-    } catch (err: any) {
-      setIsImagePreviewLoading(false)
-      showToast({
-        title: 'Upload Failed',
-        message: err.message || 'Could not upload image file.',
-        type: 'error',
-      })
     } finally {
       setIsUploadingImage(false)
+      setUploadingSlotsCount(0)
+      setIsImagePreviewLoading(false)
     }
   }
 
   const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    await uploadProductImageFile(file)
+    const files = e.target.files
+    if (!files || files.length === 0) return
+    await uploadProductImageFiles(files)
     if (e.target) e.target.value = ''
   }
 
@@ -796,10 +885,60 @@ export default function AdminPage() {
     e.stopPropagation()
     setIsDraggingImage(false)
     if (isUploadingImage) return
-    const file = e.dataTransfer.files?.[0]
-    if (file) {
-      await uploadProductImageFile(file)
+    const files = e.dataTransfer.files
+    if (files && files.length > 0) {
+      await uploadProductImageFiles(files)
     }
+  }
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlInput.trim()
+    if (!trimmed) return
+    if (productForm.images.length >= MAX_PRODUCT_IMAGES) {
+      showToast({
+        title: 'Maximum 5 Images Allowed',
+        message: 'Remove one photo to add another URL.',
+        type: 'info',
+      })
+      return
+    }
+    if (productForm.images.includes(trimmed)) {
+      setImageUrlInput('')
+      return
+    }
+    const nextImages = [...productForm.images, trimmed].slice(0, MAX_PRODUCT_IMAGES)
+    setIsImagePreviewLoading(true)
+    setProductForm((prev) => ({
+      ...prev,
+      image: nextImages[0] || '',
+      images: nextImages,
+    }))
+    setImageUrlInput('')
+  }
+
+  const handleRemoveImageAt = (index: number) => {
+    setProductForm((prev) => {
+      const nextImages = prev.images.filter((_, i) => i !== index)
+      return {
+        ...prev,
+        image: nextImages[0] || '',
+        images: nextImages,
+      }
+    })
+  }
+
+  const handleSetCoverImage = (index: number) => {
+    if (index <= 0 || index >= productForm.images.length) return
+    setProductForm((prev) => {
+      const chosen = prev.images[index]
+      const rest = prev.images.filter((_, i) => i !== index)
+      const nextImages = [chosen, ...rest]
+      return {
+        ...prev,
+        image: nextImages[0] || '',
+        images: nextImages,
+      }
+    })
   }
 
   // Handlers for Branding Settings
@@ -4005,43 +4144,57 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* Product Image Selection & Upload */}
+              {/* Product Images (Minimum 1, Maximum 5) */}
               <div className="space-y-3 rounded-2xl border border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3.5 sm:p-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-[#141210]">Product Image</label>
+                    <label className="block text-xs font-bold text-[#141210]">
+                      Product Images <span className="text-[#7A5B32]">(Min 1, Max 5)</span>
+                    </label>
                     <p className="text-[11px] text-[#6B5B4A]">
-                      Upload a photo to Cloudinary or paste a direct image URL
+                      Upload up to 5 photos to Cloudinary or add URLs. First photo is the main cover.
                     </p>
                   </div>
-                  {productForm.image && !isUploadingImage && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProductForm({ ...productForm, image: '' })
-                        setIsImagePreviewLoading(false)
-                      }}
-                      className="inline-flex items-center gap-1 rounded-full border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] px-2.5 py-1 text-[10px] font-bold text-[#7A5B32] hover:bg-[#EFE8DC] transition cursor-pointer"
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                        productForm.images.length >= 1
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                          : 'border-amber-300 bg-amber-50 text-amber-800'
+                      }`}
                     >
-                      <X className="h-3 w-3" />
-                      <span>Clear</span>
-                    </button>
-                  )}
+                      {productForm.images.length} / 5 Photos
+                    </span>
+                    {productForm.images.length > 0 && !isUploadingImage && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProductForm({ ...productForm, image: '', images: [] })
+                          setIsImagePreviewLoading(false)
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] px-2.5 py-0.5 text-[10px] font-bold text-[#7A5B32] hover:bg-[#EFE8DC] transition cursor-pointer"
+                      >
+                        <X className="h-3 w-3" />
+                        <span>Clear All</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <input
                   type="file"
+                  multiple
                   ref={productFileInputRef}
                   onChange={handleProductImageUpload}
                   accept="image/*"
                   className="hidden"
                 />
 
-                {/* Preview + Drag & Drop Grid */}
+                {/* Primary Preview + Multi-File Drag & Drop Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] gap-3 items-stretch">
-                  {/* Image Preview Box with Skeleton Loader */}
+                  {/* Cover Preview Box with Skeleton Loader */}
                   <div className="relative h-32 w-full sm:w-32 shrink-0 overflow-hidden rounded-2xl border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC]/70 flex items-center justify-center">
-                    {isUploadingImage ? (
+                    {isUploadingImage && productForm.images.length === 0 ? (
                       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#EFE8DC] animate-pulse p-2 text-center">
                         <div className="h-8 w-8 rounded-full bg-[#D4AF78]/35 grid place-items-center">
                           <Loader2 className="h-4 w-4 animate-spin text-[#7A5B32]" />
@@ -4050,7 +4203,7 @@ export default function AdminPage() {
                           Uploading...
                         </span>
                       </div>
-                    ) : productForm.image ? (
+                    ) : productForm.images[0] ? (
                       <>
                         {isImagePreviewLoading && (
                           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 bg-[#E8DFD1] animate-pulse">
@@ -4059,8 +4212,8 @@ export default function AdminPage() {
                           </div>
                         )}
                         <img
-                          src={productForm.image}
-                          alt="Product preview"
+                          src={productForm.images[0]}
+                          alt="Cover preview"
                           onLoad={() => setIsImagePreviewLoading(false)}
                           onError={(e) => {
                             setIsImagePreviewLoading(false)
@@ -4071,8 +4224,8 @@ export default function AdminPage() {
                           }`}
                         />
                         {!isImagePreviewLoading && (
-                          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#141210]/75 px-2 py-0.5 text-[9px] font-bold text-[#FCF9F4] backdrop-blur-xs">
-                            {productForm.image.includes('res.cloudinary.com') ? 'Cloudinary' : 'Preview'}
+                          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#141210]/80 px-2 py-0.5 text-[9px] font-bold text-[#D4AF78] backdrop-blur-xs">
+                            Cover #1
                           </span>
                         )}
                       </>
@@ -4081,36 +4234,46 @@ export default function AdminPage() {
                         <div className="grid h-9 w-9 place-items-center rounded-xl bg-[#FCF9F4] border border-[rgba(122,91,50,0.18)]">
                           <ImageIcon className="h-4 w-4" />
                         </div>
-                        <span className="text-[10px] font-semibold leading-tight">No image yet</span>
+                        <span className="text-[10px] font-semibold leading-tight">Cover Required</span>
                       </div>
                     )}
                   </div>
 
-                  {/* Interactive Dropzone */}
+                  {/* Interactive Multi-Image Dropzone */}
                   <div
                     role="button"
                     tabIndex={0}
-                    onClick={() => !isUploadingImage && productFileInputRef.current?.click()}
+                    onClick={() =>
+                      !isUploadingImage &&
+                      productForm.images.length < 5 &&
+                      productFileInputRef.current?.click()
+                    }
                     onKeyDown={(e) => {
-                      if ((e.key === 'Enter' || e.key === ' ') && !isUploadingImage) {
+                      if (
+                        (e.key === 'Enter' || e.key === ' ') &&
+                        !isUploadingImage &&
+                        productForm.images.length < 5
+                      ) {
                         e.preventDefault()
                         productFileInputRef.current?.click()
                       }
                     }}
                     onDragOver={(e) => {
                       e.preventDefault()
-                      if (!isUploadingImage) setIsDraggingImage(true)
+                      if (!isUploadingImage && productForm.images.length < 5) setIsDraggingImage(true)
                     }}
                     onDragLeave={(e) => {
                       e.preventDefault()
                       setIsDraggingImage(false)
                     }}
                     onDrop={handleProductImageDrop}
-                    className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-4 text-center transition cursor-pointer ${
-                      isDraggingImage
-                        ? 'border-[#8C6834] bg-[#D4AF78]/20'
-                        : 'border-[rgba(122,91,50,0.28)] bg-[#FCF9F4] hover:border-[#8C6834] hover:bg-[#F5F0E8]'
-                    } ${isUploadingImage ? 'pointer-events-none opacity-75' : ''}`}
+                    className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-4 text-center transition ${
+                      productForm.images.length >= 5
+                        ? 'border-[rgba(122,91,50,0.18)] bg-[#EFE8DC]/50 opacity-75 cursor-not-allowed'
+                        : isDraggingImage
+                        ? 'border-[#8C6834] bg-[#D4AF78]/20 cursor-pointer'
+                        : 'border-[rgba(122,91,50,0.28)] bg-[#FCF9F4] hover:border-[#8C6834] hover:bg-[#F5F0E8] cursor-pointer'
+                    } ${isUploadingImage ? 'pointer-events-none opacity-80' : ''}`}
                   >
                     <div className="mb-2 grid h-9 w-9 place-items-center rounded-full bg-[#EFE8DC] text-[#7A5B32]">
                       {isUploadingImage ? (
@@ -4121,31 +4284,135 @@ export default function AdminPage() {
                     </div>
                     <p className="text-xs font-bold text-[#141210]">
                       {isUploadingImage
-                        ? 'Uploading photo to Cloudinary...'
+                        ? `Uploading ${uploadingSlotsCount || 1} photo(s) to Cloudinary...`
+                        : productForm.images.length >= 5
+                        ? 'All 5 photo slots filled'
                         : isDraggingImage
-                        ? 'Drop image here to upload'
-                        : 'Click to upload or drag & drop'}
+                        ? 'Drop up to 5 photos here'
+                        : `Click or drag & drop (${5 - productForm.images.length} slot${
+                            5 - productForm.images.length === 1 ? '' : 's'
+                          } left)`}
                     </p>
                     <p className="mt-0.5 text-[10px] text-[#6B5B4A]">
-                      PNG, JPG or WEBP • Stored on Cloudinary CDN
+                      Select 1 to 5 photos (PNG, JPG, WEBP) • Auto-uploaded to Cloudinary
                     </p>
                   </div>
                 </div>
 
-                {/* Direct Image URL Input */}
-                <div className="relative">
-                  <Globe className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C6834]" />
-                  <input
-                    required
-                    value={productForm.image}
-                    onChange={(e) => {
-                      const nextUrl = e.target.value
-                      setIsImagePreviewLoading(Boolean(nextUrl.trim()))
-                      setProductForm({ ...productForm, image: nextUrl })
-                    }}
-                    placeholder="Or paste image URL (https://res.cloudinary.com/...)"
-                    className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] pl-9 pr-3 text-xs text-[#141210] outline-none focus:border-[#8C6834] shadow-xs"
-                  />
+                {/* 5-Slot Visual Gallery Strip with Per-Slot Skeleton Loaders */}
+                <div className="grid grid-cols-5 gap-2">
+                  {[0, 1, 2, 3, 4].map((slotIdx) => {
+                    const imgUrl = productForm.images[slotIdx]
+                    const isSlotUploading =
+                      !imgUrl &&
+                      isUploadingImage &&
+                      slotIdx >= productForm.images.length &&
+                      slotIdx < productForm.images.length + uploadingSlotsCount
+
+                    if (imgUrl) {
+                      return (
+                        <div
+                          key={`slot-${slotIdx}`}
+                          className={`group relative aspect-square overflow-hidden rounded-xl border bg-[#EFE8DC] ${
+                            slotIdx === 0
+                              ? 'border-[#8C6834] ring-2 ring-[#D4AF78]/50'
+                              : 'border-[rgba(122,91,50,0.24)]'
+                          }`}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`Product photo ${slotIdx + 1}`}
+                            onError={(e) => {
+                              e.currentTarget.src = fallbackCraftImage
+                            }}
+                            className="h-full w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImageAt(slotIdx)}
+                            aria-label={`Remove photo ${slotIdx + 1}`}
+                            className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-[#141210]/80 text-white hover:bg-rose-600 transition cursor-pointer shadow-xs"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                          {slotIdx === 0 ? (
+                            <span className="absolute bottom-1 left-1 rounded-full bg-[#141210]/85 px-1.5 py-0.5 text-[8px] font-bold text-[#D4AF78]">
+                              Main
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleSetCoverImage(slotIdx)}
+                              title="Set as main cover photo"
+                              className="absolute bottom-1 left-1 rounded-full bg-[#141210]/75 px-1.5 py-0.5 text-[8px] font-bold text-[#FCF9F4] hover:bg-[#8C6834] transition cursor-pointer opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                            >
+                              Set Main
+                            </button>
+                          )}
+                        </div>
+                      )
+                    }
+
+                    if (isSlotUploading) {
+                      return (
+                        <div
+                          key={`slot-skeleton-${slotIdx}`}
+                          className="aspect-square rounded-xl border border-[#8C6834]/35 bg-[#E8DFD1] animate-pulse flex flex-col items-center justify-center gap-1 p-1 text-center"
+                        >
+                          <Loader2 className="h-4 w-4 animate-spin text-[#7A5B32]" />
+                          <span className="text-[8px] font-bold text-[#7A5B32]">Uploading</span>
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <button
+                        key={`slot-empty-${slotIdx}`}
+                        type="button"
+                        disabled={isUploadingImage}
+                        onClick={() => productFileInputRef.current?.click()}
+                        className="aspect-square rounded-xl border border-dashed border-[rgba(122,91,50,0.28)] bg-[#FCF9F4] hover:border-[#8C6834] hover:bg-[#EFE8DC]/60 flex flex-col items-center justify-center gap-0.5 text-[#8C6834] transition cursor-pointer disabled:opacity-50"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span className="text-[9px] font-bold">
+                          {slotIdx === 0 ? 'Pic 1 *' : `Pic ${slotIdx + 1}`}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {/* Add Image by URL Row */}
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Globe className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8C6834]" />
+                    <input
+                      type="url"
+                      value={imageUrlInput}
+                      disabled={productForm.images.length >= 5}
+                      onChange={(e) => setImageUrlInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          handleAddImageUrl()
+                        }
+                      }}
+                      placeholder={
+                        productForm.images.length >= 5
+                          ? 'Maximum 5 images reached'
+                          : 'Or paste Cloudinary / image URL & click + Add'
+                      }
+                      className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#FCF9F4] pl-9 pr-3 text-xs text-[#141210] outline-none focus:border-[#8C6834] shadow-xs disabled:opacity-60"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddImageUrl}
+                    disabled={!imageUrlInput.trim() || productForm.images.length >= 5}
+                    className="h-10 shrink-0 rounded-xl border border-[rgba(122,91,50,0.3)] bg-[#EFE8DC] px-3.5 text-xs font-bold text-[#141210] hover:bg-[#D4AF78] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    + Add URL
+                  </button>
                 </div>
               </div>
 

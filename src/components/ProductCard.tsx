@@ -1,6 +1,6 @@
 "use client"
 import { useState, useEffect, memo } from 'react'
-import { Eye, Heart, MessageCircle, Minus, Plus, ShoppingBag, Star, Sparkles } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, Heart, MessageCircle, Minus, Plus, ShoppingBag, Star, Sparkles } from 'lucide-react'
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
 import { Product } from '../data/products'
 import { useMarketplace } from '../context/MarketplaceContext'
@@ -48,6 +48,22 @@ function ProductCard({
   const { cart, addToCart, setCartQuantity, removeFromCart, branding, isAquaticTheme, user, showToast } = useMarketplace()
   const { openQuickView, setIsAuthOpen, setIsCheckoutOpen } = useUIModals()
   const [plusPop, setPlusPop] = useState(false)
+  const [activeImgIdx, setActiveImgIdx] = useState(0)
+
+  const cardImages = Array.from(
+    new Set(
+      [product?.image, ...(Array.isArray(product?.images) ? product.images : [])]
+        .map((u) => String(u || '').trim())
+        .filter(Boolean)
+    )
+  ).slice(0, 5)
+
+  useEffect(() => {
+    setActiveImgIdx(0)
+  }, [product?.id, product?._id])
+
+  const displayedCardImage =
+    cardImages[Math.min(activeImgIdx, Math.max(0, cardImages.length - 1))] || product.image
 
   const isCardComingSoon = Boolean(
     isComingSoon ||
@@ -214,7 +230,7 @@ function ProductCard({
             }`}
         >
           <img
-            src={product.image}
+            src={displayedCardImage}
             alt={product.title}
             width={380}
             height={380}
@@ -226,6 +242,49 @@ function ProductCard({
             className="h-full w-full object-cover transition-transform duration-300 ease-out sm:group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A2540]/60 via-transparent to-transparent opacity-0 transition-opacity duration-200 sm:group-hover:opacity-100" />
+
+          {cardImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous product photo"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setActiveImgIdx((prev) => (prev <= 0 ? cardImages.length - 1 : prev - 1))
+                }}
+                className="absolute left-1.5 top-1/2 -translate-y-1/2 z-10 grid h-6 w-6 place-items-center rounded-full bg-[#141210]/70 text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition hover:bg-[#141210] cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next product photo"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setActiveImgIdx((prev) => (prev >= cardImages.length - 1 ? 0 : prev + 1))
+                }}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 grid h-6 w-6 place-items-center rounded-full bg-[#141210]/70 text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition hover:bg-[#141210] cursor-pointer"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+              <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full bg-[#141210]/75 px-1.5 py-1 backdrop-blur-xs">
+                {cardImages.map((_, dotIdx) => (
+                  <button
+                    key={dotIdx}
+                    type="button"
+                    aria-label={`Show photo ${dotIdx + 1}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setActiveImgIdx(dotIdx)
+                    }}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      dotIdx === activeImgIdx ? 'w-3 bg-[#D4AF78]' : 'w-1.5 bg-white/55 hover:bg-white'
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
 
           {/* Luxury Curated Badges */}
           <div className="absolute left-1.5 sm:left-2 top-1.5 sm:top-2 z-10 flex flex-wrap items-center gap-1 max-w-[80%]">

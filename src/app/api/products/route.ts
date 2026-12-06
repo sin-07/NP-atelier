@@ -28,13 +28,26 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body: Product = await req.json()
-    if (!body.title || !body.price || !body.category) {
-      return NextResponse.json({ success: false, error: 'Missing required product fields' }, { status: 400 })
+    const normalizedImages = Array.from(
+      new Set(
+        [body.image, ...(Array.isArray(body.images) ? body.images : [])]
+          .map((u) => String(u || '').trim())
+          .filter(Boolean)
+      )
+    ).slice(0, 5)
+
+    if (!body.title || !body.price || !body.category || normalizedImages.length < 1) {
+      return NextResponse.json(
+        { success: false, error: 'Missing required product fields (including at least 1 product image)' },
+        { status: 400 }
+      )
     }
 
     const newProduct: Product = {
       ...body,
       id: body.id || Date.now(),
+      image: normalizedImages[0],
+      images: normalizedImages,
       rating: body.rating || 5.0,
       reviews: body.reviews || 1,
       stock: body.stock !== undefined ? Number(body.stock) : 20,
@@ -53,6 +66,24 @@ export async function PUT(req: Request) {
     const { id, ...data } = body
     if (!id) {
       return NextResponse.json({ success: false, error: 'Product id is required' }, { status: 400 })
+    }
+
+    if (data.image !== undefined || Array.isArray(data.images)) {
+      const normalizedImages = Array.from(
+        new Set(
+          [data.image, ...(Array.isArray(data.images) ? data.images : [])]
+            .map((u) => String(u || '').trim())
+            .filter(Boolean)
+        )
+      ).slice(0, 5)
+      if (normalizedImages.length < 1) {
+        return NextResponse.json(
+          { success: false, error: 'Minimum 1 product image is required.' },
+          { status: 400 }
+        )
+      }
+      data.image = normalizedImages[0]
+      data.images = normalizedImages
     }
 
     const updatedList = await updateProductInDb(id, data)

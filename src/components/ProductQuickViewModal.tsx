@@ -11,6 +11,8 @@ import {
   Heart,
   ShieldCheck,
   ShoppingBag,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react'
 import { WhatsAppIcon } from './Icons'
 import { useUIModals } from '../context/UIModalContext'
@@ -23,6 +25,7 @@ export default function ProductQuickViewModal() {
 
   const [mounted, setMounted] = useState(false)
   const [quantity, setQuantity] = useState(1)
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [activeTab, setActiveTab] = useState<'details' | 'specs' | 'materials' | 'reviews'>('details')
   const [reviewName, setReviewName] = useState('')
   const [reviewComment, setReviewComment] = useState('')
@@ -37,6 +40,7 @@ export default function ProductQuickViewModal() {
   useEffect(() => {
     if (quickViewProduct) {
       setQuantity(1)
+      setActiveImageIndex(0)
       setActiveTab('details')
       setReviewName('')
       setReviewComment('')
@@ -154,6 +158,19 @@ export default function ProductQuickViewModal() {
   const targetId = quickViewProduct?.id ?? quickViewProduct?._id
   const isSaved = targetId ? isWishlisted(targetId) : false
 
+  const galleryImages = Array.from(
+    new Set(
+      [
+        quickViewProduct?.image,
+        ...(Array.isArray(quickViewProduct?.images) ? quickViewProduct.images : []),
+      ]
+        .map((u) => String(u || '').trim())
+        .filter(Boolean)
+    )
+  ).slice(0, 5)
+  const safeImageIdx = Math.min(activeImageIndex, Math.max(0, galleryImages.length - 1))
+  const currentMainImage = galleryImages[safeImageIdx] || fallbackImg
+
   return createPortal(
     <AnimatePresence>
       {quickViewProduct && (
@@ -186,37 +203,103 @@ export default function ProductQuickViewModal() {
             </button>
 
             <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
-              {/* Product Image Side */}
-              <div className="relative min-h-[190px] max-h-[220px] sm:max-h-none sm:min-h-[320px] lg:min-h-[460px] bg-[#EDE4DD] overflow-hidden rounded-t-[2rem] lg:rounded-tr-none lg:rounded-l-[2rem]">
-                <img
-                  src={quickViewProduct.image}
-                  alt={quickViewProduct.title}
-                  onError={(e) => {
-                    e.currentTarget.src = fallbackImg
-                  }}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
+              {/* Product Image Gallery Side (1–5 Photos) */}
+              <div className="flex flex-col bg-[#EDE4DD] rounded-t-[2rem] lg:rounded-tr-none lg:rounded-l-[2rem] overflow-hidden">
+                <div className="relative flex-1 min-h-[220px] max-h-[260px] sm:max-h-none sm:min-h-[320px] lg:min-h-[420px] overflow-hidden">
+                  <img
+                    src={currentMainImage}
+                    alt={`${quickViewProduct.title} - photo ${safeImageIdx + 1}`}
+                    onError={(e) => {
+                      e.currentTarget.src = fallbackImg
+                    }}
+                    className="h-full w-full object-cover transition-all duration-200"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
 
-                {/* Badges */}
-                <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5 max-w-[80%]">
-                  {(quickViewProduct.badges || [isAquarium ? 'Curated Aquatics' : 'Artisan Craft']).map((b: string) => (
-                    <span
-                      key={b}
-                      className="rounded-full bg-[#141210]/90 border border-[#D4AF78]/50 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#E5C18A] shadow-sm"
-                    >
-                      {b}
+                  {/* Badges */}
+                  <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5 max-w-[80%]">
+                    {(quickViewProduct.badges || [isAquarium ? 'Curated Aquatics' : 'Artisan Craft']).map((b: string) => (
+                      <span
+                        key={b}
+                        className="rounded-full bg-[#141210]/90 border border-[#D4AF78]/50 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#E5C18A] shadow-sm"
+                      >
+                        {b}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Carousel Prev / Next Arrows when > 1 image */}
+                  {galleryImages.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Previous photo"
+                        onClick={() =>
+                          setActiveImageIndex((prev) =>
+                            prev <= 0 ? galleryImages.length - 1 : prev - 1
+                          )
+                        }
+                        className="absolute left-3 top-1/2 -translate-y-1/2 z-10 grid h-8 w-8 place-items-center rounded-full bg-[#141210]/75 text-[#FCF9F4] hover:bg-[#141210] transition cursor-pointer shadow-md"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next photo"
+                        onClick={() =>
+                          setActiveImageIndex((prev) =>
+                            prev >= galleryImages.length - 1 ? 0 : prev + 1
+                          )
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 z-10 grid h-8 w-8 place-items-center rounded-full bg-[#141210]/75 text-[#FCF9F4] hover:bg-[#141210] transition cursor-pointer shadow-md"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                      <span className="absolute bottom-3.5 right-3.5 rounded-full bg-[#141210]/80 px-2.5 py-1 text-[10px] font-bold text-[#FCF9F4]">
+                        {safeImageIdx + 1} / {galleryImages.length}
+                      </span>
+                    </>
+                  )}
+
+                  {/* Stock status badge */}
+                  <div className="absolute bottom-3.5 left-3.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#141210]/90 border border-emerald-400/50 text-emerald-300 px-3 py-1 text-[10px] font-bold shadow-md">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>{quickViewProduct.stock ? `${quickViewProduct.stock} in stock` : 'In Stock • Ready to Dispatch'}</span>
                     </span>
-                  ))}
+                  </div>
                 </div>
 
-                {/* Stock status badge */}
-                <div className="absolute bottom-3.5 left-3.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#141210]/90 border border-emerald-400/50 text-emerald-300 px-3 py-1 text-[10px] font-bold shadow-md">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>{quickViewProduct.stock ? `${quickViewProduct.stock} in stock` : 'In Stock • Ready to Dispatch'}</span>
-                  </span>
-                </div>
+                {/* Clickable Thumbnail Strip when product has 2–5 images */}
+                {galleryImages.length > 1 && (
+                  <div className="flex items-center gap-2 overflow-x-auto bg-[#F5F0E8] px-3.5 py-2.5 border-t border-[#6D5738]/20">
+                    {galleryImages.map((imgUrl, idx) => {
+                      const isActive = idx === safeImageIdx
+                      return (
+                        <button
+                          key={`${imgUrl}-${idx}`}
+                          type="button"
+                          onClick={() => setActiveImageIndex(idx)}
+                          aria-label={`View photo ${idx + 1}`}
+                          className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition cursor-pointer ${
+                            isActive
+                              ? 'border-[#8C6834] ring-2 ring-[#D4AF78]/50 scale-105'
+                              : 'border-transparent opacity-75 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`${quickViewProduct.title} thumbnail ${idx + 1}`}
+                            onError={(e) => {
+                              e.currentTarget.src = fallbackImg
+                            }}
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Details & Interactive Tabs */}
