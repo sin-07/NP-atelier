@@ -426,7 +426,7 @@ function ProfileContent() {
 
         {/* Tab 1: Profile & Delivery Address */}
         {activeTab === 'profile' && (
-          <div className="max-w-3xl mx-auto">
+          <div className="w-full">
             {/* Form Section */}
             <div className="rounded-[2rem] border border-[rgba(122,91,50,0.22)] bg-[#FCF9F4] p-6 sm:p-8 shadow-xs">
               <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-4">
@@ -470,32 +470,32 @@ function ProfileContent() {
                   </div>
                 </div>
 
-                {/* 6-digit PIN code with auto detection */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-xs font-bold text-[#141210]">
-                      Delivery PIN Code <span className="text-[#7A5B32]">(6 Digits)</span>
-                    </label>
-                    {isLocatingPin && (
-                      <span className="text-[11px] font-bold text-[#7A5B32] animate-pulse">
-                        Resolving location...
-                      </span>
+                {/* 6-digit PIN code + City + State row */}
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-xs font-bold text-[#141210]">
+                        Delivery PIN Code <span className="text-[#7A5B32]">(6 Digits)</span>
+                      </label>
+                      {isLocatingPin && (
+                        <span className="text-[11px] font-bold text-[#7A5B32] animate-pulse">
+                          Resolving...
+                        </span>
+                      )}
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={formState.pincode}
+                      onChange={(e) => handlePincodeChange(e.target.value)}
+                      placeholder="e.g. 800007"
+                      className="h-11 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3.5 text-sm font-medium text-[#141210] placeholder-[#5C4D3C]/55 focus:border-[#8C6834] outline-none transition tracking-wider"
+                    />
+                    {pinStatus && (
+                      <p className="mt-1 text-[11px] font-medium text-[#7A5B32]">{pinStatus}</p>
                     )}
                   </div>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={formState.pincode}
-                    onChange={(e) => handlePincodeChange(e.target.value)}
-                    placeholder="e.g. 110001, 560001, 700001"
-                    className="h-11 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3.5 text-sm font-medium text-[#141210] placeholder-[#5C4D3C]/55 focus:border-[#8C6834] outline-none transition tracking-wider"
-                  />
-                  {pinStatus && (
-                    <p className="mt-1 text-[11px] font-medium text-[#7A5B32]">{pinStatus}</p>
-                  )}
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-[#141210]">City / Town</label>
                     <input
