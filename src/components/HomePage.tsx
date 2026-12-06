@@ -1,9 +1,8 @@
 "use client"
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
-import { motion, AnimatePresence } from 'framer-motion'
-import type { Variants } from 'framer-motion'
+import gsap from 'gsap'
 import Navbar from './Navbar'
 import Hero from './Hero'
 import HandmadeGallery from './HandmadeGallery'
@@ -20,82 +19,114 @@ const Testimonials = dynamic(() => import('./Testimonials'))
 const FaqSection = dynamic(() => import('./FaqSection'))
 const Newsletter = dynamic(() => import('./Newsletter'))
 
-const pageSlideVariants: Variants = {
-  enter: (direction: number) => ({
-    x: direction === 0 ? 0 : direction > 0 ? 36 : -36,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-    transition: {
-      x: { type: 'spring', stiffness: 320, damping: 30 },
-      opacity: { duration: 0.2, ease: 'easeOut' },
-    },
-  },
-  exit: (direction: number) => ({
-    x: direction === 0 ? 0 : direction > 0 ? -36 : 36,
-    opacity: 0,
-    transition: {
-      x: { duration: 0.15, ease: 'easeIn' },
-      opacity: { duration: 0.13, ease: 'easeIn' },
-    },
-  }),
-}
-
 export default function HomePage() {
   const { activeDepartment, isAquaticTheme } = useMarketplace()
   const isAquariumView = activeDepartment === 'aquarium'
 
-  const [slideDirection, setSlideDirection] = useState<number>(0)
   const prevViewRef = useRef<boolean>(isAquariumView)
+  const worldStageRef = useRef<HTMLDivElement>(null)
+  const curtainVeilRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (prevViewRef.current !== isAquariumView) {
-      setSlideDirection(isAquariumView ? 1 : -1)
-      prevViewRef.current = isAquariumView
+    if (prevViewRef.current === isAquariumView) return
+    const goingToAquarium = isAquariumView
+    prevViewRef.current = isAquariumView
+
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
     }
+
+    const ctx = gsap.context(() => {
+      if (curtainVeilRef.current) {
+        gsap.killTweensOf(curtainVeilRef.current)
+        gsap.fromTo(
+          curtainVeilRef.current,
+          {
+            autoAlpha: 0,
+            xPercent: goingToAquarium ? 35 : -35,
+            scale: 0.94,
+          },
+          {
+            keyframes: [
+              { autoAlpha: 0.9, xPercent: 0, scale: 1.02, duration: 0.24, ease: 'power2.out' },
+              {
+                autoAlpha: 0,
+                xPercent: goingToAquarium ? -35 : 35,
+                scale: 1.06,
+                duration: 0.38,
+                ease: 'power3.inOut',
+              },
+            ],
+            force3D: true,
+          }
+        )
+      }
+
+      if (worldStageRef.current) {
+        gsap.killTweensOf(worldStageRef.current)
+        gsap.fromTo(
+          worldStageRef.current,
+          {
+            opacity: 0.38,
+            x: goingToAquarium ? 44 : -44,
+            y: 14,
+            scale: 0.988,
+          },
+          {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration: 0.58,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform,opacity',
+          }
+        )
+      }
+    })
+
+    return () => ctx.revert()
   }, [isAquariumView])
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-hidden transition-colors duration-200 ${
+      className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
         isAquaticTheme
           ? 'bg-[#F0F7FC] text-[#0A2540] selection:bg-[#E11D48]/20 selection:text-[#0A2540]'
-          : 'selection:bg-[#D4AF37]/30 selection:text-[#382606]'
+          : 'selection:bg-[#D4AF78]/30 selection:text-[#382606]'
       }`}
     >
+      {/* GSAP Atmospheric Shimmer Veil during Artisan Crafts <-> Acquario Tropicale switch */}
+      <div
+        ref={curtainVeilRef}
+        aria-hidden="true"
+        style={{
+          opacity: 0,
+          visibility: 'hidden',
+          background: isAquariumView
+            ? 'radial-gradient(circle at 60% 35%, rgba(14,165,233,0.22) 0%, rgba(16,185,129,0.16) 42%, transparent 74%)'
+            : 'radial-gradient(circle at 40% 35%, rgba(212,175,120,0.26) 0%, rgba(245,240,232,0.18) 42%, transparent 74%)',
+        }}
+        className="pointer-events-none fixed inset-0 z-[90]"
+      />
+
       {/* Toast Notifications */}
       <ToastContainer />
 
       {/* Navigation */}
       <Navbar />
 
-      {/* Main Content Flow with Horizontal Slider Transition */}
+      {/* Main Content Flow with GSAP World Transition */}
       <main className="pt-28 sm:pt-32 pb-24 sm:pb-0 overflow-x-hidden">
-        <AnimatePresence mode="wait" custom={slideDirection} initial={false}>
+        <div ref={worldStageRef} className="w-full will-change-transform">
           {isAquariumView ? (
-            <motion.div
-              key="page-aquarium"
-              custom={slideDirection}
-              variants={pageSlideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="w-full will-change-transform"
-            >
-              <AcquarioTropicale />
-            </motion.div>
+            <AcquarioTropicale />
           ) : (
-            <motion.div
-              key="page-crafts"
-              custom={slideDirection}
-              variants={pageSlideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="w-full will-change-transform"
-            >
+            <>
               <Hero />
               <HandmadeGallery />
               <div id="makers">
@@ -104,9 +135,9 @@ export default function HomePage() {
               <Testimonials />
               <FaqSection />
               <Newsletter />
-            </motion.div>
+            </>
           )}
-        </AnimatePresence>
+        </div>
       </main>
 
       {/* Footer */}

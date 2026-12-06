@@ -46,6 +46,13 @@ export default function Navbar() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false)
   const [activeNavTab, setActiveNavTab] = useState<'crafts' | 'aquarium' | 'makers'>('crafts')
   const userMenuRef = useRef<HTMLDivElement>(null)
+  const desktopPillRef = useRef<HTMLSpanElement>(null)
+  const desktopCraftsBtnRef = useRef<HTMLButtonElement>(null)
+  const desktopAquaBtnRef = useRef<HTMLButtonElement>(null)
+  const tabletPillRef = useRef<HTMLSpanElement>(null)
+  const tabletCraftsBtnRef = useRef<HTMLButtonElement>(null)
+  const tabletAquaBtnRef = useRef<HTMLButtonElement>(null)
+  const isInitialPillRef = useRef(true)
 
   useEffect(() => {
     setMounted(true)
@@ -198,6 +205,62 @@ export default function Navbar() {
 
   const currentNav = activeNavTab
 
+  // Smooth GSAP Sliding Pill Transition between Artisan Crafts & Acquario Tropicale
+  useEffect(() => {
+    if (!mounted || typeof window === 'undefined') return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    const syncPill = (
+      pillEl: HTMLSpanElement | null,
+      activeBtn: HTMLButtonElement | null,
+      animate: boolean
+    ) => {
+      if (!pillEl || !activeBtn) return
+      const x = activeBtn.offsetLeft
+      const width = activeBtn.offsetWidth
+      if (!width) return
+
+      if (!animate || reduced) {
+        gsap.set(pillEl, { x, width, opacity: 1 })
+      } else {
+        gsap.to(pillEl, {
+          x,
+          width,
+          opacity: 1,
+          duration: 0.44,
+          ease: 'power3.out',
+          force3D: true,
+          overwrite: 'auto',
+        })
+      }
+    }
+
+    const animate = !isInitialPillRef.current
+    isInitialPillRef.current = false
+
+    const isAqua = currentNav === 'aquarium'
+    syncPill(desktopPillRef.current, isAqua ? desktopAquaBtnRef.current : desktopCraftsBtnRef.current, animate)
+    syncPill(tabletPillRef.current, isAqua ? tabletAquaBtnRef.current : tabletCraftsBtnRef.current, animate)
+
+    if (animate && !reduced) {
+      const fishIcon = desktopAquaBtnRef.current?.querySelector('.gsap-switch-fish')
+      if (fishIcon) {
+        gsap.fromTo(
+          fishIcon,
+          { scale: 0.72, rotate: isAqua ? -14 : 10 },
+          { scale: 1, rotate: 0, duration: 0.48, ease: 'back.out(2)', clearProps: 'transform' }
+        )
+      }
+    }
+
+    const handleResize = () => {
+      syncPill(desktopPillRef.current, isAqua ? desktopAquaBtnRef.current : desktopCraftsBtnRef.current, false)
+      syncPill(tabletPillRef.current, isAqua ? tabletAquaBtnRef.current : tabletCraftsBtnRef.current, false)
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [currentNav, mounted])
+
   const siteName = branding?.siteName || 'NP Atelier'
   const tagline = branding?.tagline || 'Luxury Crafts & Exotic Aquatics'
 
@@ -295,21 +358,30 @@ export default function Navbar() {
                   </div>
                 </a>
 
-                {/* Tablet Compact World Switcher Dock (768px - 1023px so switching fits cleanly on 1 line) */}
+                {/* Tablet Compact World Switcher Dock (GSAP Sliding Pill) */}
                 <nav aria-label="Department Switcher" className="hidden md:flex lg:hidden items-center shrink-0">
                   <div
-                    className={`flex items-center rounded-full border p-0.5 transition-colors duration-200 ${isAquaticTheme
+                    className={`relative flex items-center rounded-full border p-0.5 transition-colors duration-300 ${isAquaticTheme
                         ? 'border-sky-300/75 bg-white/95 shadow-[0_4px_14px_rgba(12,74,110,0.10)]'
                         : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-[0_4px_12px_rgba(72,54,30,0.08)]'
                       }`}
                   >
+                    <span
+                      ref={tabletPillRef}
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full opacity-0 ${isAquaticTheme
+                          ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] shadow-xs'
+                          : 'bg-[#D4AF78] shadow-xs'
+                        }`}
+                    />
                     <button
+                      ref={tabletCraftsBtnRef}
                       type="button"
                       onClick={() => handleLinkClick('#collection', 'crafts')}
-                      className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'crafts'
+                      className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'crafts'
                           ? isAquaticTheme
-                            ? 'bg-[#E11D48] text-white shadow-xs'
-                            : 'bg-[#D4AF78] text-[#141210] shadow-xs'
+                            ? 'text-white'
+                            : 'text-[#141210]'
                           : isAquaticTheme
                             ? 'text-[#2C5270] hover:text-emerald-700'
                             : 'text-[#5C4D3C] hover:text-[#141210]'
@@ -318,12 +390,13 @@ export default function Navbar() {
                       Crafts
                     </button>
                     <button
+                      ref={tabletAquaBtnRef}
                       type="button"
                       onClick={() => handleLinkClick('#acquario-tropicale', 'aquarium')}
-                      className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide transition-colors duration-150 cursor-pointer flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'aquarium'
+                      className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide transition-colors duration-200 cursor-pointer flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'aquarium'
                           ? isAquaticTheme
-                            ? 'bg-gradient-to-r from-[#E11D48] to-[#F43F5E] text-white shadow-xs'
-                            : 'bg-[#D4AF78] text-[#141210] shadow-xs'
+                            ? 'text-white'
+                            : 'text-[#141210]'
                           : isAquaticTheme
                             ? 'text-[#2C5270] hover:text-emerald-700'
                             : 'text-[#5C4D3C] hover:text-[#141210]'
@@ -344,25 +417,34 @@ export default function Navbar() {
                   </div>
                 </nav>
 
-                {/* Desktop Center Navigation Dock (instant compositor transitions, zero layoutId stalls) */}
+                {/* Desktop Center Navigation Dock (GSAP Sliding Pill Indicator) */}
                 <nav aria-label="Primary Navigation" className="hidden lg:flex items-center relative">
                   <div
-                    className={`flex items-center rounded-full border p-1 relative transition-colors duration-200 ${isAquaticTheme
+                    className={`flex items-center rounded-full border p-1 relative transition-colors duration-300 ${isAquaticTheme
                         ? 'border-sky-300/75 bg-white/95 shadow-[0_6px_18px_rgba(12,74,110,0.10)]'
                         : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-[0_4px_16px_rgba(72,54,30,0.08)]'
                       }`}
                   >
+                    <span
+                      ref={desktopPillRef}
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-full opacity-0 ${isAquaticTheme
+                          ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] shadow-[0_4px_14px_rgba(225,29,72,0.32)]'
+                          : 'bg-[#D4AF78] shadow-xs'
+                        }`}
+                    />
 
                     {/* Crafts Direct Tab */}
                     <button
+                      ref={desktopCraftsBtnRef}
                       type="button"
                       onClick={() => handleLinkClick('#collection', 'crafts')}
-                      className={`relative rounded-full px-3.5 py-2 text-xs font-bold tracking-wide transition-colors duration-150 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'crafts'
+                      className={`relative z-10 rounded-full px-3.5 py-2 text-xs font-bold tracking-wide transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'crafts'
                           ? isAquaticTheme
-                            ? 'bg-[#E11D48] text-white shadow-[0_4px_12px_rgba(225,29,72,0.28)]'
-                            : 'bg-[#D4AF78] text-[#141210] shadow-xs'
+                            ? 'text-white'
+                            : 'text-[#141210]'
                           : isAquaticTheme
-                            ? 'text-[#2C5270] hover:text-emerald-700 hover:bg-emerald-50/70'
+                            ? 'text-[#2C5270] hover:text-emerald-700'
                             : 'text-[#5C4D3C] hover:text-[#141210]'
                         }`}
                     >
@@ -371,19 +453,20 @@ export default function Navbar() {
 
                     {/* Acquario Tropicale Direct Tab */}
                     <button
+                      ref={desktopAquaBtnRef}
                       type="button"
                       onClick={() => handleLinkClick('#acquario-tropicale', 'aquarium')}
-                      className={`relative rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-colors duration-150 cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'aquarium'
+                      className={`relative z-10 rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-colors duration-200 cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'aquarium'
                           ? isAquaticTheme
-                            ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] text-white shadow-[0_4px_14px_rgba(225,29,72,0.32)]'
-                            : 'bg-[#D4AF78] text-[#141210] shadow-xs'
+                            ? 'text-white'
+                            : 'text-[#141210]'
                           : isAquaticTheme
-                            ? 'text-[#2C5270] hover:text-emerald-700 hover:bg-emerald-50/70'
+                            ? 'text-[#2C5270] hover:text-emerald-700'
                             : 'text-[#5C4D3C] hover:text-[#141210]'
                         }`}
                     >
                       <Fish
-                        className={`h-3.5 w-3.5 ${isAquaticTheme
+                        className={`gsap-switch-fish h-3.5 w-3.5 ${isAquaticTheme
                             ? currentNav === 'aquarium'
                               ? 'text-white'
                               : 'text-emerald-600'
