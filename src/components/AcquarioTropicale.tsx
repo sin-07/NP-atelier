@@ -194,6 +194,23 @@ export default function AcquarioTropicale() {
     const root = aquaRevealRef.current
     if (reduced || !root) return
     const ctx = gsap.context(() => {
+      const aquaRiseLines = root.querySelectorAll('.gsap-aqua-rise-line')
+      if (aquaRiseLines.length > 0) {
+        gsap.fromTo(
+          aquaRiseLines,
+          { yPercent: 105, rotate: 1.1, opacity: 0.45 },
+          {
+            yPercent: 0,
+            rotate: 0,
+            opacity: 1,
+            duration: 0.96,
+            stagger: 0.14,
+            ease: 'power4.out',
+            force3D: true,
+            clearProps: 'transform,opacity',
+          }
+        )
+      }
       const heroEls = root.querySelectorAll('.gsap-aqua-hero')
       if (heroEls.length > 0) {
         gsap.fromTo(
@@ -319,9 +336,13 @@ export default function AcquarioTropicale() {
               </span>
 
               <h1 className="mt-4 font-tagline text-4xl sm:text-5xl lg:text-[3.55rem] font-semibold tracking-tight text-[#0A2540] leading-[1.06]">
-                Living Waters, <br />
-                <span className="italic font-medium bg-gradient-to-r from-[#0369A1] via-[#0D9488] to-[#059669] bg-clip-text text-transparent font-tagline">
-                  Sculpted in Serenity.
+                <span className="block overflow-hidden pb-1">
+                  <span className="gsap-aqua-rise-line block">Living Waters,</span>
+                </span>
+                <span className="block overflow-hidden pb-1.5">
+                  <span className="gsap-aqua-rise-line block italic font-medium bg-gradient-to-r from-[#0369A1] via-[#0D9488] to-[#059669] bg-clip-text text-transparent font-tagline">
+                    Sculpted in Serenity.
+                  </span>
                 </span>
               </h1>
 

@@ -81,22 +81,27 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
           }
         )
 
-        // Dedicated rising animation on section headings
+        // Dedicated masked rising text animation on section headings
         const headings = node.querySelectorAll('h1, h2, .heading-1, .heading-2')
         if (headings.length > 0) {
           gsap.fromTo(
             headings,
-            { opacity: Math.max(fromOpacity, 0.25), y: 28 },
+            {
+              opacity: Math.max(fromOpacity, 0.25),
+              y: 40,
+              clipPath: 'inset(0% 0% 100% 0%)',
+            },
             {
               opacity: 1,
               y: 0,
+              clipPath: 'inset(-8% -4% -14% -4%)',
               duration: customDuration * 1.08,
-              stagger: 0.08,
+              stagger: 0.1,
               delay,
               ease: 'power3.out',
               force3D: true,
               overwrite: 'auto',
-              clearProps: 'transform,opacity',
+              clearProps: 'transform,opacity,clipPath',
             }
           )
         }

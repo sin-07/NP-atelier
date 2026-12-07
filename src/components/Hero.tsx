@@ -106,14 +106,32 @@ export default function Hero() {
         )
       }
 
-      const titleEls = root.querySelectorAll('.gsap-hero-title')
-      if (titleEls.length > 0) {
+      const riseLines = root.querySelectorAll('.gsap-rise-line')
+      if (riseLines.length > 0) {
         tl.fromTo(
-          titleEls,
-          { y: 34 },
-          { y: 0, duration: 0.92, ease: 'power3.out', clearProps: 'transform' },
-          '<+0.06'
+          riseLines,
+          { yPercent: 105, rotate: 1.1, opacity: 0.45 },
+          {
+            yPercent: 0,
+            rotate: 0,
+            opacity: 1,
+            duration: 0.96,
+            stagger: 0.14,
+            ease: 'power4.out',
+            clearProps: 'transform,opacity',
+          },
+          '<+0.04'
         )
+      } else {
+        const titleEls = root.querySelectorAll('.gsap-hero-title')
+        if (titleEls.length > 0) {
+          tl.fromTo(
+            titleEls,
+            { y: 34 },
+            { y: 0, duration: 0.92, ease: 'power3.out', clearProps: 'transform' },
+            '<+0.06'
+          )
+        }
       }
 
       const ctaEls = root.querySelectorAll('.gsap-hero-cta, .gsap-hero-trust')
@@ -335,9 +353,13 @@ export default function Hero() {
           {/* Left Editorial Column */}
           <div className="max-w-xl">
             <h1 className="gsap-hero-title font-tagline text-4xl sm:text-5xl lg:text-[4rem] font-semibold tracking-tight text-[#141210] leading-[1.06]">
-              Where Fine Art <br />
-              <span className="italic font-medium text-gold-gradient font-tagline">
-                Meets Master Craft.
+              <span className="block overflow-hidden pb-1">
+                <span className="gsap-rise-line block">Where Fine Art</span>
+              </span>
+              <span className="block overflow-hidden pb-1.5">
+                <span className="gsap-rise-line block italic font-medium text-gold-gradient font-tagline">
+                  Meets Master Craft.
+                </span>
               </span>
             </h1>
 
