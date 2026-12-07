@@ -120,8 +120,8 @@ export default function Hero() {
       if (cardEls.length > 0) {
         tl.fromTo(
           cardEls,
-          { y: 14, scale: 0.985 },
-          { y: 0, scale: 1, duration: 0.46, stagger: 0.06, clearProps: 'transform' },
+          { x: (i: number) => (i % 2 === 0 ? -24 : 24), y: 10, scale: 0.975 },
+          { x: 0, y: 0, scale: 1, duration: 0.5, stagger: 0.07, clearProps: 'transform' },
           '-=0.32'
         )
       }
@@ -178,13 +178,19 @@ export default function Hero() {
     gsap.killTweensOf(cards)
     gsap.fromTo(
       cards,
-      { opacity: 0.88, y: 8, scale: 0.985 },
+      {
+        opacity: 0.72,
+        x: (i: number) => (i % 2 === 0 ? -24 : 24),
+        y: 8,
+        scale: 0.975,
+      },
       {
         opacity: 1,
+        x: 0,
         y: 0,
         scale: 1,
-        duration: 0.34,
-        stagger: 0.045,
+        duration: 0.44,
+        stagger: 0.06,
         ease: 'power3.out',
         force3D: true,
         clearProps: 'transform,opacity',

@@ -111,6 +111,7 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
 }
 
 export interface GsapStaggerOptions {
+  x?: number
   y?: number
   scale?: number
   duration?: number
@@ -118,7 +119,8 @@ export interface GsapStaggerOptions {
 }
 
 /**
- * GPU-accelerated stagger animation for dynamic grids (never hides cards at opacity 0).
+ * GPU-accelerated left-right alternating stagger animation for dynamic card grids.
+ * Triggers cleanly when scrolled into view or when filters/data update (never hides cards at opacity 0).
  */
 export function useGsapStagger<T extends HTMLElement = HTMLElement>(
   selector: string,
@@ -127,10 +129,11 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
 ) {
   const containerRef = useRef<T | null>(null)
   const {
-    y = 18,
-    scale = 0.968,
-    duration = 0.5,
-    stagger = 0.038,
+    x = 26,
+    y = 10,
+    scale = 0.972,
+    duration = 0.52,
+    stagger = 0.045,
   } = options
 
   useEffect(() => {
@@ -138,31 +141,63 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
     if (!node || typeof window === 'undefined') return
     if (prefersReducedMotion()) return
 
+    let observer: IntersectionObserver | null = null
+    let hasPlayed = false
+
     const ctx = gsap.context(() => {
-      const targets = node.querySelectorAll(selector)
-      if (!targets || targets.length === 0) return
+      const playGridReveal = () => {
+        if (hasPlayed) return
+        const targets = node.querySelectorAll(selector)
+        if (!targets || targets.length === 0) return
+        hasPlayed = true
+        observer?.disconnect()
 
-      const cappedStagger = targets.length > 0 ? Math.min(stagger, 0.28 / targets.length) : stagger
+        const cappedStagger = Math.min(stagger, 0.34 / targets.length)
+        gsap.killTweensOf(targets)
+        gsap.fromTo(
+          targets,
+          {
+            opacity: 0.55,
+            x: (i: number) => (i % 2 === 0 ? -x : x),
+            y,
+            scale,
+          },
+          {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+            duration,
+            stagger: cappedStagger,
+            ease: 'power3.out',
+            force3D: true,
+            overwrite: 'auto',
+            clearProps: 'transform,opacity',
+          }
+        )
+      }
 
-      gsap.killTweensOf(targets)
-      gsap.fromTo(
-        targets,
-        { opacity: 0.85, y, scale },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration,
-          stagger: cappedStagger,
-          ease: 'power3.out',
-          force3D: true,
-          overwrite: 'auto',
-          clearProps: 'transform,opacity',
-        }
+      const rect = node.getBoundingClientRect()
+      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+        playGridReveal()
+        return
+      }
+
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            playGridReveal()
+          }
+        },
+        { threshold: 0.04, rootMargin: '0px 0px -30px 0px' }
       )
+      observer.observe(node)
     }, containerRef)
 
-    return () => ctx.revert()
+    return () => {
+      observer?.disconnect()
+      ctx.revert()
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps)
 
