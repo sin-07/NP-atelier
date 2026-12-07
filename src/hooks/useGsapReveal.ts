@@ -127,10 +127,10 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
 ) {
   const containerRef = useRef<T | null>(null)
   const {
-    y = 12,
-    scale = 0.985,
-    duration = 0.42,
-    stagger = 0.032,
+    y = 18,
+    scale = 0.968,
+    duration = 0.5,
+    stagger = 0.038,
   } = options
 
   useEffect(() => {

@@ -213,14 +213,24 @@ function ProductCard({
   return (
     <article
       onClick={handleCardClick}
-      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer ${isCompact
+      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer ring-1 ring-inset ring-white/65 active:scale-[0.985] ${isCompact
         ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5'
-        : 'rounded-[1.25rem] sm:rounded-[1.65rem] p-2.5 sm:p-3'
-        } border transition-[transform,box-shadow,border-color] duration-200 ease-out transform-gpu hover:will-change-transform sm:hover:-translate-y-1 ${useAquaticPalette
-          ? 'border-sky-300/65 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#ECF6FD] shadow-[0_10px_26px_rgba(12,74,110,0.10)] sm:hover:shadow-[0_16px_34px_rgba(12,74,110,0.16),0_0_18px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/70'
-          : 'border-[#8C6D46]/25 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] shadow-[0_8px_24px_rgba(72,54,30,0.08)] sm:hover:shadow-[0_18px_36px_rgba(72,54,30,0.14),0_0_20px_rgba(212,175,120,0.14)] sm:hover:border-[#B8925A]'
+        : 'rounded-[1.35rem] sm:rounded-[1.75rem] p-2.5 sm:p-3.5'
+        } border sm:hover:-translate-y-1.5 ${useAquaticPalette
+          ? 'border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75'
+          : 'border-[#8C6D46]/24 bg-gradient-to-b from-[#FDFBF7] via-[#FAF5EC] to-[#F2E9DB] shadow-[0_10px_26px_rgba(72,54,30,0.08)] sm:hover:shadow-[0_22px_44px_rgba(72,54,30,0.16),0_0_24px_rgba(212,175,120,0.20)] sm:hover:border-[#B8925A]/80'
         } ${className}`}
     >
+      {/* Subtle Top Luxury Specular Hairline */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-4 top-0 h-px opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100 ${
+          useAquaticPalette
+            ? 'bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent'
+            : 'bg-gradient-to-r from-transparent via-[#D4AF78]/80 to-transparent'
+        }`}
+      />
+
       <div>
         {/* Image Showcase Frame */}
         <div
@@ -239,9 +249,22 @@ function ProductCard({
             onError={(event) => {
               event.currentTarget.src = isCardComingSoon || product?.department === 'aquarium' ? fallbackAquariumImage : fallbackCraftImage
             }}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out sm:group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:group-hover:scale-[1.06]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A2540]/60 via-transparent to-transparent opacity-0 transition-opacity duration-200 sm:group-hover:opacity-100" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A2540]/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100" />
+          {/* Diagonal Light Sheen Sweep */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -translate-x-full sm:group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent -skew-x-12"
+          />
+
+          {/* Hover Quick View Pill (Desktop, zero overlap when bag pill absent) */}
+          {activeQuantity === 0 && (
+            <div className="pointer-events-none hidden sm:flex absolute bottom-2 left-2 z-10 items-center gap-1 rounded-full bg-[#141210]/80 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[9.5px] font-bold text-[#FAF7F2] opacity-0 translate-y-1.5 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300 shadow-sm">
+              <Eye className="h-3 w-3 text-[#E5C18A]" />
+              <span>Quick View</span>
+            </div>
+          )}
 
           {cardImages.length > 1 && (
             <>
