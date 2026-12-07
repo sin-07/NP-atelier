@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react'
 import { createPortal } from 'react-dom'
+import gsap from 'gsap'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronDown, Check, Search } from 'lucide-react'
 
@@ -146,11 +147,36 @@ export default function AtelierSelect({
     }
 
     updatePosition()
-    if (searchable) {
-      const id = requestAnimationFrame(() => searchInputRef.current?.focus())
-      return () => cancelAnimationFrame(id)
-    }
-  }, [isOpen, searchable, updatePosition])
+
+    // GSAP staggered entrance for dropdown options
+    const rafId = requestAnimationFrame(() => {
+      if (searchable) searchInputRef.current?.focus()
+      if (
+        menuRef.current &&
+        !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+      ) {
+        const optionEls = menuRef.current.querySelectorAll('[role="option"]')
+        if (optionEls.length > 0) {
+          gsap.killTweensOf(optionEls)
+          gsap.fromTo(
+            optionEls,
+            { opacity: 0, x: -6, y: coords.openUp ? -4 : 6 },
+            {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              duration: 0.26,
+              stagger: Math.min(0.022, 0.16 / optionEls.length),
+              ease: 'power3.out',
+              force3D: true,
+              clearProps: 'transform,opacity',
+            }
+          )
+        }
+      }
+    })
+    return () => cancelAnimationFrame(rafId)
+  }, [isOpen, searchable, updatePosition, coords.openUp])
 
   useEffect(() => {
     if (!isOpen) return
@@ -229,10 +255,10 @@ export default function AtelierSelect({
               <motion.div
                 ref={menuRef}
                 role="listbox"
-                initial={{ opacity: 0, y: coords.openUp ? 6 : -6, scale: 0.98 }}
+                initial={{ opacity: 0, y: coords.openUp ? 8 : -8, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: coords.openUp ? 6 : -6, scale: 0.98 }}
-                transition={{ duration: 0.14, ease: 'easeOut' }}
+                exit={{ opacity: 0, y: coords.openUp ? 6 : -6, scale: 0.97 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                 style={{
                   position: 'fixed',
                   top: coords.openUp ? undefined : coords.top,
@@ -242,6 +268,7 @@ export default function AtelierSelect({
                   left: coords.left,
                   width: coords.width,
                   zIndex: 500,
+                  transformOrigin: coords.openUp ? 'bottom center' : 'top center',
                 }}
                 className={`overflow-hidden rounded-2xl border backdrop-blur-md ${t.menu}`}
               >
@@ -277,7 +304,7 @@ export default function AtelierSelect({
                             onChange(String(opt.value))
                             setIsOpen(false)
                           }}
-                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition cursor-pointer ${
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition-all duration-150 hover:translate-x-0.5 cursor-pointer ${
                             isSelected ? t.optionActive : `${t.optionHover} font-medium`
                           }`}
                         >

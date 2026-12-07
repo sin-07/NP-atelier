@@ -55,6 +55,33 @@ export default function Navbar() {
   const isInitialPillRef = useRef(true)
 
   useEffect(() => {
+    if (!userDropdownOpen || !userMenuRef.current) return
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+    const items = userMenuRef.current.querySelectorAll('.gsap-user-menu-item')
+    if (items.length === 0) return
+    gsap.killTweensOf(items)
+    gsap.fromTo(
+      items,
+      { opacity: 0, x: -6, y: 4 },
+      {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        duration: 0.28,
+        stagger: 0.035,
+        ease: 'power3.out',
+        force3D: true,
+        clearProps: 'transform,opacity',
+      }
+    )
+  }, [userDropdownOpen])
+
+  useEffect(() => {
     setMounted(true)
 
     let ticking = false
@@ -608,114 +635,121 @@ export default function Navbar() {
                           {user.name}
                         </span>
                         <ChevronDown
-                          className={`h-3 w-3 ${isAquaticTheme ? 'text-[#2C5270]' : 'text-[#5C4D3C]'}`}
+                          className={`h-3 w-3 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''} ${isAquaticTheme ? 'text-[#2C5270]' : 'text-[#5C4D3C]'}`}
                         />
                       </button>
 
-                      {/* Dropdown Menu */}
-                      {userDropdownOpen && (
-                        <div
-                          className={`absolute right-0 mt-2 w-56 rounded-2xl border p-2 shadow-2xl z-50 ${isAquaticTheme
-                              ? 'border-sky-300/75 bg-white text-[#0A2540]'
-                              : 'border-[#8C6D46]/30 bg-[#FCF9F4] text-[#141210]'
-                            }`}
-                        >
-                          <div
-                            className={`px-3.5 py-2.5 border-b ${isAquaticTheme ? 'border-sky-200' : 'border-[#8C6D46]/20'
+                      {/* Animated Dropdown Menu */}
+                      <AnimatePresence>
+                        {userDropdownOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                            style={{ transformOrigin: 'top right' }}
+                            className={`absolute right-0 mt-2 w-56 rounded-2xl border p-2 shadow-2xl z-50 ${isAquaticTheme
+                                ? 'border-sky-300/75 bg-white text-[#0A2540]'
+                                : 'border-[#8C6D46]/30 bg-[#FCF9F4] text-[#141210]'
                               }`}
                           >
-                            <p className={`text-xs font-bold truncate ${isAquaticTheme ? 'text-[#0A2540]' : 'text-[#141210]'}`}>
-                              {user.name}
-                            </p>
-                            <p className={`text-[10px] truncate ${isAquaticTheme ? 'text-[#2C5270]' : 'text-[#5C4D3C]'}`}>
-                              {user.email || 'Artisan Collector'}
-                            </p>
-                            <span
-                              className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${isAquaticTheme
-                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                                  : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
+                            <div
+                              className={`gsap-user-menu-item px-3.5 py-2.5 border-b ${isAquaticTheme ? 'border-sky-200' : 'border-[#8C6D46]/20'
                                 }`}
                             >
-                              <ShieldCheck
-                                className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}
-                              />
-                              {isAdmin ? 'Administrator' : 'Artisan Patron & Collector'}
-                            </span>
-                          </div>
+                              <p className={`text-xs font-bold truncate ${isAquaticTheme ? 'text-[#0A2540]' : 'text-[#141210]'}`}>
+                                {user.name}
+                              </p>
+                              <p className={`text-[10px] truncate ${isAquaticTheme ? 'text-[#2C5270]' : 'text-[#5C4D3C]'}`}>
+                                {user.email || 'Artisan Collector'}
+                              </p>
+                              <span
+                                className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${isAquaticTheme
+                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                                    : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
+                                  }`}
+                              >
+                                <ShieldCheck
+                                  className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}
+                                />
+                                {isAdmin ? 'Administrator' : 'Artisan Patron & Collector'}
+                              </span>
+                            </div>
 
-                          <Link
-                            href="/profile"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
-                              }`}
-                          >
-                            <User className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                            <span>My Profile &amp; Address</span>
-                          </Link>
-
-                          <Link
-                            href="/profile?tab=orders"
-                            onClick={() => setUserDropdownOpen(false)}
-                            className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
-                              }`}
-                          >
-                            <Package className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                            <span>My Bespoke Orders</span>
-                          </Link>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUserDropdownOpen(false)
-                              setIsSellOpen(true)
-                            }}
-                            className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
-                              }`}
-                          >
-                            <Store className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                            <span>Artisan Studio Portal</span>
-                          </button>
-
-                          {isAdmin && (
                             <Link
-                              href="/admin"
+                              href="/profile"
                               onClick={() => setUserDropdownOpen(false)}
-                              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${isAquaticTheme
-                                  ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
-                                  : 'text-[#7A5B32] bg-[#EFE8DC] hover:bg-[#E6DEC9]'
+                              className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
+                                  ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                  : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
                                 }`}
                             >
-                              <LayoutDashboard
-                                className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}
-                              />
-                              <span>Admin Console</span>
+                              <User className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                              <span>My Profile &amp; Address</span>
                             </Link>
-                          )}
 
-                          <div className={`my-1 border-t ${isAquaticTheme ? 'border-sky-200' : 'border-[#8C6D46]/20'}`} />
+                            <Link
+                              href="/profile?tab=orders"
+                              onClick={() => setUserDropdownOpen(false)}
+                              className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
+                                  ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                  : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                }`}
+                            >
+                              <Package className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                              <span>My Bespoke Orders</span>
+                            </Link>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              logout()
-                              setUserDropdownOpen(false)
-                            }}
-                            className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                ? 'text-rose-600 hover:bg-rose-50'
-                                : 'text-rose-600 hover:bg-rose-50'
-                              }`}
-                          >
-                            <LogOut className="h-3.5 w-3.5" />
-                            <span>Sign Out</span>
-                          </button>
-                        </div>
-                      )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUserDropdownOpen(false)
+                                setIsSellOpen(true)
+                              }}
+                              className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
+                                  ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                  : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                }`}
+                            >
+                              <Store className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                              <span>Artisan Studio Portal</span>
+                            </button>
+
+                            {isAdmin && (
+                              <Link
+                                href="/admin"
+                                onClick={() => setUserDropdownOpen(false)}
+                                className={`gsap-user-menu-item flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${isAquaticTheme
+                                    ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
+                                    : 'text-[#7A5B32] bg-[#EFE8DC] hover:bg-[#E6DEC9]'
+                                  }`}
+                              >
+                                <LayoutDashboard
+                                  className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}
+                                />
+                                <span>Admin Console</span>
+                              </Link>
+                            )}
+
+                            <div className={`my-1 border-t ${isAquaticTheme ? 'border-sky-200' : 'border-[#8C6D46]/20'}`} />
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                logout()
+                                setUserDropdownOpen(false)
+                              }}
+                              className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
+                                  ? 'text-rose-600 hover:bg-rose-50'
+                                  : 'text-rose-600 hover:bg-rose-50'
+                                }`}
+                            >
+                              <LogOut className="h-3.5 w-3.5" />
+                              <span>Sign Out</span>
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   ) : (
                     <button
