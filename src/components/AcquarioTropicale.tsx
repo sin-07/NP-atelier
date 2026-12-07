@@ -198,13 +198,13 @@ export default function AcquarioTropicale() {
       if (heroEls.length > 0) {
         gsap.fromTo(
           heroEls,
-          { y: 14, scale: 0.988 },
+          { y: 26, scale: 0.98 },
           {
             y: 0,
             scale: 1,
-            duration: 0.46,
-            stagger: 0.055,
-            ease: 'power3.out',
+            duration: 0.85,
+            stagger: 0.1,
+            ease: 'power2.out',
             force3D: true,
             clearProps: 'transform',
           }

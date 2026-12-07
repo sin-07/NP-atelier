@@ -97,12 +97,22 @@ export default function Hero() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out', force3D: true } })
 
-      const headerEls = root.querySelectorAll('.gsap-hero-header, .gsap-hero-title, .gsap-hero-text')
+      const headerEls = root.querySelectorAll('.gsap-hero-header, .gsap-hero-text')
       if (headerEls.length > 0) {
         tl.fromTo(
           headerEls,
-          { y: 14 },
-          { y: 0, duration: 0.48, stagger: 0.05, clearProps: 'transform' }
+          { y: 20 },
+          { y: 0, duration: 0.78, stagger: 0.08, clearProps: 'transform' }
+        )
+      }
+
+      const titleEls = root.querySelectorAll('.gsap-hero-title')
+      if (titleEls.length > 0) {
+        tl.fromTo(
+          titleEls,
+          { y: 34 },
+          { y: 0, duration: 0.92, ease: 'power3.out', clearProps: 'transform' },
+          '<+0.06'
         )
       }
 
@@ -110,9 +120,9 @@ export default function Hero() {
       if (ctaEls.length > 0) {
         tl.fromTo(
           ctaEls,
-          { y: 10 },
-          { y: 0, duration: 0.4, stagger: 0.04, clearProps: 'transform' },
-          '-=0.3'
+          { y: 18 },
+          { y: 0, duration: 0.72, stagger: 0.07, clearProps: 'transform' },
+          '-=0.58'
         )
       }
 
@@ -120,9 +130,9 @@ export default function Hero() {
       if (cardEls.length > 0) {
         tl.fromTo(
           cardEls,
-          { x: (i: number) => (i % 2 === 0 ? -24 : 24), y: 10, scale: 0.975 },
-          { x: 0, y: 0, scale: 1, duration: 0.5, stagger: 0.07, clearProps: 'transform' },
-          '-=0.32'
+          { x: (i: number) => (i % 2 === 0 ? -28 : 28), y: 16, scale: 0.97 },
+          { x: 0, y: 0, scale: 1, duration: 0.85, stagger: 0.1, ease: 'power2.out', clearProps: 'transform' },
+          '-=0.62'
         )
       }
 
@@ -130,9 +140,9 @@ export default function Hero() {
       if (perkEls.length > 0) {
         tl.fromTo(
           perkEls,
-          { y: 10, scale: 0.99 },
-          { y: 0, scale: 1, duration: 0.38, stagger: 0.035, clearProps: 'transform' },
-          '-=0.28'
+          { y: 20, scale: 0.98 },
+          { y: 0, scale: 1, duration: 0.72, stagger: 0.08, clearProps: 'transform' },
+          '-=0.55'
         )
       }
 

@@ -28,19 +28,20 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
   const hasAnimatedRef = useRef(false)
 
   const {
-    threshold = 0.04,
-    rootMargin = '0px 0px 140px 0px',
-    y = 14,
+    threshold = 0.06,
+    rootMargin = '0px 0px -45px 0px',
+    y = 26,
     yOffset,
-    scale = 0.985,
-    duration = 0.46,
-    stagger = 0.045,
+    scale = 0.975,
+    duration = 0.92,
+    stagger = 0.09,
     delay = 0,
     targetSelector,
     selector,
   } = options
 
-  const resolvedY = yOffset !== undefined ? Math.min(yOffset, 18) : y
+  const resolvedY = yOffset !== undefined ? Math.max(yOffset, 22) : y
+  const resolvedDuration = Math.max(duration, 0.75)
   const resolvedSelector = selector || targetSelector || '.gsap-reveal-item'
 
   useEffect(() => {
@@ -71,28 +72,48 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
             y: 0,
             scale: 1,
             duration: customDuration,
-            stagger: { amount: Math.min(stagger * 5, 0.24), from: 'start' },
+            stagger: { amount: Math.min(stagger * 5, 0.5), from: 'start' },
             delay,
-            ease: 'power3.out',
+            ease: 'power2.out',
             force3D: true,
             overwrite: 'auto',
             clearProps: 'transform,opacity',
           }
         )
+
+        // Dedicated rising animation on section headings
+        const headings = node.querySelectorAll('h1, h2, .heading-1, .heading-2')
+        if (headings.length > 0) {
+          gsap.fromTo(
+            headings,
+            { opacity: Math.max(fromOpacity, 0.25), y: 28 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: customDuration * 1.08,
+              stagger: 0.08,
+              delay,
+              ease: 'power3.out',
+              force3D: true,
+              overwrite: 'auto',
+              clearProps: 'transform,opacity',
+            }
+          )
+        }
       }
 
       // Immediately glide in if already inside or above the viewport on mount
       const rect = node.getBoundingClientRect()
-      if (rect.top < window.innerHeight * 0.96 && rect.bottom > -40) {
-        playReveal(0.9, Math.min(duration, 0.4))
+      if (rect.top < window.innerHeight * 0.95 && rect.bottom > -40) {
+        playReveal(0.82, Math.min(resolvedDuration, 0.78))
         return
       }
 
-      // Ahead-of-scroll observer so animations begin before sections enter frame
+      // Trigger right as the section scrolls into view for slow editorial reveal
       observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting && !hasAnimatedRef.current) {
-            playReveal(0.08, duration)
+            playReveal(0.15, resolvedDuration)
           }
         },
         { threshold, rootMargin }
@@ -105,7 +126,7 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
       observer?.disconnect()
       ctx.revert()
     }
-  }, [threshold, rootMargin, resolvedY, scale, duration, stagger, delay, resolvedSelector])
+  }, [threshold, rootMargin, resolvedY, scale, resolvedDuration, stagger, delay, resolvedSelector])
 
   return { containerRef, ref: containerRef }
 }
@@ -129,11 +150,11 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
 ) {
   const containerRef = useRef<T | null>(null)
   const {
-    x = 26,
-    y = 10,
-    scale = 0.972,
-    duration = 0.52,
-    stagger = 0.045,
+    x = 30,
+    y = 18,
+    scale = 0.968,
+    duration = 0.85,
+    stagger = 0.075,
   } = options
 
   useEffect(() => {
@@ -152,12 +173,12 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
         hasPlayed = true
         observer?.disconnect()
 
-        const cappedStagger = Math.min(stagger, 0.34 / targets.length)
+        const cappedStagger = Math.min(stagger, 0.55 / targets.length)
         gsap.killTweensOf(targets)
         gsap.fromTo(
           targets,
           {
-            opacity: 0.55,
+            opacity: 0.45,
             x: (i: number) => (i % 2 === 0 ? -x : x),
             y,
             scale,
@@ -167,9 +188,9 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
             x: 0,
             y: 0,
             scale: 1,
-            duration,
+            duration: Math.max(duration, 0.72),
             stagger: cappedStagger,
-            ease: 'power3.out',
+            ease: 'power2.out',
             force3D: true,
             overwrite: 'auto',
             clearProps: 'transform,opacity',
