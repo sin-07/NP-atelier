@@ -24,6 +24,8 @@ export interface BrandingSettings {
   contactEmail: string
   contactPhone: string
   currency: string
+  upiId?: string
+  upiPayeeName?: string
   googleReviews?: GoogleReviewsConfig
 }
 
@@ -37,6 +39,8 @@ export const DEFAULT_BRANDING: BrandingSettings = {
   contactEmail: 'npatelierindia@gmail.com',
   contactPhone: '+91 93412 97124',
   currency: '₹',
+  upiId: '',
+  upiPayeeName: 'NP Atelier',
   googleReviews: DEFAULT_GOOGLE_REVIEWS,
 }
 
@@ -584,8 +588,16 @@ export async function addOrderToDb(order: any): Promise<any[]> {
   return next
 }
 
-export async function updateOrderStatusInDb(orderId: string, status: string): Promise<any[]> {
+export async function updateOrderStatusInDb(
+  orderId: string,
+  status?: string,
+  paymentStatus?: 'Unpaid' | 'Paid'
+): Promise<any[]> {
   cachedOrders = null
+  const fieldsToUpdate: Record<string, any> = { updatedAt: new Date() }
+  if (status) fieldsToUpdate.status = status
+  if (paymentStatus) fieldsToUpdate.paymentStatus = paymentStatus
+
   // 1. Update in MongoDB Atlas
   try {
     const db = await getDb()
@@ -597,10 +609,7 @@ export async function updateOrderStatusInDb(orderId: string, status: string): Pr
         ],
       },
       {
-        $set: {
-          status,
-          updatedAt: new Date(),
-        },
+        $set: fieldsToUpdate,
       }
     )
   } catch (mongoErr) {
@@ -609,7 +618,15 @@ export async function updateOrderStatusInDb(orderId: string, status: string): Pr
 
   // 2. Local fallback
   const current = await getOrders()
-  const next = current.map((o) => (o.orderId === orderId || o.id === orderId ? { ...o, status } : o))
+  const next = current.map((o) =>
+    o.orderId === orderId || o.id === orderId
+      ? {
+          ...o,
+          ...(status ? { status } : {}),
+          ...(paymentStatus ? { paymentStatus } : {}),
+        }
+      : o
+  )
   try {
     ensureDirExists(DATA_DIR)
     await safeWriteFile(ORDERS_FILE, JSON.stringify(next, null, 2), 'utf8')

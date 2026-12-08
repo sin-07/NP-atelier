@@ -35,6 +35,8 @@ export interface BrandingSettings {
   contactEmail: string
   contactPhone: string
   currency: string
+  upiId?: string
+  upiPayeeName?: string
   googleReviews?: GoogleReviewsConfig
 }
 
@@ -48,6 +50,8 @@ export const DEFAULT_BRANDING: BrandingSettings = {
   contactEmail: 'npatelierindia@gmail.com',
   contactPhone: '+91 93412 97124',
   currency: '₹',
+  upiId: '',
+  upiPayeeName: 'NP Atelier',
   googleReviews: DEFAULT_GOOGLE_REVIEWS,
 }
 
@@ -1190,6 +1194,31 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     [showToast]
   )
 
+  const updateOrderPaymentStatus = useCallback(
+    async (orderId: string, paymentStatus: 'Unpaid' | 'Paid') => {
+      setOrders((current) =>
+        current.map((order) => (order.orderId === orderId ? { ...order, paymentStatus } : order))
+      )
+
+      try {
+        await fetch('/api/orders', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orderId, paymentStatus }),
+        })
+      } catch (err) {
+        console.error('Failed to sync payment status to server:', err)
+      }
+
+      showToast({
+        title: paymentStatus === 'Paid' ? 'Payment Marked Paid ✓' : 'Marked Unpaid',
+        message: `Order #${orderId} payment status updated to ${paymentStatus}.`,
+        type: paymentStatus === 'Paid' ? 'success' : 'info',
+      })
+    },
+    [showToast]
+  )
+
   const refreshOrders = useCallback(async () => {
     try {
       const res = await fetch(`/api/orders?t=${Date.now()}`, { cache: 'no-store' })
@@ -1708,6 +1737,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       createOrder,
       recordDirectWhatsAppOrder,
       updateOrderStatus,
+      updateOrderPaymentStatus,
       refreshOrders,
       login,
       updateUser,

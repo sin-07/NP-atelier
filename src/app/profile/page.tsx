@@ -39,6 +39,7 @@ import { getSavedShippingAddress, saveShippingAddress } from '../../utils/addres
 import ToastContainer from '../../components/ToastContainer'
 import { BrandTitle } from '../../components/BrandTypography'
 import AtelierSelect from '../../components/AtelierSelect'
+import UpiPayModal from '../../components/UpiPayModal'
 import { INDIAN_STATES_AND_UTS } from '../../data/indianStates'
 
 function ProfileContent() {
@@ -69,6 +70,7 @@ function ProfileContent() {
   const [pinStatus, setPinStatus] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [savedSuccess, setSavedSuccess] = useState(false)
+  const [payOrder, setPayOrder] = useState<any>(null)
 
   // Synchronize initial tab from URL search parameters (e.g. ?tab=orders)
   useEffect(() => {
@@ -625,9 +627,20 @@ function ProfileContent() {
                             {order.date}
                           </span>
                         </div>
-                        <p className="text-xs text-[#5C4D3C] mt-1">
-                          Live Status:{' '}
-                          <strong className="text-emerald-700 font-bold">{order.status}</strong>
+                        <p className="text-xs text-[#5C4D3C] mt-1 flex flex-wrap items-center gap-2">
+                          <span>
+                            Live Status:{' '}
+                            <strong className="text-emerald-700 font-bold">{order.status}</strong>
+                          </span>
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                              order.paymentStatus === 'Paid'
+                                ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                                : 'bg-amber-50 border-amber-300 text-amber-800'
+                            }`}
+                          >
+                            {order.paymentStatus === 'Paid' ? 'Paid ✓' : 'Payment Pending'}
+                          </span>
                         </p>
                       </div>
 
@@ -674,15 +687,29 @@ function ProfileContent() {
                         <span>Estimated Delivery: {order.estimatedDelivery || '4-5 Business Days'}</span>
                       </span>
 
-                      <a
-                        href={`https://wa.me/919341297124?text=Hi%20NP%20Atelier%2C%20I%20would%20like%20to%20track%20my%20order%20%23${order.orderId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-emerald-600/35 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition shadow-2xs"
-                      >
-                        <MessageCircle className="h-4 w-4 text-emerald-700" />
-                        <span>Track on WhatsApp Concierge</span>
-                      </a>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {order.status !== 'Pending Confirmation' &&
+                          order.status !== 'Cancelled' &&
+                          order.paymentStatus !== 'Paid' && (
+                            <button
+                              type="button"
+                              onClick={() => setPayOrder(order)}
+                              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] border border-[#C69C5D] px-4 py-2 text-xs font-extrabold text-[#141210] hover:brightness-105 transition shadow-sm cursor-pointer"
+                            >
+                              <span>Pay Now (UPI • ₹{typeof order.total === 'number' ? order.total.toLocaleString('en-IN') : order.total})</span>
+                            </button>
+                          )}
+
+                        <a
+                          href={`https://wa.me/919341297124?text=Hi%20NP%20Atelier%2C%20I%20would%20like%20to%20track%20my%20order%20%23${order.orderId}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full border border-emerald-600/35 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition shadow-2xs"
+                        >
+                          <MessageCircle className="h-4 w-4 text-emerald-700" />
+                          <span>Track on WhatsApp Concierge</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -690,6 +717,15 @@ function ProfileContent() {
             )}
           </div>
         )}
+
+        <UpiPayModal
+          isOpen={Boolean(payOrder)}
+          onClose={() => setPayOrder(null)}
+          order={payOrder}
+          upiId={branding?.upiId || ''}
+          payeeName={branding?.upiPayeeName || branding?.siteName || 'NP Atelier'}
+          adminPhone={branding?.contactPhone || '+91 93412 97124'}
+        />
 
         {/* Tab 3: Saved Wishlist */}
         {activeTab === 'wishlist' && (

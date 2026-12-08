@@ -82,6 +82,7 @@ export async function POST(req: Request) {
         body.date ||
         new Date().toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }),
       status: body.status || 'Pending Confirmation',
+      paymentStatus: body.paymentStatus || 'Unpaid',
       // Regional delivery details saved with order
       deliveryRegion: verifiedRegionName,
       deliveryRegionKey: verifiedRegionKey,
@@ -122,14 +123,17 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const { orderId, status } = await req.json()
-    if (!orderId || !status) {
-      return NextResponse.json({ success: false, error: 'orderId and status required' }, { status: 400 })
+    const { orderId, status, paymentStatus } = await req.json()
+    if (!orderId || (!status && !paymentStatus)) {
+      return NextResponse.json(
+        { success: false, error: 'orderId and status or paymentStatus required' },
+        { status: 400 }
+      )
     }
 
-    const updatedList = await updateOrderStatusInDb(orderId, status)
+    const updatedList = await updateOrderStatusInDb(orderId, status, paymentStatus)
     const updatedOrder = updatedList.find((o: any) => o.orderId === orderId || o.id === orderId)
-    if (updatedOrder) {
+    if (updatedOrder && status) {
       if (status === 'Order Confirmed') {
         sendOrderNotifications(updatedOrder, { sendToAdmin: false, sendToCustomer: true }).catch((e) =>
           console.error('Customer order confirmation email error:', e)

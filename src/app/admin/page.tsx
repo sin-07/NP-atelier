@@ -70,6 +70,7 @@ import AdminLoginForm from '../../components/AdminLoginForm'
 import { BrandTitle, NpMonogramSvg } from '../../components/BrandTypography'
 import AdminGoogleReviewsPanel from '../../components/AdminGoogleReviewsPanel'
 import AtelierSelect from '../../components/AtelierSelect'
+import { buildCustomerUpiWhatsAppUrl } from '../../utils/upiPayment'
 import type { CustomerReview } from '../../lib/serverDb'
 
 export default function AdminPage() {
@@ -84,6 +85,7 @@ export default function AdminPage() {
     deleteProduct,
     orders,
     updateOrderStatus,
+    updateOrderPaymentStatus,
     refreshOrders,
     deliverySettings,
     updateDeliverySettings,
@@ -2118,6 +2120,37 @@ export default function AdminPage() {
                             Applied automatically across all prices, cart summaries, and customer invoices.
                           </p>
                         </div>
+
+                        {/* Direct UPI Payment (0% Fee) Settings */}
+                        <div className="pt-3 border-t border-[rgba(122,91,50,0.18)] space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-xs font-bold text-[#141210] mb-1">
+                                Merchant UPI ID (0% Fee Direct Pay)
+                              </label>
+                              <input
+                                value={brandingForm.upiId || ''}
+                                onChange={(e) => setBrandingForm({ ...brandingForm, upiId: e.target.value })}
+                                placeholder="e.g. yourname@okicici or 9341297124@ybl"
+                                className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-mono font-bold text-[#141210] outline-none focus:border-[#8C6834]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-xs font-bold text-[#141210] mb-1">
+                                UPI Payee Display Name
+                              </label>
+                              <input
+                                value={brandingForm.upiPayeeName || 'NP Atelier'}
+                                onChange={(e) => setBrandingForm({ ...brandingForm, upiPayeeName: e.target.value })}
+                                placeholder="NP Atelier"
+                                className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] px-3 text-xs font-bold text-[#141210] outline-none focus:border-[#8C6834]"
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[11px] text-[#5C4D3C]">
+                            Used to auto-generate pre-filled UPI payment links &amp; QR codes when orders are confirmed.
+                          </p>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -3322,6 +3355,40 @@ export default function AdminPage() {
                           )}
                           <button
                             type="button"
+                            onClick={() =>
+                              updateOrderPaymentStatus(
+                                order.orderId,
+                                order.paymentStatus === 'Paid' ? 'Unpaid' : 'Paid'
+                              )
+                            }
+                            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold border transition shadow-xs shrink-0 cursor-pointer ${
+                              order.paymentStatus === 'Paid'
+                                ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                                : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                            }`}
+                          >
+                            {order.paymentStatus === 'Paid' ? 'Paid ✓' : 'Mark Paid'}
+                          </button>
+                          {order.status !== 'Pending Confirmation' && order.status !== 'Cancelled' && (
+                            <a
+                              href={buildCustomerUpiWhatsAppUrl({
+                                customerPhone: order.customer?.phone,
+                                customerName: order.customer?.fullName,
+                                orderId: order.orderId,
+                                amount: Number(order.total) || 0,
+                                upiId: branding?.upiId || '',
+                                payeeName: branding?.upiPayeeName || branding?.siteName || 'NP Atelier',
+                              })}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-xl bg-[#D4AF78] px-2.5 py-1.5 text-[11px] font-bold text-[#141210] hover:bg-[#E5C18A] transition shadow-xs shrink-0"
+                              title="Send pre-filled UPI Link on WhatsApp"
+                            >
+                              UPI Link
+                            </a>
+                          )}
+                          <button
+                            type="button"
                             onClick={() => setSelectedOrder(order)}
                             className="inline-flex items-center gap-1 rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] px-3 py-1.5 text-xs font-bold text-[#7A5B32] hover:bg-[#D4AF78] hover:text-[#141210] transition shadow-xs shrink-0"
                           >
@@ -3422,6 +3489,40 @@ export default function AdminPage() {
                                   >
                                     ✓ Confirm
                                   </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateOrderPaymentStatus(
+                                      order.orderId,
+                                      order.paymentStatus === 'Paid' ? 'Unpaid' : 'Paid'
+                                    )
+                                  }
+                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold border transition shadow-sm cursor-pointer ${
+                                    order.paymentStatus === 'Paid'
+                                      ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                                      : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                                  }`}
+                                >
+                                  {order.paymentStatus === 'Paid' ? 'Paid ✓' : 'Mark Paid'}
+                                </button>
+                                {order.status !== 'Pending Confirmation' && order.status !== 'Cancelled' && (
+                                  <a
+                                    href={buildCustomerUpiWhatsAppUrl({
+                                      customerPhone: order.customer?.phone,
+                                      customerName: order.customer?.fullName,
+                                      orderId: order.orderId,
+                                      amount: Number(order.total) || 0,
+                                      upiId: branding?.upiId || '',
+                                      payeeName: branding?.upiPayeeName || branding?.siteName || 'NP Atelier',
+                                    })}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center gap-1 rounded-lg bg-[#D4AF78] px-2.5 py-1 text-xs font-bold text-[#141210] transition hover:bg-[#E5C18A] shadow-sm cursor-pointer"
+                                    title="Send pre-filled UPI Link on WhatsApp"
+                                  >
+                                    UPI Link
+                                  </a>
                                 )}
                                 <button
                                   type="button"
@@ -4604,22 +4705,67 @@ export default function AdminPage() {
 
               {/* Total & Status */}
               <div className="flex items-center justify-between rounded-xl border border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3 text-sm font-bold text-[#141210] shadow-sm">
-                <span>Total Amount</span>
+                <div>
+                  <span>Total Amount</span>
+                  <span
+                    className={`ml-2 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                      selectedOrder.paymentStatus === 'Paid'
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-700'
+                        : 'bg-amber-50 border-amber-300 text-amber-800'
+                    }`}
+                  >
+                    {selectedOrder.paymentStatus === 'Paid' ? 'Paid ✓' : 'Unpaid'}
+                  </span>
+                </div>
                 <span className="text-[#7A5B32]">₹{selectedOrder.total?.toFixed(0)}</span>
               </div>
 
-              {selectedOrder.status === 'Pending Confirmation' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {selectedOrder.status === 'Pending Confirmation' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateOrderStatus(selectedOrder.orderId, 'Order Confirmed')
+                      setSelectedOrder((prev: any) => (prev ? { ...prev, status: 'Order Confirmed' } : null))
+                    }}
+                    className="sm:col-span-2 w-full rounded-xl bg-emerald-600 py-3 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-emerald-700 transition cursor-pointer"
+                  >
+                    ✓ Confirm Order &amp; Send Confirmation Email
+                  </button>
+                )}
+
+                <a
+                  href={buildCustomerUpiWhatsAppUrl({
+                    customerPhone: selectedOrder.customer?.phone,
+                    customerName: selectedOrder.customer?.fullName,
+                    orderId: selectedOrder.orderId,
+                    amount: Number(selectedOrder.total) || 0,
+                    upiId: branding?.upiId || '',
+                    payeeName: branding?.upiPayeeName || branding?.siteName || 'NP Atelier',
+                  })}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF78] py-2.5 px-3 text-xs font-bold text-[#141210] shadow-sm hover:bg-[#E5C18A] transition cursor-pointer"
+                >
+                  Send UPI Link on WhatsApp
+                </a>
+
                 <button
                   type="button"
                   onClick={() => {
-                    updateOrderStatus(selectedOrder.orderId, 'Order Confirmed')
-                    setSelectedOrder((prev: any) => (prev ? { ...prev, status: 'Order Confirmed' } : null))
+                    const nextPay = selectedOrder.paymentStatus === 'Paid' ? 'Unpaid' : 'Paid'
+                    updateOrderPaymentStatus(selectedOrder.orderId, nextPay)
+                    setSelectedOrder((prev: any) => (prev ? { ...prev, paymentStatus: nextPay } : null))
                   }}
-                  className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-700 transition cursor-pointer"
+                  className={`rounded-xl py-2.5 px-3 text-xs font-bold border shadow-sm transition cursor-pointer ${
+                    selectedOrder.paymentStatus === 'Paid'
+                      ? 'bg-emerald-50 border-emerald-400 text-emerald-700 hover:bg-emerald-100'
+                      : 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                  }`}
                 >
-                  ✓ Confirm Order &amp; Send Confirmation Email to Customer
+                  {selectedOrder.paymentStatus === 'Paid' ? 'Payment Received ✓ (Undo)' : 'Mark Payment as Paid'}
                 </button>
-              )}
+              </div>
             </div>
           </div>
         </div>
