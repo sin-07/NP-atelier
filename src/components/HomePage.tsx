@@ -6,14 +6,14 @@ import gsap from 'gsap'
 import Navbar from './Navbar'
 import Hero from './Hero'
 import HandmadeGallery from './HandmadeGallery'
+import AcquarioTropicale from './AcquarioTropicale'
 import Footer from './Footer'
 import ToastContainer from './ToastContainer'
 import BackToTop from './BackToTop'
 import MobileBottomDock from './MobileBottomDock'
 import { useMarketplace } from '../context/MarketplaceContext'
 
-// Dynamically imported sections & Aquarium world to minimize initial Craft storefront JS bundle
-const AcquarioTropicale = dynamic(() => import('./AcquarioTropicale'))
+// Dynamically imported below-the-fold Craft sections to keep initial bundle lean
 const ArtisanSpotlight = dynamic(() => import('./ArtisanSpotlight'))
 const Testimonials = dynamic(() => import('./Testimonials'))
 const FaqSection = dynamic(() => import('./FaqSection'))
@@ -25,7 +25,6 @@ export default function HomePage() {
 
   const prevViewRef = useRef<boolean>(isAquariumView)
   const worldStageRef = useRef<HTMLDivElement>(null)
-  const curtainVeilRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (prevViewRef.current === isAquariumView) return
@@ -39,54 +38,26 @@ export default function HomePage() {
       return
     }
 
-    const ctx = gsap.context(() => {
-      if (curtainVeilRef.current) {
-        gsap.killTweensOf(curtainVeilRef.current)
-        gsap.fromTo(
-          curtainVeilRef.current,
-          {
-            autoAlpha: 0,
-            xPercent: goingToAquarium ? 35 : -35,
-            scale: 0.94,
-          },
-          {
-            keyframes: [
-              { autoAlpha: 0.9, xPercent: 0, scale: 1.02, duration: 0.24, ease: 'power2.out' },
-              {
-                autoAlpha: 0,
-                xPercent: goingToAquarium ? -35 : 35,
-                scale: 1.06,
-                duration: 0.38,
-                ease: 'power3.inOut',
-              },
-            ],
-            force3D: true,
-          }
-        )
-      }
+    const stage = worldStageRef.current
+    if (!stage) return
 
-      if (worldStageRef.current) {
-        gsap.killTweensOf(worldStageRef.current)
-        gsap.fromTo(
-          worldStageRef.current,
-          {
-            opacity: 0.38,
-            x: goingToAquarium ? 44 : -44,
-            y: 14,
-            scale: 0.988,
-          },
-          {
-            opacity: 1,
-            x: 0,
-            y: 0,
-            scale: 1,
-            duration: 0.58,
-            ease: 'power3.out',
-            force3D: true,
-            clearProps: 'transform,opacity',
-          }
-        )
-      }
+    const ctx = gsap.context(() => {
+      gsap.killTweensOf(stage)
+      gsap.fromTo(
+        stage,
+        {
+          opacity: 0.72,
+          x: goingToAquarium ? 24 : -24,
+        },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.34,
+          ease: 'power2.out',
+          force3D: true,
+          clearProps: 'transform,opacity',
+        }
+      )
     })
 
     return () => ctx.revert()
@@ -94,33 +65,19 @@ export default function HomePage() {
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
+      className={`relative min-h-screen overflow-x-hidden ${
         isAquaticTheme
           ? 'bg-[#F0F7FC] text-[#0A2540] selection:bg-[#E11D48]/20 selection:text-[#0A2540]'
           : 'selection:bg-[#D4AF78]/30 selection:text-[#382606]'
       }`}
     >
-      {/* GSAP Atmospheric Shimmer Veil during Artisan Crafts <-> Acquario Tropicale switch */}
-      <div
-        ref={curtainVeilRef}
-        aria-hidden="true"
-        style={{
-          opacity: 0,
-          visibility: 'hidden',
-          background: isAquariumView
-            ? 'radial-gradient(circle at 60% 35%, rgba(14,165,233,0.22) 0%, rgba(16,185,129,0.16) 42%, transparent 74%)'
-            : 'radial-gradient(circle at 40% 35%, rgba(212,175,120,0.26) 0%, rgba(245,240,232,0.18) 42%, transparent 74%)',
-        }}
-        className="pointer-events-none fixed inset-0 z-[90]"
-      />
-
       {/* Toast Notifications */}
       <ToastContainer />
 
       {/* Navigation */}
       <Navbar />
 
-      {/* Main Content Flow with GSAP World Transition */}
+      {/* Main Content Flow with Fast GPU GSAP World Transition */}
       <main className="pt-28 sm:pt-32 pb-24 sm:pb-0 overflow-x-hidden">
         <div ref={worldStageRef} className="w-full will-change-transform">
           {isAquariumView ? (

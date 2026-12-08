@@ -189,7 +189,7 @@ export default function AcquarioTropicale() {
     { y: 12, scale: 0.985, duration: 0.42, stagger: 0.032 }
   )
 
-  // Smooth GSAP entrance for Band 1 panoramic canvas (never hides at opacity 0)
+  // Crisp heading rise on Band 1 (avoids heavy overlapping full-page + infinite orb tweens on world switch)
   useEffect(() => {
     const root = aquaRevealRef.current
     if (reduced || !root) return
@@ -198,47 +198,17 @@ export default function AcquarioTropicale() {
       if (aquaRiseLines.length > 0) {
         gsap.fromTo(
           aquaRiseLines,
-          { yPercent: 105, rotate: 1.1, opacity: 0.45 },
+          { yPercent: 95, opacity: 0.6 },
           {
             yPercent: 0,
-            rotate: 0,
             opacity: 1,
-            duration: 0.96,
-            stagger: 0.14,
-            ease: 'power4.out',
+            duration: 0.68,
+            stagger: 0.1,
+            ease: 'power3.out',
             force3D: true,
             clearProps: 'transform,opacity',
           }
         )
-      }
-      const heroEls = root.querySelectorAll('.gsap-aqua-hero')
-      if (heroEls.length > 0) {
-        gsap.fromTo(
-          heroEls,
-          { y: 26, scale: 0.98 },
-          {
-            y: 0,
-            scale: 1,
-            duration: 0.85,
-            stagger: 0.1,
-            ease: 'power2.out',
-            force3D: true,
-            clearProps: 'transform',
-          }
-        )
-      }
-      const orbEls = root.querySelectorAll('.gsap-aqua-orb')
-      if (orbEls.length > 0) {
-        gsap.to(orbEls, {
-          y: 'random(-10, 10)',
-          x: 'random(-8, 8)',
-          duration: 7,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          stagger: 0.8,
-          force3D: true,
-        })
       }
     }, aquaRevealRef)
     return () => ctx.revert()
