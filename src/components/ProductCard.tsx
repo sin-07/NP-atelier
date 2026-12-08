@@ -239,24 +239,21 @@ function ProductCard({
             } w-full overflow-hidden rounded-xl sm:rounded-2xl border cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border-sky-200/80' : 'bg-[#EDE4DD] border-[#8C6D46]/20'
             }`}
         >
-          <img
-            src={displayedCardImage}
-            alt={product.title}
-            width={380}
-            height={380}
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-            onError={(event) => {
-              event.currentTarget.src = isCardComingSoon || product?.department === 'aquarium' ? fallbackAquariumImage : fallbackCraftImage
-            }}
-            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:group-hover:scale-[1.06]"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A2540]/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100" />
-          {/* Diagonal Light Sheen Sweep */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -translate-x-full sm:group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent -skew-x-12"
-          />
+          <div key={displayedCardImage} className="card-photo-bloom h-full w-full">
+            <img
+              src={displayedCardImage}
+              alt={product.title}
+              width={380}
+              height={380}
+              loading={priority ? 'eager' : 'lazy'}
+              decoding="async"
+              onError={(event) => {
+                event.currentTarget.src = isCardComingSoon || product?.department === 'aquarium' ? fallbackAquariumImage : fallbackCraftImage
+              }}
+              className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:group-hover:scale-[1.035]"
+            />
+          </div>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A2540]/38 via-transparent to-transparent opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100" />
 
           {/* Hover Quick View Pill (Desktop, zero overlap when bag pill absent) */}
           {activeQuantity === 0 && (

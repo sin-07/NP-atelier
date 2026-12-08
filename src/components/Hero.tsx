@@ -148,9 +148,9 @@ export default function Hero() {
       if (cardEls.length > 0) {
         tl.fromTo(
           cardEls,
-          { x: (i: number) => (i % 2 === 0 ? -28 : 28), y: 16, scale: 0.97 },
-          { x: 0, y: 0, scale: 1, duration: 0.85, stagger: 0.1, ease: 'power2.out', clearProps: 'transform' },
-          '-=0.62'
+          { y: 18, scale: 0.975 },
+          { y: 0, scale: 1, duration: 0.62, stagger: 0.09, ease: 'power3.out', clearProps: 'transform' },
+          '-=0.55'
         )
       }
 
@@ -219,17 +219,15 @@ export default function Hero() {
     gsap.fromTo(
       cards,
       {
-        opacity: 0.72,
-        x: (i: number) => (i % 2 === 0 ? -24 : 24),
-        y: 8,
+        opacity: 0.88,
+        y: 14,
         scale: 0.975,
       },
       {
         opacity: 1,
-        x: 0,
         y: 0,
         scale: 1,
-        duration: 0.44,
+        duration: 0.48,
         stagger: 0.06,
         ease: 'power3.out',
         force3D: true,

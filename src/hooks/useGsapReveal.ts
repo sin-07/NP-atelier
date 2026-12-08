@@ -137,7 +137,6 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
 }
 
 export interface GsapStaggerOptions {
-  x?: number
   y?: number
   scale?: number
   duration?: number
@@ -145,8 +144,8 @@ export interface GsapStaggerOptions {
 }
 
 /**
- * GPU-accelerated left-right alternating stagger animation for dynamic card grids.
- * Triggers cleanly when scrolled into view or when filters/data update (never hides cards at opacity 0).
+ * GPU-accelerated clean vertical wave + soft scale reveal for dynamic card grids.
+ * Triggers smoothly when scrolled into view or when filters/data update.
  */
 export function useGsapStagger<T extends HTMLElement = HTMLElement>(
   selector: string,
@@ -155,11 +154,10 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
 ) {
   const containerRef = useRef<T | null>(null)
   const {
-    x = 30,
-    y = 18,
-    scale = 0.968,
-    duration = 0.85,
-    stagger = 0.075,
+    y = 20,
+    scale = 0.96,
+    duration = 0.58,
+    stagger = 0.045,
   } = options
 
   useEffect(() => {
@@ -178,24 +176,22 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
         hasPlayed = true
         observer?.disconnect()
 
-        const cappedStagger = Math.min(stagger, 0.55 / targets.length)
+        const cappedStagger = Math.min(stagger, 0.32 / targets.length)
         gsap.killTweensOf(targets)
         gsap.fromTo(
           targets,
           {
-            opacity: 0.45,
-            x: (i: number) => (i % 2 === 0 ? -x : x),
+            opacity: 0.86,
             y,
             scale,
           },
           {
             opacity: 1,
-            x: 0,
             y: 0,
             scale: 1,
-            duration: Math.max(duration, 0.72),
+            duration: Math.max(duration, 0.45),
             stagger: cappedStagger,
-            ease: 'power2.out',
+            ease: 'power3.out',
             force3D: true,
             overwrite: 'auto',
             clearProps: 'transform,opacity',
