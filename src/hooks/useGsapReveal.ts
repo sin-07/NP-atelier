@@ -2,6 +2,11 @@
 
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 export interface GsapRevealOptions {
   threshold?: number
@@ -25,23 +30,20 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
   options: GsapRevealOptions = {}
 ) {
   const containerRef = useRef<T | null>(null)
-  const hasAnimatedRef = useRef(false)
 
   const {
-    threshold = 0.06,
-    rootMargin = '0px 0px -45px 0px',
-    y = 26,
+    y = 38,
     yOffset,
-    scale = 0.975,
-    duration = 0.92,
-    stagger = 0.09,
+    scale = 0.965,
+    duration = 0.82,
+    stagger = 0.08,
     delay = 0,
     targetSelector,
     selector,
   } = options
 
-  const resolvedY = yOffset !== undefined ? Math.max(yOffset, 22) : y
-  const resolvedDuration = Math.max(duration, 0.75)
+  const resolvedY = yOffset !== undefined ? Math.max(yOffset, 28) : y
+  const resolvedDuration = Math.max(duration, 0.72)
   const resolvedSelector = selector || targetSelector || '.gsap-reveal-item'
 
   useEffect(() => {
@@ -49,89 +51,105 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
     if (!node || typeof window === 'undefined') return
     if (prefersReducedMotion()) return
 
-    let observer: IntersectionObserver | null = null
-
     const ctx = gsap.context(() => {
-      const getTargets = () => {
-        const matched = resolvedSelector ? node.querySelectorAll(resolvedSelector) : null
-        return matched && matched.length > 0 ? matched : [node]
-      }
+      const matched = resolvedSelector ? Array.from(node.querySelectorAll(resolvedSelector)) : []
+      const targets = matched.length > 0 ? matched : [node]
+      const headings = Array.from(node.querySelectorAll('h1, h2, .heading-1, .heading-2'))
+      const headingSet = new Set(headings)
 
-      const playReveal = (fromOpacity: number, customDuration: number) => {
-        if (hasAnimatedRef.current) return
-        hasAnimatedRef.current = true
-        observer?.disconnect()
+      const viewportThreshold = window.innerHeight * 0.94
 
-        const targets = getTargets()
-        if (!targets || targets.length === 0) return
-        gsap.fromTo(
-          targets,
-          { opacity: fromOpacity, y: resolvedY, scale },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: customDuration,
-            stagger: { amount: Math.min(stagger * 5, 0.5), from: 'start' },
-            delay,
-            ease: 'power2.out',
-            force3D: true,
-            overwrite: 'auto',
-            clearProps: 'transform,opacity',
-          }
-        )
+      targets.forEach((el, idx) => {
+        // Avoid double-animating elements that are themselves headings handled below
+        if (headingSet.has(el)) return
+        const rect = el.getBoundingClientRect()
+        const isInView = rect.top < viewportThreshold
 
-        // Dedicated masked rising text animation on section headings
-        const headings = node.querySelectorAll('h1, h2, .heading-1, .heading-2')
-        if (headings.length > 0) {
+        if (isInView) {
           gsap.fromTo(
-            headings,
-            {
-              opacity: Math.max(fromOpacity, 0.25),
-              y: 40,
-              clipPath: 'inset(0% 0% 100% 0%)',
-            },
+            el,
+            { opacity: 0.75, y: 18, scale: 0.985 },
             {
               opacity: 1,
               y: 0,
-              clipPath: 'inset(-8% -4% -14% -4%)',
-              duration: customDuration * 1.08,
-              stagger: 0.1,
-              delay,
+              scale: 1,
+              duration: 0.65,
+              delay: delay + idx * 0.05,
               ease: 'power3.out',
               force3D: true,
-              overwrite: 'auto',
-              clearProps: 'transform,opacity,clipPath',
+              clearProps: 'transform,opacity',
             }
           )
+        } else {
+          gsap.set(el, { opacity: 0, y: resolvedY, scale })
+          gsap.to(el, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: resolvedDuration,
+            delay: delay + Math.min((idx % 4) * stagger, 0.24),
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 92%',
+              once: true,
+            },
+          })
         }
-      }
+      })
 
-      // Immediately glide in if already inside or above the viewport on mount
-      const rect = node.getBoundingClientRect()
-      if (rect.top < window.innerHeight * 0.95 && rect.bottom > -40) {
-        playReveal(0.82, Math.min(resolvedDuration, 0.78))
-        return
-      }
+      // Masked rising text animation on headings
+      headings.forEach((h, idx) => {
+        const rect = h.getBoundingClientRect()
+        const isInView = rect.top < viewportThreshold
 
-      // Trigger right as the section scrolls into view for slow editorial reveal
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && !hasAnimatedRef.current) {
-            playReveal(0.15, resolvedDuration)
-          }
-        },
-        { threshold, rootMargin }
-      )
-
-      observer.observe(node)
+        if (isInView) {
+          gsap.fromTo(
+            h,
+            { opacity: 0.5, y: 24 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.78,
+              delay: idx * 0.06,
+              ease: 'power3.out',
+              force3D: true,
+              clearProps: 'transform,opacity',
+            }
+          )
+        } else {
+          gsap.set(h, {
+            opacity: 0,
+            y: 42,
+            clipPath: 'inset(0% 0% 100% 0%)',
+          })
+          gsap.to(h, {
+            opacity: 1,
+            y: 0,
+            clipPath: 'inset(-8% -4% -14% -4%)',
+            duration: resolvedDuration * 1.08,
+            ease: 'power3.out',
+            force3D: true,
+            clearProps: 'transform,opacity,clipPath',
+            scrollTrigger: {
+              trigger: h,
+              start: 'top 93%',
+              once: true,
+            },
+          })
+        }
+      })
     }, containerRef)
 
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh())
+
     return () => {
-      observer?.disconnect()
+      cancelAnimationFrame(rafId)
       ctx.revert()
     }
-  }, [threshold, rootMargin, resolvedY, scale, resolvedDuration, stagger, delay, resolvedSelector])
+  }, [resolvedY, scale, resolvedDuration, stagger, delay, resolvedSelector])
 
   return { containerRef, ref: containerRef }
 }
@@ -144,8 +162,7 @@ export interface GsapStaggerOptions {
 }
 
 /**
- * GPU-accelerated clean vertical wave + soft scale reveal for dynamic card grids.
- * Triggers smoothly when scrolled into view or when filters/data update.
+ * GPU-accelerated row-by-row ScrollTrigger.batch card reveal + instant filter re-glide.
  */
 export function useGsapStagger<T extends HTMLElement = HTMLElement>(
   selector: string,
@@ -154,10 +171,10 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
 ) {
   const containerRef = useRef<T | null>(null)
   const {
-    y = 20,
-    scale = 0.96,
-    duration = 0.58,
-    stagger = 0.045,
+    y = 42,
+    scale = 0.945,
+    duration = 0.72,
+    stagger = 0.075,
   } = options
 
   useEffect(() => {
@@ -165,32 +182,33 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
     if (!node || typeof window === 'undefined') return
     if (prefersReducedMotion()) return
 
-    let observer: IntersectionObserver | null = null
-    let hasPlayed = false
-
     const ctx = gsap.context(() => {
-      const playGridReveal = () => {
-        if (hasPlayed) return
-        const targets = node.querySelectorAll(selector)
-        if (!targets || targets.length === 0) return
-        hasPlayed = true
-        observer?.disconnect()
+      const targets = Array.from(node.querySelectorAll(selector))
+      if (targets.length === 0) return
 
-        const cappedStagger = Math.min(stagger, 0.32 / targets.length)
-        gsap.killTweensOf(targets)
+      const viewportThreshold = window.innerHeight * 0.95
+      const visibleNow: Element[] = []
+      const belowFold: Element[] = []
+
+      for (const el of targets) {
+        const rect = el.getBoundingClientRect()
+        if (rect.top < viewportThreshold) {
+          visibleNow.push(el)
+        } else {
+          belowFold.push(el)
+        }
+      }
+
+      if (visibleNow.length > 0) {
         gsap.fromTo(
-          targets,
-          {
-            opacity: 0.86,
-            y,
-            scale,
-          },
+          visibleNow,
+          { opacity: 0.35, y: 26, scale: 0.96 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: Math.max(duration, 0.45),
-            stagger: cappedStagger,
+            duration: 0.62,
+            stagger: Math.min(0.055, 0.32 / visibleNow.length),
             ease: 'power3.out',
             force3D: true,
             overwrite: 'auto',
@@ -199,25 +217,32 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
         )
       }
 
-      const rect = node.getBoundingClientRect()
-      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
-        playGridReveal()
-        return
+      if (belowFold.length > 0) {
+        gsap.set(belowFold, { opacity: 0, y, scale })
+        ScrollTrigger.batch(belowFold, {
+          start: 'top 92%',
+          once: true,
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration,
+              stagger,
+              ease: 'power3.out',
+              force3D: true,
+              overwrite: 'auto',
+              clearProps: 'transform,opacity',
+            })
+          },
+        })
       }
-
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            playGridReveal()
-          }
-        },
-        { threshold: 0.04, rootMargin: '0px 0px -30px 0px' }
-      )
-      observer.observe(node)
     }, containerRef)
 
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh())
+
     return () => {
-      observer?.disconnect()
+      cancelAnimationFrame(rafId)
       ctx.revert()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
