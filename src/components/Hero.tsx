@@ -183,14 +183,26 @@ export default function Hero() {
     return () => ctx.revert()
   }, [reduced])
 
-  // Preload live Hero craft images for instant tab switching
+  // Preload secondary Hero tab images during browser idle time so initial LCP stays unblocked
   useEffect(() => {
-    craftProducts.slice(0, 6).forEach((p: any) => {
-      if (typeof window !== 'undefined' && p?.image) {
-        const img = new window.Image()
-        img.src = p.image
-      }
-    })
+    if (typeof window === 'undefined' || craftProducts.length <= 2) return
+    const preload = () => {
+      craftProducts.slice(2, 6).forEach((p: any) => {
+        if (p?.image) {
+          const img = new window.Image()
+          img.src = p.image
+        }
+      })
+    }
+    const ric = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout: number }) => number)
+      | undefined
+    if (ric) {
+      const id = ric(preload, { timeout: 2000 })
+      return () => (window as any).cancelIdleCallback?.(id)
+    }
+    const timer = window.setTimeout(preload, 1200)
+    return () => window.clearTimeout(timer)
   }, [craftProducts])
 
   // Silky Smooth Tab Change & Card Load Animation

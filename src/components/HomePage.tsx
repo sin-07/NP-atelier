@@ -6,14 +6,14 @@ import gsap from 'gsap'
 import Navbar from './Navbar'
 import Hero from './Hero'
 import HandmadeGallery from './HandmadeGallery'
-import AcquarioTropicale from './AcquarioTropicale'
 import Footer from './Footer'
 import ToastContainer from './ToastContainer'
 import BackToTop from './BackToTop'
 import MobileBottomDock from './MobileBottomDock'
 import { useMarketplace } from '../context/MarketplaceContext'
 
-// Dynamically imported below-the-fold sections to minimize initial client JS bundle
+// Dynamically imported sections & Aquarium world to minimize initial Craft storefront JS bundle
+const AcquarioTropicale = dynamic(() => import('./AcquarioTropicale'))
 const ArtisanSpotlight = dynamic(() => import('./ArtisanSpotlight'))
 const Testimonials = dynamic(() => import('./Testimonials'))
 const FaqSection = dynamic(() => import('./FaqSection'))
