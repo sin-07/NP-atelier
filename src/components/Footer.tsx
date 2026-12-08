@@ -254,6 +254,13 @@ export default function Footer() {
             >
               {tagline}
             </p>
+            <p
+              className={`text-[11px] font-medium ${
+                isAquaticTheme ? 'text-[#4B7494]' : 'text-[#6B5335]'
+              }`}
+            >
+              Bhootnath Road, Patna, Bihar • Pan-India Express Shipping
+            </p>
           </div>
 
           {/* Minimal Links Row */}
@@ -318,7 +325,7 @@ export default function Footer() {
               <WhatsAppIcon className="h-4 w-4" />
             </a>
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/atelier_np/"
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
@@ -331,7 +338,7 @@ export default function Footer() {
               <InstagramIcon className="h-4 w-4" />
             </a>
             <a
-              href="https://pinterest.com"
+              href="https://www.pinterest.com/npatelierindia/"
               target="_blank"
               rel="noreferrer"
               aria-label="Pinterest"

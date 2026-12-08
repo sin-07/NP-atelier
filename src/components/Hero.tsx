@@ -63,7 +63,7 @@ const VALUE_PERKS = [
   },
 ]
 
-export default function Hero() {
+export default function Hero({ initialProducts = [] }: { initialProducts?: any[] }) {
   const reduced = useReducedMotion()
   const { products, isProductsLoading, cart, addToCart, setCartQuantity, removeFromCart, setIsCartOpen, setActiveDepartment } = useMarketplace()
   const { openQuickView } = useUIModals()
@@ -72,9 +72,11 @@ export default function Hero() {
   const heroContainerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
 
+  const resolvedProducts = products && products.length > 0 ? products : initialProducts
+
   const craftProducts = useMemo(
-    () => (products || []).filter((p: any) => p.department !== 'aquarium'),
-    [products]
+    () => (resolvedProducts || []).filter((p: any) => p.department !== 'aquarium'),
+    [resolvedProducts]
   )
 
   const showcaseCards = useMemo(() => {

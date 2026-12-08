@@ -12,6 +12,7 @@ import ToastContainer from './ToastContainer'
 import BackToTop from './BackToTop'
 import MobileBottomDock from './MobileBottomDock'
 import { useMarketplace } from '../context/MarketplaceContext'
+import type { Product } from '../data/products'
 
 // Dynamically imported below-the-fold Craft sections to keep initial bundle lean
 const ArtisanSpotlight = dynamic(() => import('./ArtisanSpotlight'))
@@ -19,7 +20,7 @@ const Testimonials = dynamic(() => import('./Testimonials'))
 const FaqSection = dynamic(() => import('./FaqSection'))
 const Newsletter = dynamic(() => import('./Newsletter'))
 
-export default function HomePage() {
+export default function HomePage({ initialProducts = [] }: { initialProducts?: Product[] }) {
   const { activeDepartment, isAquaticTheme } = useMarketplace()
   const isAquariumView = activeDepartment === 'aquarium'
 
@@ -81,11 +82,11 @@ export default function HomePage() {
       <main className="pt-28 sm:pt-32 pb-24 sm:pb-0 overflow-x-hidden">
         <div ref={worldStageRef} className="w-full will-change-transform">
           {isAquariumView ? (
-            <AcquarioTropicale />
+            <AcquarioTropicale initialProducts={initialProducts} />
           ) : (
             <>
-              <Hero />
-              <HandmadeGallery />
+              <Hero initialProducts={initialProducts} />
+              <HandmadeGallery initialProducts={initialProducts} />
               <div id="makers">
                 <ArtisanSpotlight />
               </div>

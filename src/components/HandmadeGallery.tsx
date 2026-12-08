@@ -26,7 +26,7 @@ import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackCraftImage } from '../utils/fallbackImage'
 
-export default function HandmadeGallery() {
+export default function HandmadeGallery({ initialProducts = [] }: { initialProducts?: Product[] }) {
   const { containerRef } = useGsapReveal({
     selector: '.gsap-gallery-section',
     stagger: 0.04,
@@ -94,15 +94,17 @@ export default function HandmadeGallery() {
 
 
 
+  const resolvedProducts = products.length > 0 ? products : initialProducts
+
   const craftProducts = useMemo(() => {
-    return products.filter((product: Product) => {
+    return resolvedProducts.filter((product: Product) => {
       const isAquarium =
         product.department === 'aquarium' ||
         aquariumCategories.includes(product.category) ||
         Boolean(product.aquaticSpecs)
       return !isAquarium
     })
-  }, [products])
+  }, [resolvedProducts])
 
   // Dynamic category showcase cards built strictly from live Admin-created craft products
   const currentCategoryGroups = useMemo(() => {

@@ -13,6 +13,7 @@ import { MarketplaceProvider } from '../context/MarketplaceContext'
 import { UIModalProvider } from '../context/UIModalContext'
 import GlobalPageTransitionHandler from '../components/GlobalPageTransitionHandler'
 import GlobalModals from '../components/GlobalModals'
+import { SITE_URL, SOCIAL_PROFILES } from '../lib/siteUrl'
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
@@ -54,13 +55,6 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : 'https://npatelier.in')
 const LOGO_URL =
   'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108780/atelier_craft_marketplace/np-atelier-logo.jpg'
 const HERO_OG_IMAGE =
@@ -69,18 +63,21 @@ const HERO_OG_IMAGE =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'NP Atelier | Official Luxury Handmade Crafts & Exotic Aquatics (NP)',
+    default: 'NP Atelier — Official Website | Handmade Resin Art, Personalized Gifts & Jewelry (Patna, India)',
     template: '%s | NP Atelier',
   },
   description:
-    'NP Atelier (NP) is India’s official luxury artisan craft studio & Acquario Tropicale marketplace. Shop handmade jewelry, botanical resin art, soy candles, DIY craft kits, alongside live freshwater fish, rimless nature aquariums, and aquascaping plants.',
+    'Welcome to the official NP Atelier website (www.npatelier.in). Handcrafted resin art, personalized gifts, artisan handmade jewelry, pooja decor, soy candles, DIY kits, and Acquario Tropicale exotic aquatics in Bhootnath Road, Patna with pan-India shipping.',
   applicationName: 'NP Atelier',
   authors: [{ name: 'NP Atelier India', url: SITE_URL }],
   creator: 'NP Atelier',
   publisher: 'NP Atelier',
   category: 'Handmade Crafts & Exotic Aquatics Marketplace',
   alternates: {
-    canonical: '/',
+    canonical: SITE_URL,
+    languages: {
+      'en-IN': SITE_URL,
+    },
   },
   icons: {
     icon: LOGO_URL,
@@ -88,39 +85,38 @@ export const metadata: Metadata = {
     apple: LOGO_URL,
   },
   keywords: [
-    'NP',
     'NP Atelier',
-    'NP Atelier India',
-    'Atelier NP',
-    'npatelier',
+    'NP Atelier website',
+    'NP Atelier Patna',
     'npatelier.in',
-    'NP Crafts',
-    'Acquario Tropicale',
-    'NP Atelier handmade crafts',
+    'www.npatelier.in',
+    'npatelierindia',
+    'atelier_np',
+    'NP Atelier handmade resin art',
+    'NP Atelier personalized gifts',
+    'Acquario Tropicale Patna',
     'handmade crafts India',
+    'resin art Patna Bihar',
     'artisan jewelry India',
     'pressed flower resin decor',
     'botanical soy candles',
+    'pooja decor keepsakes',
     'custom gifts India',
-    'live freshwater fish India',
-    'rimless aquariums',
-    'aquascaping plants',
-    'exotic fish marketplace India',
   ],
   openGraph: {
     type: 'website',
     locale: 'en_IN',
     url: SITE_URL,
     siteName: 'NP Atelier',
-    title: 'NP Atelier | Luxury Handmade Crafts & Exotic Aquatics (NP)',
+    title: 'NP Atelier — Official Website | Handmade Resin Art, Gifts & Acquario Tropicale',
     description:
-      'Shop authentic handmade jewelry, resin art, soy candles, and Acquario Tropicale exotic fish & rimless aquariums directly from NP Atelier India.',
+      'Shop official NP Atelier handcrafted resin art, personalized gifts, artisan jewelry, soy candles, and Acquario Tropicale live aquatics at www.npatelier.in.',
     images: [
       {
         url: HERO_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: 'NP Atelier — Luxury Handmade Crafts & Exotic Aquatics',
+        alt: 'NP Atelier Official Website — Handmade Resin Art & Exotic Aquatics',
       },
       {
         url: LOGO_URL,
@@ -132,9 +128,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'NP Atelier | Official Handmade Crafts & Exotic Aquatics',
+    title: 'NP Atelier — Official Website | Handmade Crafts & Acquario Tropicale',
     description:
-      'Discover NP Atelier (NP) — luxury handmade jewelry, botanical resin decor, soy candles & Acquario Tropicale live aquatics in India.',
+      'Official online store of NP Atelier (Patna, India) — handcrafted resin art, personalized gifts, handmade jewelry & Acquario Tropicale.',
     images: [HERO_OG_IMAGE],
   },
   robots: {
@@ -160,10 +156,35 @@ export const metadata: Metadata = {
 const jsonLdSchemas = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
     name: 'NP Atelier',
-    alternateName: ['NP', 'NP Atelier India', 'Atelier NP', 'Acquario Tropicale'],
+    alternateName: ['NP Atelier India', 'atelier_np', 'npatelierindia', 'Acquario Tropicale'],
     url: SITE_URL,
+    logo: {
+      '@type': 'ImageObject',
+      url: LOGO_URL,
+    },
+    sameAs: [SOCIAL_PROFILES.instagram, SOCIAL_PROFILES.pinterest],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: '+91-93412-97124',
+      email: 'npatelierindia@gmail.com',
+      contactType: 'customer service',
+      areaServed: 'IN',
+      availableLanguage: ['English', 'Hindi'],
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: 'NP Atelier',
+    alternateName: ['NP', 'NP Atelier India', 'npatelier.in', 'Acquario Tropicale'],
+    url: SITE_URL,
+    publisher: {
+      '@id': `${SITE_URL}/#organization`,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: `${SITE_URL}/?search={search_term_string}`,
@@ -172,27 +193,30 @@ const jsonLdSchemas = [
   },
   {
     '@context': 'https://schema.org',
-    '@type': 'Store',
+    '@type': ['LocalBusiness', 'Store'],
+    '@id': `${SITE_URL}/#store`,
     name: 'NP Atelier',
-    alternateName: ['NP', 'NP Atelier India', 'Acquario Tropicale'],
+    alternateName: ['NP Atelier Patna', 'npatelierindia', 'Acquario Tropicale'],
     url: SITE_URL,
     logo: LOGO_URL,
     image: HERO_OG_IMAGE,
     description:
-      'NP Atelier is an official Indian artisan crafts studio and Acquario Tropicale aquatic gallery offering handmade jewelry, resin decor, soy candles, live tropical fish, and rimless aquariums.',
+      'NP Atelier is an Indian handmade resin art, personalized gifts, artisan jewelry, pooja decor, DIY craft studio and Acquario Tropicale gallery based on Bhootnath Road, Patna with pan-India shipping.',
     email: 'npatelierindia@gmail.com',
     telephone: '+91-93412-97124',
     priceRange: '₹199 - ₹15000',
+    sameAs: [SOCIAL_PROFILES.instagram, SOCIAL_PROFILES.pinterest],
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Bhootnath Road, Kankarbagh',
+      addressLocality: 'Patna',
+      addressRegion: 'Bihar',
+      postalCode: '800026',
       addressCountry: 'IN',
     },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: '+91-93412-97124',
-      contactType: 'customer service',
-      areaServed: 'IN',
-      availableLanguage: ['English', 'Hindi'],
+    areaServed: {
+      '@type': 'Country',
+      name: 'India',
     },
   },
 ]

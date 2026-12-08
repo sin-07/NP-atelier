@@ -50,7 +50,7 @@ const STAGE_TABS: Array<{ key: StageTabKey; indexLabel: string; tabLabel: string
   { key: 'flora', indexLabel: '03', tabLabel: 'Latest Arrivals', shortLabel: 'Latest' },
 ]
 
-export default function AcquarioTropicale() {
+export default function AcquarioTropicale({ initialProducts = [] }: { initialProducts?: Product[] }) {
   const {
     products,
     isProductsLoading,
@@ -80,11 +80,12 @@ export default function AcquarioTropicale() {
   const [visibleCount, setVisibleCount] = useState(12)
 
   // Strictly show genuine Admin-added aquarium products from backend DB (zero dummy fallback)
+  const resolvedProducts = products.length > 0 ? products : initialProducts
   const allAquariumProducts = useMemo(() => {
-    return products.filter((p: Product) => {
+    return resolvedProducts.filter((p: Product) => {
       return p.department === 'aquarium' || aquariumCategories.includes(p.category)
     })
-  }, [products])
+  }, [resolvedProducts])
 
   const liveStageSelection = useMemo(() => {
     if (allAquariumProducts.length === 0) return { primary: null, companion: null }
