@@ -254,7 +254,7 @@ export default function Navbar() {
           x,
           width,
           opacity: 1,
-          duration: 0.3,
+          duration: 0.45,
           ease: 'power3.out',
           force3D: true,
           overwrite: 'auto',

@@ -47,14 +47,14 @@ export default function HomePage({ initialProducts = [] }: { initialProducts?: P
       gsap.fromTo(
         stage,
         {
-          opacity: 0.72,
-          x: goingToAquarium ? 24 : -24,
+          opacity: 0.25,
+          x: goingToAquarium ? '16vw' : '-16vw',
         },
         {
           opacity: 1,
           x: 0,
-          duration: 0.34,
-          ease: 'power2.out',
+          duration: 0.5,
+          ease: 'power3.out',
           force3D: true,
           clearProps: 'transform,opacity',
         }
