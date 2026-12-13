@@ -139,22 +139,26 @@ export default function AtelierGlobalLoader({
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    const completeTimer = setTimeout(() => {
-      document.body.style.overflow = originalOverflow
-      onCompleteRef.current?.()
-    }, durationMs)
+    let completeTimer: ReturnType<typeof setTimeout> | null = null
+    if (hasFrame) {
+      completeTimer = setTimeout(() => {
+        document.body.style.overflow = originalOverflow
+        onCompleteRef.current?.()
+      }, durationMs)
+    }
 
+    // Fallback safety timer in case video fails to decode
     const hardSafetyTimer = setTimeout(() => {
       document.body.style.overflow = originalOverflow
       onCompleteRef.current?.()
-    }, durationMs + 250)
+    }, durationMs + 1200)
 
     return () => {
-      clearTimeout(completeTimer)
+      if (completeTimer) clearTimeout(completeTimer)
       clearTimeout(hardSafetyTimer)
       document.body.style.overflow = originalOverflow
     }
-  }, [durationMs, persistent])
+  }, [durationMs, persistent, hasFrame])
 
   // Render keyed-out transparent frames onto canvas
   useEffect(() => {
