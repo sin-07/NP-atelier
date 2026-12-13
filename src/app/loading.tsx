@@ -1,3 +1,5 @@
+import AtelierGlobalLoader from '../components/AtelierGlobalLoader'
+
 export default function Loading() {
-  return null
+  return <AtelierGlobalLoader persistent />
 }
