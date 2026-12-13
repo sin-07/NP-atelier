@@ -33,11 +33,9 @@ export default function PasswordEyeToggle({
   const accentGlow = isAquatic ? '#10B981' : '#D4AF78'
 
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onToggle}
-      whileHover={{ scale: 1.07 }}
-      whileTap={{ scale: 0.9 }}
       aria-label={visible ? 'Hide password' : 'Show password'}
       aria-pressed={visible}
       title={visible ? 'Hide password' : 'Show password'}
@@ -51,12 +49,17 @@ export default function PasswordEyeToggle({
             : 'text-[#6B5335] hover:bg-[#EFE8DC] hover:text-[#7A5B32] focus-visible:ring-[#B68D52]'
       } ${className}`}
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="h-[19px] w-[19px] overflow-visible"
-        aria-hidden="true"
+      <motion.span
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.88 }}
+        className="grid h-full w-full place-items-center"
       >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          className="h-[19px] w-[19px] overflow-visible"
+          aria-hidden="true"
+        >
         <defs>
           <clipPath id={clipId}>
             <motion.path
@@ -146,6 +149,7 @@ export default function PasswordEyeToggle({
           <path d="M16.8 14.3L18 16.4" />
         </motion.g>
       </svg>
-    </motion.button>
+      </motion.span>
+    </button>
   )
 }
