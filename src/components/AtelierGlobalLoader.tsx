@@ -104,9 +104,9 @@ function keyOutBlackBackground(ctx: CanvasRenderingContext2D, w: number, h: numb
       ) {
         const p = idx * 4
         const maxC = Math.max(data[p], data[p + 1], data[p + 2])
-        if (maxC < 78) {
-          const t = Math.max(0, Math.min(1, (maxC - 20) / 58))
-          data[p + 3] = Math.round(t * 255)
+        if (maxC < 84) {
+          const t = Math.max(0, Math.min(1, (maxC - 16) / 68))
+          data[p + 3] = Math.round(Math.pow(t, 0.85) * 255)
         }
       }
     }
@@ -223,7 +223,11 @@ export default function AtelierGlobalLoader({
       className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#F5F0E8]/20 backdrop-blur-[2px] p-6 select-none"
     >
       <div className="flex flex-col items-center text-center">
-        <div className="relative h-48 w-48 sm:h-60 sm:w-60 flex items-center justify-center">
+        <motion.div
+          animate={{ y: [0, -4, 0], scale: [1, 1.015, 1] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+          className="relative h-28 w-28 sm:h-36 sm:w-36 flex items-center justify-center"
+        >
           <video
             ref={videoRef}
             src="/np-atelier-loader.mp4"
@@ -237,12 +241,18 @@ export default function AtelierGlobalLoader({
           <canvas
             ref={canvasRef}
             aria-label="NP Atelier Loading"
-            className={`relative h-full w-full object-contain pointer-events-none select-none transition-opacity duration-150 ${hasFrame ? 'opacity-100' : 'opacity-0'
-              }`}
+            className={`relative h-full w-full object-contain pointer-events-none select-none transition-opacity duration-150 drop-shadow-[0_14px_22px_rgba(44,30,12,0.22)] drop-shadow-[0_4px_8px_rgba(44,30,12,0.12)] ${
+              hasFrame ? 'opacity-100' : 'opacity-0'
+            }`}
           />
-        </div>
+        </motion.div>
+        <motion.div
+          animate={{ scaleX: [1, 0.9, 1], opacity: [0.32, 0.2, 0.32] }}
+          transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+          className="-mt-1 h-2.5 w-16 sm:w-20 rounded-full bg-[#3A2A14]/30 blur-sm pointer-events-none"
+        />
         {statusText && (
-          <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A5B32]">
+          <p className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#7A5B32]/85">
             {statusText}
           </p>
         )}

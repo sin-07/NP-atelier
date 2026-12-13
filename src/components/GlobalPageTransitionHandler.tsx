@@ -10,22 +10,38 @@ export default function GlobalPageTransitionHandler() {
   const pathname = usePathname()
   const prevPathnameRef = useRef(pathname)
 
-  const { globalLoader, hideGlobalLoader } = useMarketplace()
-  // Render translucent loader immediately on initial mount / page refresh (0ms delay)
-  const [showInitialLoader, setShowInitialLoader] = useState(true)
+  const { globalLoader, hideGlobalLoader, activeDepartment } = useMarketplace()
+  const prevDeptRef = useRef(activeDepartment)
 
-  // Immediately dismiss any active global loader when route/pathname changes
+  // Render translucent loader immediately on initial mount / refresh, and on every page/department switch
+  const [transitionLoader, setTransitionLoader] = useState<{
+    isOpen: boolean
+    key: number
+    immediate: boolean
+  }>({
+    isOpen: true,
+    key: 0,
+    immediate: true,
+  })
+
+  // Trigger translucent loader on every route or department switch
   useEffect(() => {
-    if (prevPathnameRef.current !== pathname) {
+    const routeChanged = prevPathnameRef.current !== pathname
+    const deptChanged = prevDeptRef.current !== activeDepartment
+
+    if (routeChanged || deptChanged) {
       prevPathnameRef.current = pathname
-      if (globalLoader?.isOpen) {
-        hideGlobalLoader()
-      }
-      if (typeof document !== 'undefined') {
-        document.body.style.overflow = ''
+      prevDeptRef.current = activeDepartment
+
+      if (!globalLoader?.isOpen) {
+        setTransitionLoader((prev) => ({
+          isOpen: true,
+          key: prev.key + 1,
+          immediate: false,
+        }))
       }
     }
-  }, [pathname, globalLoader?.isOpen, hideGlobalLoader])
+  }, [pathname, activeDepartment, globalLoader?.isOpen])
 
   // Safety fallback: never let a global loader hang on screen
   useEffect(() => {
@@ -64,23 +80,24 @@ export default function GlobalPageTransitionHandler() {
     }
   }, [globalLoader, hideGlobalLoader])
 
-  const isOverlayOpen = Boolean(globalLoader?.isOpen || showInitialLoader)
+  const isGlobalOpen = Boolean(globalLoader?.isOpen)
+  const isOverlayOpen = isGlobalOpen || transitionLoader.isOpen
 
   return (
     <AnimatePresence mode="wait">
       {isOverlayOpen && (
         <AtelierGlobalLoader
-          key={globalLoader?.isOpen ? 'active-global-loader' : 'initial-refresh-loader'}
-          mode={globalLoader?.isOpen ? globalLoader.mode : 'page_switch'}
-          title={globalLoader?.isOpen ? globalLoader.title : undefined}
-          subtitle={globalLoader?.isOpen ? globalLoader.subtitle : 'NP Atelier'}
-          durationMs={globalLoader?.isOpen ? globalLoader.durationMs : 1800}
-          immediate={!globalLoader?.isOpen}
+          key={isGlobalOpen ? 'active-global-loader' : `page-switch-loader-${transitionLoader.key}`}
+          mode={isGlobalOpen && globalLoader ? globalLoader.mode : 'page_switch'}
+          title={isGlobalOpen && globalLoader ? globalLoader.title : undefined}
+          subtitle={isGlobalOpen && globalLoader ? globalLoader.subtitle : 'NP Atelier'}
+          durationMs={isGlobalOpen && globalLoader ? globalLoader.durationMs : 1400}
+          immediate={!isGlobalOpen && transitionLoader.immediate}
           onComplete={() => {
-            if (globalLoader?.isOpen) {
+            if (isGlobalOpen) {
               handleComplete()
             } else {
-              setShowInitialLoader(false)
+              setTransitionLoader((prev) => ({ ...prev, isOpen: false }))
             }
           }}
         />
