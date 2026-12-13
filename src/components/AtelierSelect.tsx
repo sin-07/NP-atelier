@@ -237,7 +237,7 @@ export default function AtelierSelect({
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
         className={`inline-flex items-center justify-between gap-2 outline-none transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
           variant === 'underline'
-            ? 'h-11 w-full rounded-none border-0 border-b border-[rgba(122,91,50,0.28)] bg-transparent px-0 text-sm font-medium text-[#141210] shadow-none hover:border-[#8C6834] focus-visible:border-[#7A5B32]'
+            ? 'h-11 w-full rounded-none border-0 border-b border-[rgba(20,18,16,0.28)] bg-transparent px-0 text-sm font-semibold text-[#141210] shadow-none hover:border-[#141210] focus-visible:border-[#141210]'
             : `border font-bold shadow-xs ${s} ${t.trigger}`
         } ${className}`}
       >
@@ -248,9 +248,9 @@ export default function AtelierSelect({
           </span>
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${t.chevron} ${
-            isOpen ? 'rotate-180' : ''
-          }`}
+          className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+            variant === 'underline' ? 'text-[#141210]' : t.chevron
+          } ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
