@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, startTransition } from 'react'
 import dynamic from 'next/dynamic'
 import gsap from 'gsap'
 import Navbar from './Navbar'
@@ -26,34 +26,49 @@ export default function HomePage({ initialProducts = [] }: { initialProducts?: P
 
   const prevViewRef = useRef<boolean>(isAquariumView)
   const worldStageRef = useRef<HTMLDivElement>(null)
+  const [showCraftSecondary, setShowCraftSecondary] = useState(true)
 
   useEffect(() => {
     if (prevViewRef.current === isAquariumView) return
     const goingToAquarium = isAquariumView
     prevViewRef.current = isAquariumView
 
+    let deferTimer: number | null = null
+    if (!goingToAquarium) {
+      setShowCraftSecondary(false)
+      deferTimer = window.setTimeout(() => {
+        startTransition(() => setShowCraftSecondary(true))
+      }, 280)
+    }
+
     if (
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ) {
-      return
+      return () => {
+        if (deferTimer !== null) window.clearTimeout(deferTimer)
+      }
     }
 
     const stage = worldStageRef.current
-    if (!stage) return
+    if (!stage) {
+      return () => {
+        if (deferTimer !== null) window.clearTimeout(deferTimer)
+      }
+    }
 
     const ctx = gsap.context(() => {
       gsap.killTweensOf(stage)
       gsap.fromTo(
         stage,
         {
-          opacity: 0.25,
-          x: goingToAquarium ? '16vw' : '-16vw',
+          opacity: 0.35,
+          x: goingToAquarium ? '14vw' : '-14vw',
         },
         {
           opacity: 1,
           x: 0,
-          duration: 0.5,
+          duration: 0.44,
           ease: 'power3.out',
           force3D: true,
           clearProps: 'transform,opacity',
@@ -61,16 +76,18 @@ export default function HomePage({ initialProducts = [] }: { initialProducts?: P
       )
     })
 
-    return () => ctx.revert()
+    return () => {
+      if (deferTimer !== null) window.clearTimeout(deferTimer)
+      ctx.revert()
+    }
   }, [isAquariumView])
 
   return (
     <div
-      className={`relative min-h-screen overflow-x-hidden ${
-        isAquaticTheme
+      className={`relative min-h-screen overflow-x-hidden ${isAquaticTheme
           ? 'bg-[#F0F7FC] text-[#0A2540] selection:bg-[#E11D48]/20 selection:text-[#0A2540]'
           : 'selection:bg-[#D4AF78]/30 selection:text-[#382606]'
-      }`}
+        }`}
     >
       {/* Toast Notifications */}
       <ToastContainer />
@@ -88,11 +105,15 @@ export default function HomePage({ initialProducts = [] }: { initialProducts?: P
               <Hero initialProducts={initialProducts} />
               <HandmadeGallery initialProducts={initialProducts} />
               <div id="makers">
-                <ArtisanSpotlight />
+                {showCraftSecondary && <ArtisanSpotlight />}
               </div>
-              <Testimonials />
-              <FaqSection />
-              <Newsletter />
+              {showCraftSecondary && (
+                <>
+                  <Testimonials />
+                  <FaqSection />
+                  <Newsletter />
+                </>
+              )}
             </>
           )}
         </div>

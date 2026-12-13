@@ -208,12 +208,13 @@ export default function Navbar() {
       }
     } else if (href === '#makers') {
       setActiveNavTab('makers')
-      if (activeDepartment === 'aquarium') {
+      const wasAquarium = activeDepartment === 'aquarium'
+      if (wasAquarium) {
         setActiveDepartment?.('crafts')
       }
       setTimeout(() => {
         scrollToAnchor('#makers')
-      }, 60)
+      }, wasAquarium ? 320 : 60)
     } else if (dept === 'all') {
       setActiveNavTab('crafts')
       setActiveDepartment?.('crafts')
@@ -298,12 +299,12 @@ export default function Navbar() {
           {/* Main Luxury Header */}
           <header
             className={`w-full transition-colors duration-200 ${isAquaticTheme
-                ? isScrolled
-                  ? 'bg-[#F0F7FC]/95 backdrop-blur-md border-b border-sky-300/65 shadow-[0_10px_28px_rgba(12,74,110,0.10)] py-2.5'
-                  : 'bg-[#F0F7FC]/90 backdrop-blur-md border-b border-sky-200/75 py-3.5'
-                : isScrolled
-                  ? 'bg-[#F5F0E8]/95 backdrop-blur-md border-b border-[#8C6D46]/25 shadow-[0_10px_30px_rgba(72,54,30,0.09)] py-2.5'
-                  : 'bg-[#F5F0E8]/90 backdrop-blur-md border-b border-[#8C6D46]/18 py-3.5'
+              ? isScrolled
+                ? 'bg-[#F0F7FC]/95 backdrop-blur-md border-b border-sky-300/65 shadow-[0_10px_28px_rgba(12,74,110,0.10)] py-2.5'
+                : 'bg-[#F0F7FC]/90 backdrop-blur-md border-b border-sky-200/75 py-3.5'
+              : isScrolled
+                ? 'bg-[#F5F0E8]/95 backdrop-blur-md border-b border-[#8C6D46]/25 shadow-[0_10px_30px_rgba(72,54,30,0.09)] py-2.5'
+                : 'bg-[#F5F0E8]/90 backdrop-blur-md border-b border-[#8C6D46]/18 py-3.5'
               }`}
           >
             <div className="section-shell">
@@ -329,8 +330,8 @@ export default function Navbar() {
                     (branding.logoType === 'image' || branding.logoType === 'both'))) ? (
                     <div
                       className={`h-10 w-10 sm:h-11 sm:w-11 lg:h-12 lg:w-12 rounded-full overflow-hidden border transition-transform duration-300 group-hover:scale-105 shrink-0 ${isAquaticTheme
-                          ? 'border-emerald-500/75 ring-2 ring-sky-400/40 shadow-[0_4px_14px_rgba(14,165,233,0.18)] bg-white'
-                          : 'border-[#B8925A]/55 shadow-[0_3px_12px_rgba(72,54,30,0.14)] bg-[#EDE4DD]'
+                        ? 'border-emerald-500/75 ring-2 ring-sky-400/40 shadow-[0_4px_14px_rgba(14,165,233,0.18)] bg-white'
+                        : 'border-[#B8925A]/55 shadow-[0_3px_12px_rgba(72,54,30,0.14)] bg-[#EDE4DD]'
                         }`}
                     >
                       <img
@@ -342,8 +343,8 @@ export default function Navbar() {
                   ) : (
                     <div
                       className={`relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0 ${isAquaticTheme
-                          ? 'bg-white text-[#0A2540] border-emerald-500/60'
-                          : 'bg-[#FAF6EF] text-[#141210] border-[#B8925A]/55'
+                        ? 'bg-white text-[#0A2540] border-emerald-500/60'
+                        : 'bg-[#FAF6EF] text-[#141210] border-[#B8925A]/55'
                         }`}
                     >
                       <span className="sr-only">NP</span>
@@ -352,8 +353,8 @@ export default function Navbar() {
                       />
                       <span
                         className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ${isAquaticTheme
-                            ? 'bg-[#E11D48] ring-[#F0F7FC]'
-                            : 'bg-[#D4AF78] ring-[#F5F0E8]'
+                          ? 'bg-[#E11D48] ring-[#F0F7FC]'
+                          : 'bg-[#D4AF78] ring-[#F5F0E8]'
                           }`}
                       />
                     </div>
@@ -389,16 +390,16 @@ export default function Navbar() {
                 <nav aria-label="Department Switcher" className="hidden md:flex lg:hidden items-center shrink-0">
                   <div
                     className={`relative flex items-center rounded-full border p-0.5 transition-colors duration-300 ${isAquaticTheme
-                        ? 'border-sky-300/75 bg-white/95 shadow-[0_4px_14px_rgba(12,74,110,0.10)]'
-                        : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-[0_4px_12px_rgba(72,54,30,0.08)]'
+                      ? 'border-sky-300/75 bg-white/95 shadow-[0_4px_14px_rgba(12,74,110,0.10)]'
+                      : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-[0_4px_12px_rgba(72,54,30,0.08)]'
                       }`}
                   >
                     <span
                       ref={tabletPillRef}
                       aria-hidden="true"
                       className={`pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full opacity-0 ${isAquaticTheme
-                          ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] shadow-xs'
-                          : 'bg-[#D4AF78] shadow-xs'
+                        ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] shadow-xs'
+                        : 'bg-[#D4AF78] shadow-xs'
                         }`}
                     />
                     <button
@@ -406,12 +407,12 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#collection', 'crafts')}
                       className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'crafts'
-                          ? isAquaticTheme
-                            ? 'text-white'
-                            : 'text-[#141210]'
-                          : isAquaticTheme
-                            ? 'text-[#2C5270] hover:text-emerald-700'
-                            : 'text-[#5C4D3C] hover:text-[#141210]'
+                        ? isAquaticTheme
+                          ? 'text-white'
+                          : 'text-[#141210]'
+                        : isAquaticTheme
+                          ? 'text-[#2C5270] hover:text-emerald-700'
+                          : 'text-[#5C4D3C] hover:text-[#141210]'
                         }`}
                     >
                       Crafts
@@ -421,22 +422,22 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#acquario-tropicale', 'aquarium')}
                       className={`relative z-10 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide transition-colors duration-200 cursor-pointer flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'aquarium'
-                          ? isAquaticTheme
-                            ? 'text-white'
-                            : 'text-[#141210]'
-                          : isAquaticTheme
-                            ? 'text-[#2C5270] hover:text-emerald-700'
-                            : 'text-[#5C4D3C] hover:text-[#141210]'
+                        ? isAquaticTheme
+                          ? 'text-white'
+                          : 'text-[#141210]'
+                        : isAquaticTheme
+                          ? 'text-[#2C5270] hover:text-emerald-700'
+                          : 'text-[#5C4D3C] hover:text-[#141210]'
                         }`}
                     >
                       <Fish
                         className={`h-3 w-3 ${isAquaticTheme
-                            ? currentNav === 'aquarium'
-                              ? 'text-white'
-                              : 'text-emerald-600'
-                            : currentNav === 'aquarium'
-                              ? 'text-[#141210]'
-                              : 'text-teal-700'
+                          ? currentNav === 'aquarium'
+                            ? 'text-white'
+                            : 'text-emerald-600'
+                          : currentNav === 'aquarium'
+                            ? 'text-[#141210]'
+                            : 'text-teal-700'
                           }`}
                       />
                       <span className="font-tagline text-xs font-bold tracking-tight">Acquario</span>
@@ -448,16 +449,16 @@ export default function Navbar() {
                 <nav aria-label="Primary Navigation" className="hidden lg:flex items-center relative">
                   <div
                     className={`flex items-center rounded-full border p-1 relative transition-colors duration-300 ${isAquaticTheme
-                        ? 'border-sky-300/75 bg-white/95 shadow-[0_6px_18px_rgba(12,74,110,0.10)]'
-                        : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-[0_4px_16px_rgba(72,54,30,0.08)]'
+                      ? 'border-sky-300/75 bg-white/95 shadow-[0_6px_18px_rgba(12,74,110,0.10)]'
+                      : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-[0_4px_16px_rgba(72,54,30,0.08)]'
                       }`}
                   >
                     <span
                       ref={desktopPillRef}
                       aria-hidden="true"
                       className={`pointer-events-none absolute top-1 bottom-1 left-0 rounded-full opacity-0 ${isAquaticTheme
-                          ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] shadow-[0_4px_14px_rgba(225,29,72,0.32)]'
-                          : 'bg-[#D4AF78] shadow-xs'
+                        ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] shadow-[0_4px_14px_rgba(225,29,72,0.32)]'
+                        : 'bg-[#D4AF78] shadow-xs'
                         }`}
                     />
 
@@ -467,12 +468,12 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#collection', 'crafts')}
                       className={`relative z-10 rounded-full px-3.5 py-2 text-xs font-bold tracking-wide transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'crafts'
-                          ? isAquaticTheme
-                            ? 'text-white'
-                            : 'text-[#141210]'
-                          : isAquaticTheme
-                            ? 'text-[#2C5270] hover:text-emerald-700'
-                            : 'text-[#5C4D3C] hover:text-[#141210]'
+                        ? isAquaticTheme
+                          ? 'text-white'
+                          : 'text-[#141210]'
+                        : isAquaticTheme
+                          ? 'text-[#2C5270] hover:text-emerald-700'
+                          : 'text-[#5C4D3C] hover:text-[#141210]'
                         }`}
                     >
                       <span>Artisan Crafts</span>
@@ -484,22 +485,22 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#acquario-tropicale', 'aquarium')}
                       className={`relative z-10 rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-colors duration-200 cursor-pointer flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${currentNav === 'aquarium'
-                          ? isAquaticTheme
-                            ? 'text-white'
-                            : 'text-[#141210]'
-                          : isAquaticTheme
-                            ? 'text-[#2C5270] hover:text-emerald-700'
-                            : 'text-[#5C4D3C] hover:text-[#141210]'
+                        ? isAquaticTheme
+                          ? 'text-white'
+                          : 'text-[#141210]'
+                        : isAquaticTheme
+                          ? 'text-[#2C5270] hover:text-emerald-700'
+                          : 'text-[#5C4D3C] hover:text-[#141210]'
                         }`}
                     >
                       <Fish
                         className={`gsap-switch-fish h-3.5 w-3.5 ${isAquaticTheme
-                            ? currentNav === 'aquarium'
-                              ? 'text-white'
-                              : 'text-emerald-600'
-                            : currentNav === 'aquarium'
-                              ? 'text-[#141210]'
-                              : 'text-teal-700'
+                          ? currentNav === 'aquarium'
+                            ? 'text-white'
+                            : 'text-emerald-600'
+                          : currentNav === 'aquarium'
+                            ? 'text-[#141210]'
+                            : 'text-teal-700'
                           }`}
                       />
                       <span className="font-tagline text-sm font-bold tracking-tight">Acquario Tropicale</span>
@@ -514,8 +515,8 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setIsQuickSearchOpen(true)}
                     className={`hidden sm:flex h-10 items-center gap-2 rounded-full border px-3 text-xs font-semibold shadow-xs transition cursor-pointer ${isAquaticTheme
-                        ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-emerald-500 hover:bg-[#ECFDF5] hover:text-emerald-800'
-                        : 'border-[#8C6D46]/28 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A] hover:bg-[#F3ECE0] hover:text-[#7A5B32]'
+                      ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-emerald-500 hover:bg-[#ECFDF5] hover:text-emerald-800'
+                      : 'border-[#8C6D46]/28 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A] hover:bg-[#F3ECE0] hover:text-[#7A5B32]'
                       }`}
                     title="Search catalogue (⌘K)"
                   >
@@ -528,8 +529,8 @@ export default function Navbar() {
                     </span>
                     <kbd
                       className={`hidden 2xl:inline-block rounded-md border px-1.5 py-0.5 text-[9px] font-mono font-bold ${isAquaticTheme
-                          ? 'bg-[#EBF6FD] border-sky-300/60 text-emerald-700'
-                          : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
+                        ? 'bg-[#EBF6FD] border-sky-300/60 text-emerald-700'
+                        : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
                         }`}
                     >
                       ⌘K
@@ -541,8 +542,8 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setIsSellOpen(true)}
                     className={`hidden lg:inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold shadow-xs transition cursor-pointer ${isAquaticTheme
-                        ? 'border-emerald-400/60 bg-[#ECFDF5] text-emerald-800 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white'
-                        : 'border-[#8C6D46]/35 bg-[#FAF6EF] text-[#7A5B32] hover:border-[#D4AF78] hover:bg-[#D4AF78] hover:text-[#141210]'
+                      ? 'border-emerald-400/60 bg-[#ECFDF5] text-emerald-800 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white'
+                      : 'border-[#8C6D46]/35 bg-[#FAF6EF] text-[#7A5B32] hover:border-[#D4AF78] hover:bg-[#D4AF78] hover:text-[#141210]'
                       }`}
                   >
                     <Store className="h-3.5 w-3.5 text-current" />
@@ -555,8 +556,8 @@ export default function Navbar() {
                     aria-label="View Wishlist"
                     onClick={() => setIsWishlistOpen(true)}
                     className={`hidden md:grid relative h-10 w-10 place-items-center rounded-full border shadow-xs transition duration-150 hover:scale-105 cursor-pointer ${isAquaticTheme
-                        ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-rose-500 hover:text-rose-600'
-                        : 'border-[#8C6D46]/28 bg-[#FAF6EF] text-[#141210] hover:border-rose-500 hover:text-rose-500'
+                      ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-rose-500 hover:text-rose-600'
+                      : 'border-[#8C6D46]/28 bg-[#FAF6EF] text-[#141210] hover:border-rose-500 hover:text-rose-500'
                       }`}
                     title="Your Wishlist"
                   >
@@ -574,8 +575,8 @@ export default function Navbar() {
                     aria-label="View Shopping Bag"
                     onClick={() => setIsCartOpen(true)}
                     className={`group relative inline-flex h-10 items-center gap-2 rounded-full border px-3 lg:px-4 text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${isAquaticTheme
-                        ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] border-rose-500/60 text-white shadow-[0_6px_16px_rgba(225,29,72,0.28)] hover:brightness-105'
-                        : 'bg-[#D4AF78] border-[#B8925A]/55 text-[#141210] shadow-[0_4px_14px_rgba(72,54,30,0.12)] hover:bg-[#E5C18A] hover:shadow-[0_6px_18px_rgba(212,175,120,0.28)]'
+                      ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] border-rose-500/60 text-white shadow-[0_6px_16px_rgba(225,29,72,0.28)] hover:brightness-105'
+                      : 'bg-[#D4AF78] border-[#B8925A]/55 text-[#141210] shadow-[0_4px_14px_rgba(72,54,30,0.12)] hover:bg-[#E5C18A] hover:shadow-[0_6px_18px_rgba(212,175,120,0.28)]'
                       }`}
                   >
                     <ShoppingBag
@@ -591,8 +592,8 @@ export default function Navbar() {
                     {mounted && cartCount > 0 && (
                       <span
                         className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-black shadow-xs ${isAquaticTheme
-                            ? 'bg-white text-[#E11D48] border border-rose-200'
-                            : 'bg-[#141210] text-[#D4AF78]'
+                          ? 'bg-white text-[#E11D48] border border-rose-200'
+                          : 'bg-[#141210] text-[#D4AF78]'
                           }`}
                       >
                         {cartCount}
@@ -607,8 +608,8 @@ export default function Navbar() {
                         type="button"
                         onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                         className={`flex h-10 items-center gap-2 rounded-full border px-2.5 text-xs font-bold shadow-xs transition cursor-pointer ${isAquaticTheme
-                            ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-emerald-500'
-                            : 'border-[#8C6D46]/30 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
+                          ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-emerald-500'
+                          : 'border-[#8C6D46]/30 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
                           }`}
                       >
                         {user.avatarImage ? (
@@ -621,8 +622,8 @@ export default function Navbar() {
                         ) : (
                           <span
                             className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-black border ${isAquaticTheme
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-400/60'
-                                : 'bg-[#141210] text-[#D4AF78] border-[#8C6D46]/40'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-400/60'
+                              : 'bg-[#141210] text-[#D4AF78] border-[#8C6D46]/40'
                               }`}
                           >
                             {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
@@ -649,8 +650,8 @@ export default function Navbar() {
                             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                             style={{ transformOrigin: 'top right' }}
                             className={`absolute right-0 mt-2 w-56 rounded-2xl border p-2 shadow-2xl z-50 ${isAquaticTheme
-                                ? 'border-sky-300/75 bg-white text-[#0A2540]'
-                                : 'border-[#8C6D46]/30 bg-[#FCF9F4] text-[#141210]'
+                              ? 'border-sky-300/75 bg-white text-[#0A2540]'
+                              : 'border-[#8C6D46]/30 bg-[#FCF9F4] text-[#141210]'
                               }`}
                           >
                             <div
@@ -665,8 +666,8 @@ export default function Navbar() {
                               </p>
                               <span
                                 className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-wider ${isAquaticTheme
-                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                                    : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
+                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                                  : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
                                   }`}
                               >
                                 <ShieldCheck
@@ -680,8 +681,8 @@ export default function Navbar() {
                               href="/profile"
                               onClick={() => setUserDropdownOpen(false)}
                               className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                  ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                  : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
                                 }`}
                             >
                               <User className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -692,8 +693,8 @@ export default function Navbar() {
                               href="/profile?tab=orders"
                               onClick={() => setUserDropdownOpen(false)}
                               className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                  ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                  : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
                                 }`}
                             >
                               <Package className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -707,8 +708,8 @@ export default function Navbar() {
                                 setIsSellOpen(true)
                               }}
                               className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                  ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                  : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
                                 }`}
                             >
                               <Store className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -720,8 +721,8 @@ export default function Navbar() {
                                 href="/admin"
                                 onClick={() => setUserDropdownOpen(false)}
                                 className={`gsap-user-menu-item flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${isAquaticTheme
-                                    ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
-                                    : 'text-[#7A5B32] bg-[#EFE8DC] hover:bg-[#E6DEC9]'
+                                  ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
+                                  : 'text-[#7A5B32] bg-[#EFE8DC] hover:bg-[#E6DEC9]'
                                   }`}
                               >
                                 <LayoutDashboard
@@ -740,8 +741,8 @@ export default function Navbar() {
                                 setUserDropdownOpen(false)
                               }}
                               className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                  ? 'text-rose-600 hover:bg-rose-50'
-                                  : 'text-rose-600 hover:bg-rose-50'
+                                ? 'text-rose-600 hover:bg-rose-50'
+                                : 'text-rose-600 hover:bg-rose-50'
                                 }`}
                             >
                               <LogOut className="h-3.5 w-3.5" />
@@ -758,8 +759,8 @@ export default function Navbar() {
                       title="Sign In"
                       onClick={() => setIsAuthOpen(true)}
                       className={`hidden sm:inline-flex h-10 items-center gap-1.5 rounded-full border px-3 lg:px-4 text-xs font-bold shadow-xs transition cursor-pointer ${isAquaticTheme
-                          ? 'border-sky-400/60 bg-white text-[#0369A1] hover:border-emerald-500 hover:bg-emerald-600 hover:text-white'
-                          : 'border-[#8C6D46]/35 bg-[#FAF6EF] text-[#7A5B32] hover:border-[#D4AF78] hover:bg-[#D4AF78] hover:text-[#141210]'
+                        ? 'border-sky-400/60 bg-white text-[#0369A1] hover:border-emerald-500 hover:bg-emerald-600 hover:text-white'
+                        : 'border-[#8C6D46]/35 bg-[#FAF6EF] text-[#7A5B32] hover:border-[#D4AF78] hover:bg-[#D4AF78] hover:text-[#141210]'
                         }`}
                     >
                       <LogIn className="h-3.5 w-3.5 text-current" />
@@ -774,8 +775,8 @@ export default function Navbar() {
                     aria-expanded={isMenuOpen}
                     onClick={() => setIsMenuOpen(!isMenuOpen)}
                     className={`relative grid h-10 w-10 place-items-center rounded-full border shadow-xs lg:hidden transition duration-200 cursor-pointer active:scale-90 ${isAquaticTheme
-                        ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-emerald-500 hover:bg-[#ECFDF5]'
-                        : 'border-[#8C6D46]/30 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A] hover:bg-[#EFE8DC]'
+                      ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-emerald-500 hover:bg-[#ECFDF5]'
+                      : 'border-[#8C6D46]/30 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A] hover:bg-[#EFE8DC]'
                       }`}
                   >
                     <div className="relative flex flex-col items-center justify-center w-5 h-5 pointer-events-none">
@@ -813,20 +814,20 @@ export default function Navbar() {
               <div className="hidden sm:flex md:hidden justify-center pt-2">
                 <div
                   className={`flex items-center rounded-full border p-0.5 transition-colors duration-200 ${isAquaticTheme
-                      ? 'border-sky-300/75 bg-white/95 shadow-xs'
-                      : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-xs'
+                    ? 'border-sky-300/75 bg-white/95 shadow-xs'
+                    : 'border-[#8C6D46]/25 bg-[#EFE8DC]/90 shadow-xs'
                     }`}
                 >
                   <button
                     type="button"
                     onClick={() => handleLinkClick('#collection', 'crafts')}
                     className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold transition-colors duration-150 cursor-pointer focus:outline-none ${currentNav === 'crafts'
-                        ? isAquaticTheme
-                          ? 'bg-[#E11D48] text-white'
-                          : 'bg-[#D4AF78] text-[#141210]'
-                        : isAquaticTheme
-                          ? 'text-[#2C5270] hover:text-emerald-700'
-                          : 'text-[#5C4D3C] hover:text-[#141210]'
+                      ? isAquaticTheme
+                        ? 'bg-[#E11D48] text-white'
+                        : 'bg-[#D4AF78] text-[#141210]'
+                      : isAquaticTheme
+                        ? 'text-[#2C5270] hover:text-emerald-700'
+                        : 'text-[#5C4D3C] hover:text-[#141210]'
                       }`}
                   >
                     Artisan Crafts
@@ -835,22 +836,22 @@ export default function Navbar() {
                     type="button"
                     onClick={() => handleLinkClick('#acquario-tropicale', 'aquarium')}
                     className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold transition-colors duration-150 cursor-pointer flex items-center gap-1 focus:outline-none ${currentNav === 'aquarium'
-                        ? isAquaticTheme
-                          ? 'bg-[#E11D48] text-white'
-                          : 'bg-[#D4AF78] text-[#141210]'
-                        : isAquaticTheme
-                          ? 'text-[#2C5270] hover:text-emerald-700'
-                          : 'text-[#5C4D3C] hover:text-[#141210]'
+                      ? isAquaticTheme
+                        ? 'bg-[#E11D48] text-white'
+                        : 'bg-[#D4AF78] text-[#141210]'
+                      : isAquaticTheme
+                        ? 'text-[#2C5270] hover:text-emerald-700'
+                        : 'text-[#5C4D3C] hover:text-[#141210]'
                       }`}
                   >
                     <Fish
                       className={`h-3 w-3 ${isAquaticTheme
-                          ? currentNav === 'aquarium'
-                            ? 'text-white'
-                            : 'text-emerald-600'
-                          : currentNav === 'aquarium'
-                            ? 'text-[#141210]'
-                            : 'text-teal-700'
+                        ? currentNav === 'aquarium'
+                          ? 'text-white'
+                          : 'text-emerald-600'
+                        : currentNav === 'aquarium'
+                          ? 'text-[#141210]'
+                          : 'text-teal-700'
                         }`}
                     />
                     <span className="font-tagline">Acquario Tropicale</span>
@@ -883,16 +884,16 @@ export default function Navbar() {
               animate={{ x: 0, transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } }}
               exit={{ x: '100%', opacity: 0, transition: { duration: 0.16, ease: 'easeIn' } }}
               className={`relative w-[88%] max-w-[390px] h-full border-l flex flex-col z-10 overflow-hidden transform-gpu will-change-transform touch-auto overscroll-contain ${isAquaticTheme
-                  ? 'bg-[#F0F7FC] border-sky-300/70 shadow-[-12px_0_35px_rgba(12,74,110,0.16)]'
-                  : 'bg-[#F5F0E8] border-[#8C6D46]/30 shadow-[-12px_0_35px_rgba(72,54,30,0.22)]'
+                ? 'bg-[#F0F7FC] border-sky-300/70 shadow-[-12px_0_35px_rgba(12,74,110,0.16)]'
+                : 'bg-[#F5F0E8] border-[#8C6D46]/30 shadow-[-12px_0_35px_rgba(72,54,30,0.22)]'
                 }`}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drawer Top Atelier Header */}
               <div
                 className={`flex items-center justify-between border-b px-5 py-4 ${isAquaticTheme
-                    ? 'border-sky-200/80 bg-white'
-                    : 'border-[#8C6D46]/25 bg-[#FCF9F4]'
+                  ? 'border-sky-200/80 bg-white'
+                  : 'border-[#8C6D46]/25 bg-[#FCF9F4]'
                   }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -900,8 +901,8 @@ export default function Navbar() {
                     (branding.logoType === 'image' || branding.logoType === 'both'))) ? (
                     <div
                       className={`h-9 w-9 rounded-full overflow-hidden border shadow-xs shrink-0 ${isAquaticTheme
-                          ? 'border-emerald-500/75 bg-white'
-                          : 'border-[#B8925A]/55 bg-[#EDE4DD]'
+                        ? 'border-emerald-500/75 bg-white'
+                        : 'border-[#B8925A]/55 bg-[#EDE4DD]'
                         }`}
                     >
                       <img
@@ -913,8 +914,8 @@ export default function Navbar() {
                   ) : (
                     <div
                       className={`grid h-9 w-9 place-items-center rounded-full border shadow-xs ${isAquaticTheme
-                          ? 'bg-[#EBF6FD] border-emerald-500/60 text-[#0A2540]'
-                          : 'bg-[#EFE8DC] border-[#B8925A]/50 text-[#141210]'
+                        ? 'bg-[#EBF6FD] border-emerald-500/60 text-[#0A2540]'
+                        : 'bg-[#EFE8DC] border-[#B8925A]/50 text-[#141210]'
                         }`}
                     >
                       <NpMonogramSvg
@@ -945,8 +946,8 @@ export default function Navbar() {
                   aria-label="Close menu"
                   onClick={() => setIsMenuOpen(false)}
                   className={`grid h-9 w-9 place-items-center rounded-full border transition active:scale-90 cursor-pointer ${isAquaticTheme
-                      ? 'border-sky-300/75 bg-[#EBF6FD] text-[#0A2540] hover:border-emerald-500 hover:text-emerald-700'
-                      : 'border-[#8C6D46]/30 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A] hover:text-[#7A5B32]'
+                    ? 'border-sky-300/75 bg-[#EBF6FD] text-[#0A2540] hover:border-emerald-500 hover:text-emerald-700'
+                    : 'border-[#8C6D46]/30 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A] hover:text-[#7A5B32]'
                     }`}
                 >
                   <X className="h-4 w-4" />
@@ -963,14 +964,14 @@ export default function Navbar() {
                     setIsQuickSearchOpen(true)
                   }}
                   className={`group flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-xs shadow-xs transition active:scale-[0.98] cursor-pointer ${isAquaticTheme
-                      ? 'border-sky-300/70 bg-white text-[#0A2540] hover:border-emerald-500 hover:bg-[#F5FAFF]'
-                      : 'border-[#8C6D46]/28 bg-[#FCF9F4] text-[#141210] hover:border-[#B8925A] hover:bg-[#FAF6EF]'
+                    ? 'border-sky-300/70 bg-white text-[#0A2540] hover:border-emerald-500 hover:bg-[#F5FAFF]'
+                    : 'border-[#8C6D46]/28 bg-[#FCF9F4] text-[#141210] hover:border-[#B8925A] hover:bg-[#FAF6EF]'
                     }`}
                 >
                   <span
                     className={`flex items-center gap-2.5 transition ${isAquaticTheme
-                        ? 'text-[#2C5270] group-hover:text-[#0A2540]'
-                        : 'text-[#5C4D3C] group-hover:text-[#141210]'
+                      ? 'text-[#2C5270] group-hover:text-[#0A2540]'
+                      : 'text-[#5C4D3C] group-hover:text-[#141210]'
                       }`}
                   >
                     <Search className={`h-4 w-4 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -978,8 +979,8 @@ export default function Navbar() {
                   </span>
                   <span
                     className={`rounded-lg border px-2 py-0.5 text-[9px] font-mono font-bold ${isAquaticTheme
-                        ? 'bg-[#EBF6FD] border-sky-300/60 text-emerald-700'
-                        : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
+                      ? 'bg-[#EBF6FD] border-sky-300/60 text-emerald-700'
+                      : 'bg-[#EFE8DC] border-[#8C6D46]/30 text-[#7A5B32]'
                       }`}
                   >
                     ⌘K
@@ -995,8 +996,8 @@ export default function Navbar() {
                       setIsCartOpen(true)
                     }}
                     className={`flex items-center justify-between rounded-2xl border p-3 text-left transition cursor-pointer ${isAquaticTheme
-                        ? 'border-sky-300/70 bg-white hover:border-rose-400'
-                        : 'border-[#8C6D46]/25 bg-[#FCF9F4] hover:border-[#B8925A]'
+                      ? 'border-sky-300/70 bg-white hover:border-rose-400'
+                      : 'border-[#8C6D46]/25 bg-[#FCF9F4] hover:border-[#B8925A]'
                       }`}
                   >
                     <div className="flex items-center gap-2">
@@ -1018,8 +1019,8 @@ export default function Navbar() {
                       setIsWishlistOpen(true)
                     }}
                     className={`flex items-center justify-between rounded-2xl border p-3 text-left transition cursor-pointer ${isAquaticTheme
-                        ? 'border-sky-300/70 bg-white hover:border-rose-400'
-                        : 'border-[#8C6D46]/25 bg-[#FCF9F4] hover:border-rose-400'
+                      ? 'border-sky-300/70 bg-white hover:border-rose-400'
+                      : 'border-[#8C6D46]/25 bg-[#FCF9F4] hover:border-rose-400'
                       }`}
                   >
                     <div className="flex items-center gap-2">
@@ -1030,8 +1031,8 @@ export default function Navbar() {
                     </div>
                     <span
                       className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${isAquaticTheme
-                          ? 'bg-rose-50 text-rose-700 border-rose-300'
-                          : 'bg-rose-50 text-rose-600 border-rose-200'
+                        ? 'bg-rose-50 text-rose-700 border-rose-300'
+                        : 'bg-rose-50 text-rose-600 border-rose-200'
                         }`}
                     >
                       {mounted ? wishlist.length : 0}
@@ -1052,10 +1053,10 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#collection', 'crafts')}
                       className={`p-3 rounded-2xl border text-left transition cursor-pointer ${activeDepartment === 'crafts'
-                          ? 'border-[#B8925A] bg-[#EFE8DC] shadow-sm'
-                          : isAquaticTheme
-                            ? 'border-sky-300/70 bg-white hover:bg-[#F5FAFF]'
-                            : 'border-[#8C6D46]/22 bg-[#FCF9F4] hover:bg-[#FAF6EF]'
+                        ? 'border-[#B8925A] bg-[#EFE8DC] shadow-sm'
+                        : isAquaticTheme
+                          ? 'border-sky-300/70 bg-white hover:bg-[#F5FAFF]'
+                          : 'border-[#8C6D46]/22 bg-[#FCF9F4] hover:bg-[#FAF6EF]'
                         }`}
                     >
                       <Palette
@@ -1073,8 +1074,8 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#acquario-tropicale', 'aquarium')}
                       className={`p-3 rounded-2xl border text-left transition cursor-pointer ${activeDepartment === 'aquarium'
-                          ? 'border-[#E11D48] bg-gradient-to-br from-[#FFF1F2] via-[#FFFFFF] to-[#ECFDF5] ring-1 ring-[#E11D48]/45 shadow-sm'
-                          : 'border-[#8C6D46]/22 bg-[#FCF9F4] hover:bg-[#FAF6EF]'
+                        ? 'border-[#E11D48] bg-gradient-to-br from-[#FFF1F2] via-[#FFFFFF] to-[#ECFDF5] ring-1 ring-[#E11D48]/45 shadow-sm'
+                        : 'border-[#8C6D46]/22 bg-[#FCF9F4] hover:bg-[#FAF6EF]'
                         }`}
                     >
                       <Fish
@@ -1106,8 +1107,8 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#home')}
                       className={`w-full rounded-2xl px-3.5 py-2.5 transition flex items-center justify-between border text-left cursor-pointer ${isAquaticTheme
-                          ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
-                          : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
+                        ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
+                        : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
                         }`}
                     >
                       <span className="text-xs font-bold">Home Sanctuary</span>
@@ -1118,8 +1119,8 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#collection', 'crafts')}
                       className={`w-full rounded-2xl px-3.5 py-2.5 transition flex items-center justify-between border text-left cursor-pointer ${isAquaticTheme
-                          ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
-                          : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
+                        ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
+                        : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
                         }`}
                     >
                       <span className="text-xs font-bold">Artisan Collection</span>
@@ -1130,8 +1131,8 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#acquario-tropicale', 'aquarium')}
                       className={`w-full rounded-2xl px-3.5 py-2.5 transition flex items-center justify-between border text-left cursor-pointer font-tagline ${isAquaticTheme
-                          ? 'bg-rose-50 hover:bg-rose-100 border-rose-300 text-[#0A2540]'
-                          : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
+                        ? 'bg-rose-50 hover:bg-rose-100 border-rose-300 text-[#0A2540]'
+                        : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
                         }`}
                     >
                       <span className="flex items-center gap-2 text-sm font-bold">
@@ -1145,8 +1146,8 @@ export default function Navbar() {
                       type="button"
                       onClick={() => handleLinkClick('#makers')}
                       className={`w-full rounded-2xl px-3.5 py-2.5 transition flex items-center justify-between border text-left cursor-pointer ${isAquaticTheme
-                          ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
-                          : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
+                        ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
+                        : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
                         }`}
                     >
                       <span className="text-xs font-bold">Artisans &amp; Makers</span>
@@ -1163,8 +1164,8 @@ export default function Navbar() {
                     setIsSellOpen(true)
                   }}
                   className={`flex w-full items-center justify-center gap-2 rounded-2xl border py-3 text-xs font-bold shadow-sm transition cursor-pointer ${isAquaticTheme
-                      ? 'border-emerald-400/60 bg-gradient-to-r from-[#ECFDF5] via-[#FFFFFF] to-[#EFF8FF] text-emerald-800 hover:border-emerald-600'
-                      : 'border-[#8C6D46]/35 bg-gradient-to-r from-[#FCF9F4] via-[#EFE8DC] to-[#FCF9F4] text-[#7A5B32] hover:border-[#B8925A] hover:text-[#141210]'
+                    ? 'border-emerald-400/60 bg-gradient-to-r from-[#ECFDF5] via-[#FFFFFF] to-[#EFF8FF] text-emerald-800 hover:border-emerald-600'
+                    : 'border-[#8C6D46]/35 bg-gradient-to-r from-[#FCF9F4] via-[#EFE8DC] to-[#FCF9F4] text-[#7A5B32] hover:border-[#B8925A] hover:text-[#141210]'
                     }`}
                 >
                   <Store className={`h-4 w-4 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -1175,8 +1176,8 @@ export default function Navbar() {
                 {mounted && user ? (
                   <div
                     className={`space-y-2 rounded-2xl border p-3 ${isAquaticTheme
-                        ? 'border-sky-300/70 bg-white'
-                        : 'border-[#8C6D46]/25 bg-[#FCF9F4]'
+                      ? 'border-sky-300/70 bg-white'
+                      : 'border-[#8C6D46]/25 bg-[#FCF9F4]'
                       }`}
                   >
                     <div className="flex items-center gap-3">
@@ -1190,8 +1191,8 @@ export default function Navbar() {
                       ) : (
                         <div
                           className={`grid h-9 w-9 place-items-center rounded-full text-xs font-black border ${isAquaticTheme
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-400/60'
-                              : 'bg-[#EFE8DC] text-[#7A5B32] border-[#8C6D46]/35'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-400/60'
+                            : 'bg-[#EFE8DC] text-[#7A5B32] border-[#8C6D46]/35'
                             }`}
                         >
                           {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
@@ -1215,8 +1216,8 @@ export default function Navbar() {
                         href="/profile"
                         onClick={() => setIsMenuOpen(false)}
                         className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition ${isAquaticTheme
-                            ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
-                            : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
+                          ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
+                          : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
                           }`}
                       >
                         <User className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -1226,8 +1227,8 @@ export default function Navbar() {
                         href="/profile?tab=orders"
                         onClick={() => setIsMenuOpen(false)}
                         className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition ${isAquaticTheme
-                            ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
-                            : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
+                          ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
+                          : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
                           }`}
                       >
                         <Package className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -1240,8 +1241,8 @@ export default function Navbar() {
                         href="/admin"
                         onClick={() => setIsMenuOpen(false)}
                         className={`flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-xs font-bold ${isAquaticTheme
-                            ? 'border-emerald-400/60 bg-emerald-50 text-emerald-700'
-                            : 'border-[#B8925A]/50 bg-[#EFE8DC] text-[#7A5B32]'
+                          ? 'border-emerald-400/60 bg-emerald-50 text-emerald-700'
+                          : 'border-[#B8925A]/50 bg-[#EFE8DC] text-[#7A5B32]'
                           }`}
                       >
                         <LayoutDashboard className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
@@ -1256,8 +1257,8 @@ export default function Navbar() {
                         setIsMenuOpen(false)
                       }}
                       className={`flex w-full items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition cursor-pointer ${isAquaticTheme
-                          ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                          : 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
+                        ? 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                        : 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
                         }`}
                     >
                       <LogOut className="h-3.5 w-3.5" />
@@ -1281,8 +1282,8 @@ export default function Navbar() {
                 {/* Direct Concierge WhatsApp Card */}
                 <div
                   className={`rounded-2xl border p-3 text-center ${isAquaticTheme
-                      ? 'border-sky-300/70 bg-white'
-                      : 'border-[#8C6D46]/25 bg-[#FCF9F4]'
+                    ? 'border-sky-300/70 bg-white'
+                    : 'border-[#8C6D46]/25 bg-[#FCF9F4]'
                     }`}
                 >
                   <p
@@ -1297,8 +1298,8 @@ export default function Navbar() {
                       target="_blank"
                       rel="noreferrer"
                       className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 transition ${isAquaticTheme
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
-                          : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                        : 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
                         }`}
                     >
                       <MessageCircle
@@ -1309,8 +1310,8 @@ export default function Navbar() {
                     <a
                       href="tel:+919341297124"
                       className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 transition ${isAquaticTheme
-                          ? 'bg-[#F4FAFE] border-sky-300/70 text-[#0A2540] hover:border-emerald-500'
-                          : 'bg-[#FAF6EF] border-[#8C6D46]/30 text-[#141210] hover:border-[#B8925A]'
+                        ? 'bg-[#F4FAFE] border-sky-300/70 text-[#0A2540] hover:border-emerald-500'
+                        : 'bg-[#FAF6EF] border-[#8C6D46]/30 text-[#141210] hover:border-[#B8925A]'
                         }`}
                     >
                       <Phone className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-sky-600' : 'text-[#7A5B32]'}`} />
@@ -1320,8 +1321,8 @@ export default function Navbar() {
                   <a
                     href={`mailto:${conciergeEmail}`}
                     className={`mt-2 flex items-center justify-center gap-1.5 rounded-xl border py-2 px-2.5 text-[11px] font-bold transition truncate ${isAquaticTheme
-                        ? 'bg-[#F4FAFE] border-sky-300/70 text-[#2C5270] hover:border-emerald-500 hover:text-emerald-700'
-                        : 'bg-[#FAF6EF] border-[#8C6D46]/25 text-[#5C4D3C] hover:border-[#B8925A] hover:text-[#141210]'
+                      ? 'bg-[#F4FAFE] border-sky-300/70 text-[#2C5270] hover:border-emerald-500 hover:text-emerald-700'
+                      : 'bg-[#FAF6EF] border-[#8C6D46]/25 text-[#5C4D3C] hover:border-[#B8925A] hover:text-[#141210]'
                       }`}
                   >
                     <Mail className={`h-3.5 w-3.5 shrink-0 ${isAquaticTheme ? 'text-sky-600' : 'text-[#7A5B32]'}`} />

@@ -160,25 +160,10 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
       if (perkEls.length > 0) {
         tl.fromTo(
           perkEls,
-          { y: 20, scale: 0.98 },
-          { y: 0, scale: 1, duration: 0.72, stagger: 0.08, clearProps: 'transform' },
-          '-=0.55'
+          { y: 14, scale: 0.985 },
+          { y: 0, scale: 1, duration: 0.56, stagger: 0.06, clearProps: 'transform' },
+          '-=0.45'
         )
-      }
-
-      // Feather-light GPU ambient drift on background glow orbs
-      const orbEls = root.querySelectorAll('.gsap-hero-orb')
-      if (orbEls.length > 0) {
-        gsap.to(orbEls, {
-          y: 'random(-10, 10)',
-          x: 'random(-8, 8)',
-          duration: 6.5,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          stagger: 0.7,
-          force3D: true,
-        })
       }
     }, heroContainerRef)
 

@@ -8,6 +8,18 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
 }
 
+let refreshTimer: number | null = null
+function scheduleScrollTriggerRefresh() {
+  if (typeof window === 'undefined') return
+  if (refreshTimer !== null) {
+    window.clearTimeout(refreshTimer)
+  }
+  refreshTimer = window.setTimeout(() => {
+    refreshTimer = null
+    ScrollTrigger.refresh()
+  }, 140)
+}
+
 export interface GsapRevealOptions {
   threshold?: number
   rootMargin?: string
@@ -143,10 +155,9 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
       })
     }, containerRef)
 
-    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh())
+    scheduleScrollTriggerRefresh()
 
     return () => {
-      cancelAnimationFrame(rafId)
       ctx.revert()
     }
   }, [resolvedY, scale, resolvedDuration, stagger, delay, resolvedSelector])
@@ -239,10 +250,9 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
       }
     }, containerRef)
 
-    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh())
+    scheduleScrollTriggerRefresh()
 
     return () => {
-      cancelAnimationFrame(rafId)
       ctx.revert()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
