@@ -23,6 +23,7 @@ import { lookupPincode } from '../utils/pincodeLookup'
 import { saveShippingAddress } from '../utils/addressStorage'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 import { getWorldModalTheme } from '../utils/worldTheme'
+import PasswordEyeToggle from './PasswordEyeToggle'
 
 export default function AuthModal() {
   const router = useRouter()
@@ -71,11 +72,13 @@ export default function AuthModal() {
     city: '',
     state: '',
   })
+  const [showPassword, setShowPassword] = useState(false)
 
   // Always start with clean empty fields whenever AuthModal opens
   useEffect(() => {
     if (!isAuthOpen) return
     setPinStatus(null)
+    setShowPassword(false)
     setFormState({
       name: '',
       email: '',
@@ -669,14 +672,22 @@ export default function AuthModal() {
               {mode === 'login' ? (
                 <div>
                   <label className={`mb-1 block text-xs font-bold ${wt.title}`}>Password</label>
-                  <input
-                    type="password"
-                    required
-                    value={formState.password}
-                    onChange={(e) => setFormState({ ...formState, password: e.target.value })}
-                    placeholder="Enter password sent to your email"
-                    className={`h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition font-medium ${wt.input}`}
-                  />
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={formState.password}
+                      onChange={(e) => setFormState({ ...formState, password: e.target.value })}
+                      placeholder="Enter password sent to your email"
+                      className={`h-11 w-full rounded-xl border pl-3.5 pr-11 text-sm outline-none transition font-medium ${wt.input}`}
+                    />
+                    <PasswordEyeToggle
+                      visible={showPassword}
+                      onToggle={() => setShowPassword((prev) => !prev)}
+                      isAquatic={isAquaticTheme}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                    />
+                  </div>
                 </div>
               ) : (
                 <div className={`rounded-xl border p-3 text-[11px] flex items-start gap-2 ${isAquaticTheme ? 'border-sky-200 bg-[#F0F7FC] text-[#2C5270]' : 'border-[#6D5738]/20 bg-[#F5F0E8] text-[#5C4D3C]'}`}>
