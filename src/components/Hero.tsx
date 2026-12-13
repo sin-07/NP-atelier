@@ -306,25 +306,26 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
   }
 
   return (
-    <section id="home" className="section-shell pt-4 sm:pt-8">
-      {/* Grand Architectural Canvas */}
+    <section id="home" className="relative pt-4 sm:pt-6 pb-8 overflow-x-clip">
+      {/* Soft Open-Canvas Ambient Radiance Highlights (Zero outer boxy card) */}
+      <div
+        className="gsap-hero-orb absolute -left-20 -top-20 h-80 w-80 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(212,175,120,0.18) 0%, transparent 70%)' }}
+      />
+      <div
+        className="gsap-hero-orb absolute right-0 top-1/3 h-96 w-96 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(184,146,90,0.14) 0%, transparent 70%)' }}
+      />
+      <div
+        className="gsap-hero-orb absolute -bottom-20 left-1/3 h-80 w-80 rounded-full pointer-events-none"
+        style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.10) 0%, transparent 70%)' }}
+      />
+
+      {/* Open-Canvas Architectural Content */}
       <div
         ref={heroContainerRef}
-        className="gsap-gpu relative overflow-hidden rounded-[2.5rem] border border-[#8C6D46]/25 bg-gradient-to-br from-[#FAF7F2] via-[#F5F0E8] to-[#EDE4DD] p-6 sm:p-10 lg:p-12 shadow-[0_20px_50px_rgba(72,54,30,0.09),0_0_1px_1px_rgba(139,109,71,0.18)]"
+        className="section-shell gsap-gpu relative z-10"
       >
-        {/* Soft Ambient Radiance Highlights */}
-        <div
-          className="gsap-hero-orb absolute -left-20 -top-20 h-80 w-80 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(212,175,120,0.20) 0%, transparent 70%)' }}
-        />
-        <div
-          className="gsap-hero-orb absolute right-0 top-1/3 h-96 w-96 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(184,146,90,0.16) 0%, transparent 70%)' }}
-        />
-        <div
-          className="gsap-hero-orb absolute -bottom-20 left-1/3 h-80 w-80 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.12) 0%, transparent 70%)' }}
-        />
 
         {/* Top Architectural Header Bar */}
         <div className="gsap-hero-header relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#8C6D46]/22 pb-6">
