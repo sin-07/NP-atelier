@@ -25,6 +25,7 @@ export interface AtelierSelectProps {
   className?: string
   ariaLabel?: string
   disabled?: boolean
+  variant?: 'default' | 'underline'
 }
 
 const THEME_STYLES = {
@@ -85,6 +86,7 @@ export default function AtelierSelect({
   className = '',
   ariaLabel,
   disabled = false,
+  variant = 'default',
 }: AtelierSelectProps) {
   const [mounted, setMounted] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
@@ -233,7 +235,11 @@ export default function AtelierSelect({
         aria-expanded={isOpen}
         aria-label={ariaLabel}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-between gap-2 border font-bold outline-none transition shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${s} ${t.trigger} ${className}`}
+        className={`inline-flex items-center justify-between gap-2 outline-none transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          variant === 'underline'
+            ? 'h-11 w-full rounded-none border-0 border-b border-[rgba(122,91,50,0.28)] bg-transparent px-0 text-sm font-medium text-[#141210] shadow-none hover:border-[#8C6834] focus-visible:border-[#7A5B32]'
+            : `border font-bold shadow-xs ${s} ${t.trigger}`
+        } ${className}`}
       >
         <span className="flex items-center gap-2 min-w-0">
           {icon && <span className="shrink-0">{icon}</span>}
