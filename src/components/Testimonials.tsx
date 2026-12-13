@@ -247,7 +247,7 @@ export default function Testimonials() {
   )
 
   return (
-    <section id="about" ref={containerRef} className="section-shell py-14 sm:py-20 scroll-mt-24">
+    <section id="about" ref={containerRef} className="section-shell border-t border-[#8C6D46]/22 py-16 sm:py-22 scroll-mt-24">
       <div className="space-y-8 sm:space-y-10">
         {/* Section Heading */}
         <div className="gsap-testimonial-item mx-auto max-w-2xl text-center">
@@ -340,9 +340,9 @@ export default function Testimonials() {
           </div>
         </div>
 
-        {/* Verified Google & Approved Website Review Cards Grid */}
+        {/* Verified Google & Approved Website Review Pull-Quotes Grid */}
         <div
-          className={`grid gap-6 ${visibleReviews.length === 1
+          className={`grid gap-8 ${visibleReviews.length === 1
             ? 'md:grid-cols-2'
             : 'md:grid-cols-2 lg:grid-cols-3'
             }`}
@@ -371,7 +371,7 @@ export default function Testimonials() {
               return (
                 <article
                   key={`web-${wr.id}`}
-                  className="flex flex-col justify-between border-l-2 border-[#D4AF78]/75 pl-5 py-2"
+                  className="flex flex-col justify-between border-l-2 border-[#D4AF78]/80 border-b border-[#8C6D46]/18 pl-5 pb-5 pt-1"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -432,7 +432,7 @@ export default function Testimonials() {
             return (
               <article
                 key={review.id}
-                className="flex flex-col justify-between border-l-2 border-[#D4AF78]/75 pl-5 py-2"
+                className="flex flex-col justify-between border-l-2 border-[#D4AF78]/80 border-b border-[#8C6D46]/18 pl-5 pb-5 pt-1"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">

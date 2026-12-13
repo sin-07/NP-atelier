@@ -451,8 +451,8 @@ function ProfileContent() {
         {/* Tab 1: Profile & Delivery Address (Open-Canvas Architectural Two-Column) */}
         {activeTab === 'profile' && (
           <section className="pt-9 sm:pt-12 grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            {/* Left Editorial Header & Dispatch Summary */}
-            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+            {/* Left Editorial Header & Dispatch Summary with Vertical Divider */}
+            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6 lg:border-r lg:border-[rgba(20,18,16,0.18)] lg:pr-10">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#141210]">
                   Dispatch Dossier

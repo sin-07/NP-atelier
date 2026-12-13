@@ -80,7 +80,7 @@ export default function FaqSection() {
   }
 
   return (
-    <section ref={containerRef} className="section-shell py-16 sm:py-24">
+    <section ref={containerRef} className="section-shell border-t border-[#8C6D46]/22 py-16 sm:py-24">
       <div className="space-y-10">
         <div className="gsap-faq-item mx-auto max-w-2xl text-center">
           <span className="section-eyebrow">
@@ -140,7 +140,7 @@ export default function FaqSection() {
         </div>
 
         {/* Still Have Questions Strip (Open-Canvas) */}
-        <div className="gsap-faq-item mx-auto max-w-xl pt-4 text-center">
+        <div className="gsap-faq-item mx-auto max-w-xl pt-6 text-center">
           <p className="text-sm font-bold text-[#141210]">
             Still have questions about a custom order or living aquatic care?
           </p>

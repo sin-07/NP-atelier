@@ -62,7 +62,7 @@ export default function ArtisanSpotlight() {
   }
 
   return (
-    <section ref={containerRef} className="section-shell py-16 sm:py-24">
+    <section ref={containerRef} className="section-shell border-t border-[#8C6D46]/22 py-16 sm:py-24">
       <div className="space-y-10">
         <div className="gsap-artisan-item mx-auto max-w-3xl text-center">
           <span className="section-eyebrow">
@@ -76,12 +76,14 @@ export default function ArtisanSpotlight() {
           </p>
         </div>
 
-        {/* Featured Makers / Creators Arch Portrait + Overlapping Bio Panel */}
-        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 pt-2">
-          {FEATURED_MAKERS.map((maker) => (
+        {/* Featured Makers / Creators Portrait Showcase with Center Divider */}
+        <div className="mx-auto grid max-w-5xl md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#8C6D46]/22 border-t border-b border-[#8C6D46]/22 py-10 gap-8 md:gap-0">
+          {FEATURED_MAKERS.map((maker, mIdx) => (
             <article
               key={maker.id}
-              className="gsap-artisan-item group flex flex-col transition-transform duration-200 ease-out hover:-translate-y-1"
+              className={`gsap-artisan-item group flex flex-col pt-6 first:pt-0 md:pt-0 ${
+                mIdx === 0 ? 'md:pr-8 lg:pr-10' : 'md:pl-8 lg:pl-10'
+              }`}
             >
               <div className="relative aspect-[4/3.7] w-full overflow-hidden rounded-t-[3rem] rounded-b-2xl bg-[#EDE4DD] shadow-[0_14px_32px_rgba(72,54,30,0.11)]">
                 <img

@@ -1326,9 +1326,9 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Craft Categories & Craft Recent Orders (Open Two-Column Layout) */}
-              <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-                <div>
+              {/* Craft Categories & Craft Recent Orders (Open Two-Column Split with Divider) */}
+              <div className="grid gap-8 lg:gap-0 lg:grid-cols-[1.05fr_0.95fr] lg:divide-x lg:divide-[rgba(122,91,50,0.2)]">
+                <div className="lg:pr-8">
                   <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-2.5 mb-4">
                     <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Crafts Category Distribution
@@ -1357,7 +1357,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div>
+                <div className="lg:pl-8">
                   <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-2.5 mb-3">
                     <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Recent Crafts Orders
@@ -1458,9 +1458,9 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Aquatic Categories & Recent Orders (Open Two-Column) */}
-              <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-                <div>
+              {/* Aquatic Categories & Recent Orders (Open Two-Column with Divider) */}
+              <div className="grid gap-8 lg:gap-0 lg:grid-cols-[1.05fr_0.95fr] lg:divide-x lg:divide-cyan-700/20">
+                <div className="lg:pr-8">
                   <div className="flex items-center justify-between border-b border-cyan-700/20 pb-2.5 mb-4">
                     <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Aquatics Category Distribution
@@ -1489,7 +1489,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div>
+                <div className="lg:pl-8">
                   <div className="flex items-center justify-between border-b border-cyan-700/20 pb-2.5 mb-3">
                     <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Recent Aquatics Orders
@@ -1830,7 +1830,7 @@ export default function AdminPage() {
                     return (
                       <article
                         key={p.id}
-                        className="group flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+                        className="group flex flex-col justify-between border-b border-[rgba(122,91,50,0.18)] pb-4 transition-transform duration-200 hover:-translate-y-0.5"
                       >
                         <div>
                           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#EDE4DD]">
@@ -2152,8 +2152,8 @@ export default function AdminPage() {
 
             {/* Split Studio: Left = Active Sub-Tab Form, Right = Live Desktop / Mobile Switcher Preview */}
             <div className="grid gap-6 lg:gap-8 grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] items-start">
-              {/* Left Column: Open-Canvas Settings Form */}
-              <div className="space-y-6">
+              {/* Left Column: Open-Canvas Settings Form with Vertical Divider */}
+              <div className="space-y-6 lg:border-r lg:border-[rgba(122,91,50,0.2)] lg:pr-8">
                 <form onSubmit={handleSaveBranding} className="space-y-6">
                   {/* SUB-TAB 1: CORE STORE IDENTITY & CURRENCY */}
                   {brandingSubTab === 'identity' && (
@@ -3681,9 +3681,9 @@ export default function AdminPage() {
         {/* TAB 5: PROMOS & COUPONS */}
         {/* ========================================================================= */}
         {activeTab === 'coupons' && (
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] border-t border-[rgba(122,91,50,0.2)] pt-6">
+          <div className="grid gap-8 lg:gap-0 lg:grid-cols-[1fr_1.1fr] lg:divide-x lg:divide-[rgba(122,91,50,0.2)] border-t border-[rgba(122,91,50,0.2)] pt-6">
             {/* Create Coupon Form (Open-Canvas) */}
-            <div>
+            <div className="lg:pr-8">
               <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">Create Promotional Coupon</h3>
               <p className="mt-1 text-xs text-[#5C4D3C]">
                 New codes will be immediately valid for customers in the storefront checkout.
@@ -3747,7 +3747,7 @@ export default function AdminPage() {
             </div>
 
             {/* Active Coupons List (Open Hairline) */}
-            <div>
+            <div className="lg:pl-8">
               <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">Active Coupon Codes</h3>
               <p className="mt-1 text-xs text-[#5C4D3C]">Active codes applicable by store shoppers</p>
 

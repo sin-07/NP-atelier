@@ -278,7 +278,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
   )
 
   return (
-    <section id="collection" ref={containerRef} className="section-shell py-16 sm:py-24 scroll-mt-24">
+    <section id="collection" ref={containerRef} className="section-shell border-t border-[#8C6D46]/22 py-16 sm:py-24 scroll-mt-24">
       {/* Anchor for crafts */}
       <div id="crafts" className="relative -top-28 pointer-events-none" />
 
@@ -590,8 +590,8 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
               ref={craftGridRef}
               className={`grid transition-all duration-200 ${
                 layoutMode === 'grid'
-                  ? 'grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5'
-                  : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3.5'
+                  ? 'grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10'
+                  : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8'
               }`}
             >
               {displayedProducts.map((prod: Product, idx: number) => (

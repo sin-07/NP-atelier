@@ -421,12 +421,12 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
             </div>
           </div>
 
-          {/* Right Dual-World Showcase Bento Stage with GSAP Parallax */}
+          {/* Right Dual-World Showcase Stage with Vertical Editorial Separator */}
           <div
             ref={stageRef}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            className="relative"
+            className="relative lg:border-l lg:border-[#8C6D46]/22 lg:pl-10"
           >
             {/* Interactive Drop Selector Pills */}
             <div className="mb-3 sm:mb-4">
@@ -519,7 +519,7 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                     <article
                       key={`${item.id}-${cardIdx}`}
                       onClick={() => openQuickView(item)}
-                      className={`gsap-hero-card group relative flex flex-col cursor-pointer transition-transform duration-200 ease-out hover:-translate-y-1 ${
+                      className={`gsap-hero-card group relative flex flex-col cursor-pointer border-b border-[#8C6D46]/22 pb-3.5 transition-transform duration-200 ease-out hover:-translate-y-1 ${
                         cardIdx === 1 ? 'sm:translate-y-5' : ''
                       }`}
                     >

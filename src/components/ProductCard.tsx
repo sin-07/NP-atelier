@@ -215,7 +215,7 @@ function ProductCard({
       onClick={handleCardClick}
       className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer active:scale-[0.985] ${useAquaticPalette
         ? `${isCompact ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5' : 'rounded-[1.35rem] sm:rounded-[1.75rem] p-2.5 sm:p-3.5'} ring-1 ring-inset ring-white/65 border sm:hover:-translate-y-1.5 border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75`
-        : 'bg-transparent border-0 shadow-none p-0 sm:hover:-translate-y-1 transition-transform duration-200'
+        : 'bg-transparent border-0 border-b border-[#8C6D46]/22 pb-4 shadow-none px-0 pt-0 sm:hover:-translate-y-1 transition-transform duration-200'
         } ${className}`}
     >
       {useAquaticPalette && (
