@@ -94,19 +94,19 @@ export default function FaqSection() {
           </p>
         </div>
 
-        <div className="mx-auto max-w-3xl space-y-3">
+        <div className="mx-auto max-w-3xl border-t border-b border-[#8C6D46]/22 divide-y divide-[#8C6D46]/18">
           {FAQS.map((faq, index) => {
             const isOpen = openIndex === index
 
             return (
               <div
                 key={index}
-                className="gsap-faq-item overflow-hidden rounded-2xl border border-[#8C6D46]/25 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F4EFE6] transition duration-200 hover:border-[#B8925A] shadow-[0_6px_18px_rgba(72,54,30,0.06)]"
+                className="gsap-faq-item transition-colors duration-200"
               >
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                  className="flex w-full items-center justify-between p-5 text-left transition hover:bg-[#F5EFE5] cursor-pointer"
+                  className="flex w-full items-center justify-between py-5 text-left transition hover:opacity-80 cursor-pointer gap-4"
                 >
                   <span className="font-tagline text-xl font-bold text-[#141210] sm:text-2xl">
                     {faq.question}
@@ -128,7 +128,7 @@ export default function FaqSection() {
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.25, ease: 'easeInOut' }}
                     >
-                      <div className="border-t border-[#8C6D46]/20 px-5 pb-5 pt-3 text-sm leading-relaxed text-[#5C4D3C] sm:text-base">
+                      <div className="pb-5 pt-1 text-sm leading-relaxed text-[#5C4D3C] sm:text-base">
                         {faq.answer}
                       </div>
                     </motion.div>
@@ -139,8 +139,8 @@ export default function FaqSection() {
           })}
         </div>
 
-        {/* Still Have Questions Banner */}
-        <div className="gsap-faq-item mx-auto max-w-lg rounded-2xl border border-[#8C6D46]/28 bg-[#FCF9F4] p-5 text-center shadow-[0_8px_22px_rgba(72,54,30,0.07)]">
+        {/* Still Have Questions Strip (Open-Canvas) */}
+        <div className="gsap-faq-item mx-auto max-w-xl pt-2 text-center">
           <p className="text-sm font-bold text-[#141210]">
             Still have questions about a custom order or living aquatic care?
           </p>

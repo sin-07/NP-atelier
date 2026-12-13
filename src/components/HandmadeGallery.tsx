@@ -300,9 +300,9 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
           </p>
         </div>
 
-        {/* Visual Category Showcase Cards (strictly from live Admin categories) */}
+        {/* Visual Category Showcase Tiles (Open-Canvas, Unboxed) */}
         {currentCategoryGroups.length > 0 && (
-          <div className="gsap-gallery-section grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
+          <div className="gsap-gallery-section grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
             {currentCategoryGroups.map((cat) => {
               const isSelected = activeCategory === cat.title
               return (
@@ -312,13 +312,13 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                   onClick={() => {
                     setActiveCategory(isSelected ? 'All' : cat.title)
                   }}
-                  className={`group relative flex flex-col overflow-hidden rounded-2xl border text-left transition duration-300 cursor-pointer ${
+                  className={`group relative flex flex-col text-left transition duration-300 cursor-pointer pb-2.5 border-b ${
                     isSelected
-                      ? 'border-[#B68D52] ring-2 ring-[#D4AF78]/45 shadow-[0_12px_32px_rgba(109,87,56,0.16)] bg-gradient-to-b from-[#FAF6EF] via-[#FCF9F4] to-[#F3ECE1]'
-                      : 'border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F4EDE2] hover:border-[#B68D52]/65 hover:shadow-[0_10px_28px_rgba(68,52,32,0.12)] hover:-translate-y-0.5'
+                      ? 'border-[#141210]'
+                      : 'border-[#6D5738]/20 hover:border-[#8C6D46]/60 hover:-translate-y-0.5'
                   }`}
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE8DC]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#EFE8DC]">
                     <img
                       src={cat.image}
                       alt={cat.title}
@@ -336,7 +336,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                       {cat.title}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between p-2.5 sm:p-3 bg-[#FCF9F4]">
+                  <div className="mt-2.5 flex items-center justify-between px-0.5">
                     <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B32] truncate max-w-[120px]">
                       {cat.count} {cat.count === 1 ? 'creation' : 'creations'}
                     </span>
@@ -350,18 +350,14 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
           </div>
         )}
 
-        {/* LUXURY COMMAND & FILTER SKELETON */}
-        <div className="gsap-gallery-section relative rounded-[2rem] sm:rounded-[2.5rem] border border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F5EFE5] p-4 sm:p-6 lg:p-7 shadow-[0_18px_42px_rgba(68,52,32,0.08)] overflow-hidden">
-          {/* Ambient luxury lighting accents */}
-          <div className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[#D4AF78]/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-[#EDE4DD]/50 blur-3xl" />
-
+        {/* Open-Canvas Hairline Command & Filter Bar (Zero Outer Box) */}
+        <div className="gsap-gallery-section relative border-t border-b border-[#6D5738]/22 py-5 sm:py-6">
           <div className="relative space-y-4 sm:space-y-5">
             {/* TIER 1: Search Console + Controls Toolbar */}
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              {/* Precision Search Input */}
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              {/* Open Underline Search Input */}
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A5B32]" />
+                <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A5B32]" />
                 <input
                   type="search"
                   value={searchTerm}
@@ -369,7 +365,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                     setSearchTerm(e.target.value)
                   }}
                   placeholder="Search handmade jewelry, resin decor, DIY kits, keepsakes, artisan crafts..."
-                  className="h-12 w-full rounded-2xl border border-[#6D5738]/25 bg-[#F5F0E8] pl-11 pr-24 text-xs sm:text-sm font-medium text-[#141210] placeholder:text-[#5C4D3C]/65 focus:border-[#B68D52] focus:ring-2 focus:ring-[#D4AF78]/30 focus:shadow-[0_0_24px_rgba(212,175,120,0.18)] shadow-[inset_0_1px_2px_rgba(68,52,32,0.08)] outline-none transition-all"
+                  className="h-11 w-full rounded-none border-0 border-b border-[#6D5738]/28 bg-transparent pl-7 pr-24 text-xs sm:text-sm font-medium text-[#141210] placeholder:text-[#5C4D3C]/65 focus:border-[#141210] outline-none transition-all"
                 />
                 {searchTerm ? (
                   <button
@@ -377,13 +373,13 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                     onClick={() => {
                       setSearchTerm('')
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[#6D5738]/30 px-2.5 py-1 text-[10px] font-bold text-[#7A5B32] hover:bg-[#E5DCCD] transition"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[#6D5738]/30 px-2.5 py-1 text-[10px] font-bold text-[#7A5B32] hover:bg-[#E5DCCD] transition"
                   >
                     <X className="h-3 w-3" />
                     <span>Clear</span>
                   </button>
                 ) : (
-                  <div className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-[#5C4D3C] bg-[#EFE8DC] border border-[#6D5738]/25 rounded-lg px-2 py-0.5">
+                  <div className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-[#5C4D3C]">
                     <span>
                       {filteredProducts.length} pieces{pageSize !== 'all' && totalPages > 1 ? ` • Pg ${currentPage}/${totalPages}` : ''}
                     </span>
@@ -392,7 +388,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
               </div>
 
               {/* Control Actions: Category, Sort, Grid Mode & Reset */}
-              <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
+              <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4">
                 {/* Category Dropdown */}
                 {categoryPills.length > 1 && (
                   <AtelierSelect
@@ -402,8 +398,9 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                     searchable={categoryPills.length > 7}
                     searchPlaceholder="Filter category..."
                     size="sm"
+                    variant="underline"
                     ariaLabel="Filter by craft category"
-                    className="rounded-2xl min-w-[140px]"
+                    className="min-w-[140px]"
                   />
                 )}
 
@@ -413,8 +410,9 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                   onChange={(val) => setSortBy(val)}
                   icon={<SlidersHorizontal className="h-3.5 w-3.5 text-[#7A5B32]" />}
                   size="sm"
+                  variant="underline"
                   ariaLabel="Sort products"
-                  className="rounded-2xl min-w-[165px]"
+                  className="min-w-[165px]"
                   options={[
                     { value: 'featured', label: 'Featured Drops' },
                     { value: 'price-asc', label: 'Price: Low to High' },
@@ -424,14 +422,14 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                 />
 
                 {/* Layout Density Switcher */}
-                <div className="flex items-center rounded-2xl border border-[#6D5738]/25 bg-[#F5F0E8] p-1 shadow-xs">
+                <div className="flex items-center gap-1 border-b border-[rgba(20,18,16,0.28)] pb-1">
                   <button
                     type="button"
                     title="Standard View (Showcase Details)"
                     onClick={() => setLayoutMode('grid')}
-                    className={`grid h-8 w-8 place-items-center rounded-xl transition cursor-pointer ${
+                    className={`grid h-8 w-8 place-items-center rounded-full transition cursor-pointer ${
                       layoutMode === 'grid'
-                        ? 'bg-[#D4AF78] text-[#141210] shadow-sm font-bold'
+                        ? 'bg-[#D4AF78] text-[#141210] font-bold'
                         : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#EFE8DC]'
                     }`}
                   >
@@ -441,9 +439,9 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                     type="button"
                     title="Compact View (Dense - Fits More, Less Scroll)"
                     onClick={() => setLayoutMode('masonry')}
-                    className={`grid h-8 w-8 place-items-center rounded-xl transition cursor-pointer ${
+                    className={`grid h-8 w-8 place-items-center rounded-full transition cursor-pointer ${
                       layoutMode === 'masonry'
-                        ? 'bg-[#D4AF78] text-[#141210] shadow-sm font-bold'
+                        ? 'bg-[#D4AF78] text-[#141210] font-bold'
                         : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#EFE8DC]'
                     }`}
                   >
@@ -546,18 +544,18 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
           </div>
         </div>
 
-        {/* Product Cards Display (with Skeleton Loading State) */}
+        {/* Product Cards Display (with Non-Boxy Skeleton Loading State) */}
         {isProductsLoading && craftProducts.length === 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {Array.from({ length: 8 }).map((_, idx) => (
               <div
                 key={`catalog-skeleton-${idx}`}
-                className="rounded-[1.65rem] border border-[#8C6D46]/20 bg-[#FCF9F4] p-3 space-y-3 animate-pulse"
+                className="space-y-3 animate-pulse"
               >
-                <div className="aspect-square sm:aspect-[4/4.3] w-full rounded-2xl bg-[#E8DFD1]" />
+                <div className="aspect-square sm:aspect-[4/4.3] w-full rounded-xl sm:rounded-2xl bg-[#E8DFD1]" />
                 <div className="h-3 w-1/2 rounded-full bg-[#E5DCCD]" />
                 <div className="h-4 w-5/6 rounded-full bg-[#E5DCCD]" />
-                <div className="flex justify-between pt-2">
+                <div className="flex justify-between pt-1">
                   <div className="h-5 w-16 rounded-full bg-[#E5DCCD]" />
                   <div className="h-7 w-20 rounded-full bg-[#E5DCCD]" />
                 </div>
@@ -565,7 +563,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (
-          <div className="glass-card flex flex-col items-center justify-center p-12 text-center border border-[#6D5738]/20 bg-[#FCF9F4] rounded-2xl">
+          <div className="flex flex-col items-center justify-center py-14 text-center border-t border-b border-[#6D5738]/20">
             <Package className="h-12 w-12 text-[#5C4D3C]" />
             <h3 className="mt-4 font-tagline text-2xl font-bold text-[#141210]">
               {craftProducts.length === 0 ? 'Fresh Creations Launching Soon' : 'No Items Found'}
@@ -747,19 +745,19 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
           </>
         )}
 
-        {/* LIVE STUDIO VISUAL SHOWCASE STRIP (Strictly Admin-Added Products) */}
+        {/* LIVE STUDIO VISUAL SHOWCASE STRIP (Open-Canvas, Unboxed) */}
         {craftProducts.length >= 2 && (
-          <section id="inspiration" className="gsap-gallery-section rounded-3xl border border-[#6D5738]/20 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F5EFE5] p-5 sm:p-8 shadow-xs">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#5C4D3C] text-center mb-4">
+          <section id="inspiration" className="gsap-gallery-section border-t border-[#6D5738]/20 pt-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#5C4D3C] text-center mb-5">
               Live Studio Creation Gallery
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
               {craftProducts.slice(0, 6).map((prod) => (
                 <button
                   key={`mood-${prod.id}`}
                   type="button"
                   onClick={() => handleQuickView(prod)}
-                  className="group relative aspect-square overflow-hidden rounded-xl border border-[#6D5738]/20 bg-[#EFE8DC] cursor-pointer text-left"
+                  className="group relative aspect-square overflow-hidden rounded-xl bg-[#EFE8DC] cursor-pointer text-left"
                 >
                   <img
                     src={prod.image || fallbackCraftImage}

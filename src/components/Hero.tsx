@@ -471,16 +471,16 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
               </div>
             </div>
 
-            {/* Live Admin-Curated Stage Cards (with Skeleton Loader while fetching DB) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative">
+            {/* Live Admin-Curated Stage Cards (with Non-Boxy Skeleton Loader) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 relative">
               {isProductsLoading && showcaseCards.length === 0 ? (
                 [0, 1].map((skeletonIdx) => (
                   <div
                     key={`hero-skeleton-${skeletonIdx}`}
-                    className="rounded-[2rem] border border-[#8C6D46]/24 bg-[#FCF9F4] p-3.5 shadow-[0_12px_30px_rgba(72,54,30,0.06)] animate-pulse"
+                    className="space-y-3 animate-pulse"
                   >
-                    <div className="aspect-[4/5] w-full rounded-[1.4rem] bg-[#E8DFD1]" />
-                    <div className="mt-3 px-1 flex items-center justify-between gap-2">
+                    <div className="aspect-[4/5] w-full rounded-2xl bg-[#E8DFD1]" />
+                    <div className="flex items-center justify-between gap-2">
                       <div className="space-y-1.5 flex-1">
                         <div className="h-2.5 w-24 rounded-full bg-[#E5DCCD]" />
                         <div className="h-3 w-32 rounded-full bg-[#E5DCCD]" />
@@ -490,8 +490,8 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                   </div>
                 ))
               ) : showcaseCards.length === 0 ? (
-                <div className="sm:col-span-2 rounded-[2rem] border border-dashed border-[#8C6D46]/35 bg-[#FCF9F4]/90 p-8 sm:p-10 text-center space-y-3 shadow-xs">
-                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#EFE8DC] text-[#7A5B32]">
+                <div className="sm:col-span-2 border-t border-b border-[#8C6D46]/25 py-10 text-center space-y-3">
+                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#EFE8DC] text-[#7A5B32]">
                     <Sparkles className="h-6 w-6" />
                   </div>
                   <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
@@ -519,9 +519,9 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                     <article
                       key={`${item.id}-${cardIdx}`}
                       onClick={() => openQuickView(item)}
-                      className="gsap-hero-card group relative overflow-hidden rounded-[2rem] border border-[#8C6D46]/28 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-3.5 shadow-[0_12px_30px_rgba(72,54,30,0.09)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_16px_36px_rgba(72,54,30,0.14)] cursor-pointer"
+                      className="gsap-hero-card group relative flex flex-col cursor-pointer transition-transform duration-200 ease-out hover:-translate-y-1"
                     >
-                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.4rem] bg-[#EDE4DD] border border-[#8C6D46]/22">
+                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#EDE4DD] shadow-[0_12px_28px_rgba(72,54,30,0.10)]">
                         <img
                           src={item.image || fallbackCraftImage}
                           alt={item.title}
@@ -553,7 +553,7 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                       </div>
 
                       {/* Card Sub-Info & Action */}
-                      <div className="mt-3 px-1 flex items-center justify-between gap-2">
+                      <div className="mt-3 flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A5B32] block truncate">
                             {item.category}
@@ -612,10 +612,10 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
               )}
             </div>
 
-            {/* Bottom Quick Feature Strip */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#8C6D46]/25 bg-[#FCF9F4]/95 px-4 py-2.5 shadow-[0_4px_16px_rgba(72,54,30,0.06)] backdrop-blur-md">
+            {/* Bottom Quick Feature Strip (Open Hairline) */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#8C6D46]/22 pt-3.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[#141210]">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#EFE8DC] border border-[#8C6D46]/30 text-[#7A5B32] text-[10px] font-black shrink-0">
+                <span className="text-[#7A5B32] text-xs font-black shrink-0">
                   ✦
                 </span>
                 <span className="leading-tight">All bespoke crafts ship in honeycomb protective packaging with wax seal presentation</span>
@@ -631,15 +631,15 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
           </div>
         </div>
 
-        {/* Value Perks 4-Column Grid with GSAP Stagger */}
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 border-t border-[#8C6D46]/22 pt-8">
+        {/* Value Perks Open Editorial Strip with GSAP Stagger */}
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#8C6D46]/18 border-t border-b border-[#8C6D46]/22">
           {VALUE_PERKS.map((perk, i) => (
             <div
               key={i}
-              className="gsap-hero-perk group h-full flex flex-col justify-between rounded-2xl border border-[#8C6D46]/24 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-4 sm:p-4.5 shadow-[0_8px_24px_rgba(72,54,30,0.07)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_12px_28px_rgba(72,54,30,0.12)]"
+              className="gsap-hero-perk group h-full flex flex-col justify-between py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0 transition-colors duration-200"
             >
               <div className="flex items-start gap-3 min-w-0">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#EFE8DC] border border-[#8C6D46]/28 text-[#7A5B32] shadow-xs group-hover:scale-105 group-hover:border-[#8C6D46] transition-all duration-300">
+                <div className="mt-0.5 shrink-0 text-[#7A5B32] group-hover:scale-105 transition-transform duration-300">
                   <perk.icon className="h-5 w-5 text-[#7A5B32]" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -651,8 +651,8 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                   </p>
                 </div>
               </div>
-              <div className="mt-3 pt-2.5 border-t border-[#8C6D46]/18 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] border border-[#8C6D46]/25 px-2.5 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B32] shadow-2xs whitespace-normal break-words">
+              <div className="mt-4 pt-2.5 border-t border-[#8C6D46]/14 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B32] whitespace-normal break-words">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#8C6838] inline-block shrink-0" />
                   <span>{perk.highlight}</span>
                 </span>

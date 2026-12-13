@@ -263,13 +263,13 @@ export default function Testimonials() {
           </p>
         </div>
 
-        {/* Google Business Profile Summary Bento Header */}
-        <div className="gsap-testimonial-item rounded-[2rem] border border-[#8C6D46]/30 bg-gradient-to-br from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-5 sm:p-7 shadow-[0_12px_32px_rgba(72,54,30,0.09)]">
+        {/* Google Business Profile Summary Hairline Bar (Unboxed) */}
+        <div className="gsap-testimonial-item border-t border-b border-[#8C6D46]/22 py-6">
           <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
             <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-5">
               <div className="flex items-center gap-3.5 shrink-0">
-                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#8C6D46]/25 bg-white shadow-sm">
-                  <GoogleMark className="h-7 w-7" />
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#8C6D46]/25 bg-white">
+                  <GoogleMark className="h-6 w-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
@@ -372,7 +372,7 @@ export default function Testimonials() {
               return (
                 <article
                   key={`web-${wr.id}`}
-                  className="flex flex-col justify-between rounded-[2rem] border border-[#8C6D46]/25 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-6 sm:p-7 shadow-[0_8px_24px_rgba(72,54,30,0.08)] transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_16px_36px_rgba(72,54,30,0.14)]"
+                  className="flex flex-col justify-between border-t border-[#8C6D46]/22 pt-6 pb-2"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -433,7 +433,7 @@ export default function Testimonials() {
             return (
               <article
                 key={review.id}
-                className="flex flex-col justify-between rounded-[2rem] border border-[#8C6D46]/25 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-6 sm:p-7 shadow-[0_8px_24px_rgba(72,54,30,0.08)] transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_16px_36px_rgba(72,54,30,0.14)]"
+                className="flex flex-col justify-between border-t border-[#8C6D46]/22 pt-6 pb-2"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -473,9 +473,9 @@ export default function Testimonials() {
             )
           })}
 
-          {/* Balanced companion card when more reviews live on Google than locally synced yet */}
+          {/* Balanced companion block when more reviews live on Google than locally synced yet */}
           {googleReviews.length < config.totalReviews && combinedReviews.length === 1 && (
-            <article className="flex flex-col justify-between rounded-[2rem] border border-dashed border-[#8C6D46]/40 bg-gradient-to-br from-white via-[#FAF6EE] to-[#EFE8DC]/70 p-6 sm:p-7 shadow-[0_8px_24px_rgba(72,54,30,0.06)]">
+            <article className="flex flex-col justify-between border-t border-[#8C6D46]/25 pt-6 pb-2">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-white px-3 py-1 text-[11px] font-bold text-[#7A5B32]">

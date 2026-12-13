@@ -76,14 +76,14 @@ export default function ArtisanSpotlight() {
           </p>
         </div>
 
-        {/* Featured Makers / Creators Portrait Showcase */}
-        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
+        {/* Featured Makers / Creators Portrait Showcase (Open-Canvas) */}
+        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 border-t border-[#8C6D46]/22 pt-10">
           {FEATURED_MAKERS.map((maker) => (
             <article
               key={maker.id}
-              className="gsap-artisan-item group flex flex-col overflow-hidden rounded-[2rem] border border-[#8C6D46]/30 bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EE] to-[#F3ECE0] p-4 sm:p-5 shadow-[0_10px_28px_rgba(72,54,30,0.09)] transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-[#B8925A] hover:shadow-[0_18px_40px_rgba(72,54,30,0.14)]"
+              className="gsap-artisan-item group flex flex-col transition-transform duration-200 ease-out hover:-translate-y-1"
             >
-              <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-[#8C6D46]/25 bg-[#EDE4DD]">
+              <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#EDE4DD] shadow-[0_12px_28px_rgba(72,54,30,0.09)]">
                 <img
                   src={maker.image}
                   alt={maker.name}
@@ -97,7 +97,7 @@ export default function ArtisanSpotlight() {
                 />
               </div>
 
-              <div className="mt-4 flex flex-1 flex-col justify-between px-1">
+              <div className="mt-5 flex flex-1 flex-col justify-between">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-[#EFE8DC] px-3 py-1 text-[11px] font-bold text-[#7A5B32]">
@@ -121,7 +121,7 @@ export default function ArtisanSpotlight() {
                       {maker.bio}
                     </p>
 
-                    <blockquote className="mt-3.5 rounded-2xl border-l-2 border-[#B8925A] bg-[#EFE8DC]/70 px-3.5 py-2.5">
+                    <blockquote className="mt-4 border-l-2 border-[#B8925A] pl-4 py-1">
                       <div className="flex items-start gap-2">
                         <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8C6838]" />
                         <p className="font-tagline italic text-[13.5px] sm:text-sm leading-relaxed text-[#3A2E21]">

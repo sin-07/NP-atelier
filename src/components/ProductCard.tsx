@@ -213,30 +213,24 @@ function ProductCard({
   return (
     <article
       onClick={handleCardClick}
-      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer ring-1 ring-inset ring-white/65 active:scale-[0.985] ${isCompact
-        ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5'
-        : 'rounded-[1.35rem] sm:rounded-[1.75rem] p-2.5 sm:p-3.5'
-        } border sm:hover:-translate-y-1.5 ${useAquaticPalette
-          ? 'border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75'
-          : 'border-[#8C6D46]/24 bg-gradient-to-b from-[#FDFBF7] via-[#FAF5EC] to-[#F2E9DB] shadow-[0_10px_26px_rgba(72,54,30,0.08)] sm:hover:shadow-[0_22px_44px_rgba(72,54,30,0.16),0_0_24px_rgba(212,175,120,0.20)] sm:hover:border-[#B8925A]/80'
+      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer active:scale-[0.985] ${useAquaticPalette
+        ? `${isCompact ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5' : 'rounded-[1.35rem] sm:rounded-[1.75rem] p-2.5 sm:p-3.5'} ring-1 ring-inset ring-white/65 border sm:hover:-translate-y-1.5 border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75`
+        : 'bg-transparent border-0 shadow-none p-0 sm:hover:-translate-y-1'
         } ${className}`}
     >
-      {/* Subtle Top Luxury Specular Hairline */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-4 top-0 h-px opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100 ${
-          useAquaticPalette
-            ? 'bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent'
-            : 'bg-gradient-to-r from-transparent via-[#D4AF78]/80 to-transparent'
-        }`}
-      />
+      {useAquaticPalette && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-4 top-0 h-px opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100 bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
+        />
+      )}
 
       <div>
         {/* Image Showcase Frame */}
         <div
           onClick={handleCardClick}
           className={`relative ${isCompact ? 'aspect-square sm:aspect-[4/3.8]' : 'aspect-square sm:aspect-[4/4.3]'
-            } w-full overflow-hidden rounded-xl sm:rounded-2xl border cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border-sky-200/80' : 'bg-[#EDE4DD] border-[#8C6D46]/20'
+            } w-full overflow-hidden rounded-xl sm:rounded-2xl cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border border-sky-200/80' : 'bg-[#EDE4DD] shadow-[0_8px_22px_rgba(72,54,30,0.08)]'
             }`}
         >
           <div key={displayedCardImage} className="card-photo-bloom h-full w-full">
