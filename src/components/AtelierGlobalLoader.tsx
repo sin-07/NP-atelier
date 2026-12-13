@@ -143,15 +143,20 @@ export default function AtelierGlobalLoader({
     if (persistent) return
     didCompleteRef.current = false
 
+    const shouldLockScroll = mode !== 'page_switch'
+    const originalOverflow = document.body.style.overflow
+    if (shouldLockScroll) {
+      document.body.style.overflow = 'hidden'
+    }
+
     const finish = () => {
       if (didCompleteRef.current) return
       didCompleteRef.current = true
-      document.body.style.overflow = originalOverflow
+      if (shouldLockScroll) {
+        document.body.style.overflow = originalOverflow
+      }
       onCompleteRef.current?.()
     }
-
-    const originalOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
 
     let completeTimer: ReturnType<typeof setTimeout> | null = null
     if (hasFrame) {
@@ -164,9 +169,11 @@ export default function AtelierGlobalLoader({
     return () => {
       if (completeTimer) clearTimeout(completeTimer)
       clearTimeout(hardSafetyTimer)
-      document.body.style.overflow = originalOverflow
+      if (shouldLockScroll) {
+        document.body.style.overflow = originalOverflow
+      }
     }
-  }, [durationMs, persistent, hasFrame])
+  }, [durationMs, persistent, hasFrame, mode])
 
   // Render keyed-out transparent frames onto canvas
   useEffect(() => {
@@ -206,15 +213,24 @@ export default function AtelierGlobalLoader({
       rafId = requestAnimationFrame(renderFrame)
     }
 
-    video.addEventListener('loadeddata', drawOnce)
-    video.addEventListener('canplay', drawOnce)
-    video.play().catch(() => { })
+    const ensurePlaying = () => {
+      if (!active) return
+      if (video.paused && !video.ended) {
+        video.play().catch(() => { })
+      }
+      drawOnce()
+    }
+
+    video.playbackRate = 1.15
+    video.addEventListener('loadeddata', ensurePlaying)
+    video.addEventListener('canplay', ensurePlaying)
+    ensurePlaying()
     rafId = requestAnimationFrame(renderFrame)
 
     return () => {
       active = false
-      video.removeEventListener('loadeddata', drawOnce)
-      video.removeEventListener('canplay', drawOnce)
+      video.removeEventListener('loadeddata', ensurePlaying)
+      video.removeEventListener('canplay', ensurePlaying)
       cancelAnimationFrame(rafId)
     }
   }, [])
@@ -225,13 +241,14 @@ export default function AtelierGlobalLoader({
       initial={{ opacity: immediate ? 1 : 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#F5F0E8]/20 backdrop-blur-[2px] p-6 select-none"
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      className={`fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-transparent p-6 select-none ${
+        mode === 'page_switch' ? 'pointer-events-none' : ''
+      }`}
     >
       <div
-        className={`flex flex-col items-center text-center transition-all duration-200 ease-out ${
-          hasFrame ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-        }`}
+        className={`flex flex-col items-center text-center transition-all duration-200 ease-out ${hasFrame ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+          }`}
       >
         <motion.div
           animate={{ y: [0, -4, 0], scale: [1, 1.015, 1] }}

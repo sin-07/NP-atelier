@@ -58,7 +58,7 @@ export default function GlobalPageTransitionHandler() {
       if (globalLoader?.onComplete) {
         try {
           globalLoader.onComplete()
-        } catch {}
+        } catch { }
       }
       hideGlobalLoader()
       if (typeof document !== 'undefined') {
@@ -73,7 +73,7 @@ export default function GlobalPageTransitionHandler() {
     if (globalLoader?.onComplete) {
       try {
         globalLoader.onComplete()
-      } catch {}
+      } catch { }
     }
     hideGlobalLoader()
     if (typeof document !== 'undefined') {
@@ -92,7 +92,7 @@ export default function GlobalPageTransitionHandler() {
           mode={isGlobalOpen && globalLoader ? globalLoader.mode : 'page_switch'}
           title={isGlobalOpen && globalLoader ? globalLoader.title : undefined}
           subtitle={isGlobalOpen && globalLoader ? globalLoader.subtitle : undefined}
-          durationMs={isGlobalOpen && globalLoader ? globalLoader.durationMs : 1400}
+          durationMs={isGlobalOpen && globalLoader ? globalLoader.durationMs : 1600}
           immediate={!isGlobalOpen && transitionLoader.immediate}
           onComplete={() => {
             if (isGlobalOpen) {
