@@ -168,10 +168,9 @@ export default function AtelierGlobalLoader({
     let rafId = 0
     let active = true
 
-    const renderFrame = () => {
+    const drawOnce = () => {
       if (!active) return
       if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-        // Keep internal processing resolution crisp & fast (~320px max side)
         const maxSide = 320
         const scale = Math.min(1, maxSide / Math.max(video.videoWidth, video.videoHeight))
         const w = Math.max(1, Math.round(video.videoWidth * scale))
@@ -187,14 +186,23 @@ export default function AtelierGlobalLoader({
         keyOutBlackBackground(ctx, w, h)
         setHasFrame(true)
       }
+    }
+
+    const renderFrame = () => {
+      if (!active) return
+      drawOnce()
       rafId = requestAnimationFrame(renderFrame)
     }
 
-    video.play().catch(() => { })
+    video.addEventListener('loadeddata', drawOnce)
+    video.addEventListener('canplay', drawOnce)
+    video.play().catch(() => {})
     rafId = requestAnimationFrame(renderFrame)
 
     return () => {
       active = false
+      video.removeEventListener('loadeddata', drawOnce)
+      video.removeEventListener('canplay', drawOnce)
       cancelAnimationFrame(rafId)
     }
   }, [])
@@ -208,24 +216,26 @@ export default function AtelierGlobalLoader({
       transition={{ duration: 0.18, ease: 'easeOut' }}
       className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#F5F0E8]/20 backdrop-blur-[2px] p-6 select-none"
     >
-      <video
-        ref={videoRef}
-        src="/np-atelier-loader.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        className="sr-only pointer-events-none"
-      />
-
       <div className="flex flex-col items-center text-center">
-        <canvas
-          ref={canvasRef}
-          aria-label="NP Atelier Loading"
-          className={`h-44 w-44 sm:h-56 sm:w-56 object-contain pointer-events-none select-none transition-opacity duration-150 ${hasFrame ? 'opacity-100' : 'opacity-0'
+        <div className="relative h-48 w-48 sm:h-60 sm:w-60 flex items-center justify-center">
+          <video
+            ref={videoRef}
+            src="/np-atelier-loader.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            className="absolute inset-0 h-full w-full object-contain opacity-[0.005] pointer-events-none"
+          />
+          <canvas
+            ref={canvasRef}
+            aria-label="NP Atelier Loading"
+            className={`relative h-full w-full object-contain pointer-events-none select-none transition-opacity duration-150 ${
+              hasFrame ? 'opacity-100' : 'opacity-0'
             }`}
-        />
+          />
+        </div>
         {statusText && (
           <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A5B32]">
             {statusText}
