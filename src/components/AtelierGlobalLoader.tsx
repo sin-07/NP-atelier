@@ -206,7 +206,7 @@ export default function AtelierGlobalLoader({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
-      className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#FAF7F2]/55 backdrop-blur-md p-6 select-none"
+      className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#F5F0E8]/20 backdrop-blur-[2px] p-6 select-none"
     >
       <video
         ref={videoRef}

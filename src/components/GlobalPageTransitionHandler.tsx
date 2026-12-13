@@ -10,7 +10,19 @@ export default function GlobalPageTransitionHandler() {
   const pathname = usePathname()
   const prevPathnameRef = useRef(pathname)
 
-  const { globalLoader, hideGlobalLoader } = useMarketplace()
+  const { globalLoader, triggerGlobalLoader, hideGlobalLoader } = useMarketplace()
+  const didRunInitialRef = useRef(false)
+
+  // Show translucent loader briefly over the mounted website on initial page load
+  useEffect(() => {
+    if (didRunInitialRef.current) return
+    didRunInitialRef.current = true
+    triggerGlobalLoader({
+      mode: 'page_switch',
+      subtitle: 'NP Atelier',
+      durationMs: 1800,
+    })
+  }, [triggerGlobalLoader])
 
   // Immediately dismiss any active global loader when route/pathname changes
   useEffect(() => {
