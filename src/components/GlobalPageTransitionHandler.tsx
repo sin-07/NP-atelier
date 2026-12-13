@@ -9,22 +9,21 @@ import { AnimatePresence } from 'framer-motion'
 export default function GlobalPageTransitionHandler() {
   const pathname = usePathname()
   const prevPathnameRef = useRef(pathname)
+  const mountTimeRef = useRef(Date.now())
 
   const { globalLoader, hideGlobalLoader, activeDepartment } = useMarketplace()
   const prevDeptRef = useRef(activeDepartment)
 
-  // Render translucent loader immediately on initial mount / refresh, and on every page/department switch
+  // Single unified translucent loader for initial mount/refresh and route/department switches
   const [transitionLoader, setTransitionLoader] = useState<{
     isOpen: boolean
-    key: number
     immediate: boolean
   }>({
     isOpen: true,
-    key: 0,
     immediate: true,
   })
 
-  // Trigger translucent loader on every route or department switch
+  // Trigger translucent loader on route or department switch (ignoring initial hydration sync)
   useEffect(() => {
     const routeChanged = prevPathnameRef.current !== pathname
     const deptChanged = prevDeptRef.current !== activeDepartment
@@ -33,12 +32,14 @@ export default function GlobalPageTransitionHandler() {
       prevPathnameRef.current = pathname
       prevDeptRef.current = activeDepartment
 
+      // Ignore initial department hydration within the first 700ms so loader never double-fires
+      const isInitialHydration = !routeChanged && Date.now() - mountTimeRef.current < 700
+      if (isInitialHydration) return
+
       if (!globalLoader?.isOpen) {
-        setTransitionLoader((prev) => ({
-          isOpen: true,
-          key: prev.key + 1,
-          immediate: false,
-        }))
+        setTransitionLoader((prev) =>
+          prev.isOpen ? prev : { isOpen: true, immediate: false }
+        )
       }
     }
   }, [pathname, activeDepartment, globalLoader?.isOpen])
@@ -87,10 +88,10 @@ export default function GlobalPageTransitionHandler() {
     <AnimatePresence mode="wait">
       {isOverlayOpen && (
         <AtelierGlobalLoader
-          key={isGlobalOpen ? 'active-global-loader' : `page-switch-loader-${transitionLoader.key}`}
+          key={isGlobalOpen ? 'active-global-loader' : 'page-switch-loader'}
           mode={isGlobalOpen && globalLoader ? globalLoader.mode : 'page_switch'}
           title={isGlobalOpen && globalLoader ? globalLoader.title : undefined}
-          subtitle={isGlobalOpen && globalLoader ? globalLoader.subtitle : 'NP Atelier'}
+          subtitle={isGlobalOpen && globalLoader ? globalLoader.subtitle : undefined}
           durationMs={isGlobalOpen && globalLoader ? globalLoader.durationMs : 1400}
           immediate={!isGlobalOpen && transitionLoader.immediate}
           onComplete={() => {

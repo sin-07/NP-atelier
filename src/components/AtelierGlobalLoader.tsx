@@ -125,6 +125,7 @@ export default function AtelierGlobalLoader({
   onComplete,
 }: AtelierGlobalLoaderProps) {
   const onCompleteRef = useRef(onComplete)
+  const didCompleteRef = useRef(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [hasFrame, setHasFrame] = useState(false)
@@ -133,27 +134,32 @@ export default function AtelierGlobalLoader({
     onCompleteRef.current = onComplete
   }, [onComplete])
 
-  const statusText = subtitle || title || DEFAULT_LABELS[mode] || DEFAULT_LABELS.page_switch
+  const showLabel = mode !== 'page_switch' || Boolean(title)
+  const statusText = showLabel
+    ? subtitle || title || DEFAULT_LABELS[mode]
+    : null
 
   useEffect(() => {
     if (persistent) return
+    didCompleteRef.current = false
+
+    const finish = () => {
+      if (didCompleteRef.current) return
+      didCompleteRef.current = true
+      document.body.style.overflow = originalOverflow
+      onCompleteRef.current?.()
+    }
 
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
     let completeTimer: ReturnType<typeof setTimeout> | null = null
     if (hasFrame) {
-      completeTimer = setTimeout(() => {
-        document.body.style.overflow = originalOverflow
-        onCompleteRef.current?.()
-      }, durationMs)
+      completeTimer = setTimeout(finish, durationMs)
     }
 
     // Fallback safety timer in case video fails to decode
-    const hardSafetyTimer = setTimeout(() => {
-      document.body.style.overflow = originalOverflow
-      onCompleteRef.current?.()
-    }, durationMs + 1200)
+    const hardSafetyTimer = setTimeout(finish, durationMs + 1200)
 
     return () => {
       if (completeTimer) clearTimeout(completeTimer)
@@ -222,7 +228,11 @@ export default function AtelierGlobalLoader({
       transition={{ duration: 0.18, ease: 'easeOut' }}
       className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#F5F0E8]/20 backdrop-blur-[2px] p-6 select-none"
     >
-      <div className="flex flex-col items-center text-center">
+      <div
+        className={`flex flex-col items-center text-center transition-all duration-200 ease-out ${
+          hasFrame ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+        }`}
+      >
         <motion.div
           animate={{ y: [0, -4, 0], scale: [1, 1.015, 1] }}
           transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
@@ -241,9 +251,7 @@ export default function AtelierGlobalLoader({
           <canvas
             ref={canvasRef}
             aria-label="NP Atelier Loading"
-            className={`relative h-full w-full object-contain pointer-events-none select-none transition-opacity duration-150 drop-shadow-[0_14px_22px_rgba(44,30,12,0.22)] drop-shadow-[0_4px_8px_rgba(44,30,12,0.12)] ${
-              hasFrame ? 'opacity-100' : 'opacity-0'
-            }`}
+            className="relative h-full w-full object-contain pointer-events-none select-none drop-shadow-[0_14px_22px_rgba(44,30,12,0.22)] drop-shadow-[0_4px_8px_rgba(44,30,12,0.12)]"
           />
         </motion.div>
         <motion.div
