@@ -1,7 +1,8 @@
 "use client"
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useDeferredValue, useCallback } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -68,12 +69,64 @@ import {
   AquaticSpecs,
 } from '../../data/products'
 import { fallbackCraftImage } from '../../utils/fallbackImage'
-import AdminLoginForm from '../../components/AdminLoginForm'
 import { BrandTitle, NpMonogramSvg } from '../../components/BrandTypography'
-import AdminGoogleReviewsPanel from '../../components/AdminGoogleReviewsPanel'
 import AtelierSelect from '../../components/AtelierSelect'
 import { buildCustomerUpiWhatsAppUrl } from '../../utils/upiPayment'
 import type { CustomerReview } from '../../lib/serverDb'
+
+const AdminLoginForm = dynamic(() => import('../../components/AdminLoginForm'), {
+  ssr: false,
+})
+const AdminGoogleReviewsPanel = dynamic(
+  () => import('../../components/AdminGoogleReviewsPanel'),
+  { ssr: false }
+)
+
+/** Downscales oversized camera photos (>900KB) client-side before upload so Cloudinary/API stays fast. */
+async function optimizeImageFileIfNeeded(file: File): Promise<File> {
+  if (
+    typeof window === 'undefined' ||
+    file.size <= 900 * 1024 ||
+    file.type === 'image/gif' ||
+    file.type === 'image/svg+xml'
+  ) {
+    return file
+  }
+  try {
+    const objectUrl = URL.createObjectURL(file)
+    try {
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image()
+        el.onload = () => resolve(el)
+        el.onerror = reject
+        el.src = objectUrl
+      })
+      const maxDim = 1600
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1))
+      if (scale >= 1 && file.size <= 1.8 * 1024 * 1024) {
+        return file
+      }
+      const w = Math.max(1, Math.round(img.width * scale))
+      const h = Math.max(1, Math.round(img.height * scale))
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return file
+      ctx.drawImage(img, 0, 0, w, h)
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/webp', 0.88)
+      )
+      if (!blob || blob.size >= file.size) return file
+      const baseName = file.name.replace(/\.[^.]+$/, '') || 'upload'
+      return new File([blob], `${baseName}.webp`, { type: 'image/webp' })
+    } finally {
+      URL.revokeObjectURL(objectUrl)
+    }
+  } catch {
+    return file
+  }
+}
 
 export default function AdminPage() {
   const {
@@ -481,59 +534,66 @@ export default function AdminPage() {
     label: '15% Off Spring Festival',
   })
 
-  // Dynamic Categories from seed list + all user-created products
-  const allCraftCategories = useMemo(() => {
-    const fromProducts = products
-      .filter((p: Product) => p.department === 'crafts' || (!p.department && !aquariumCategories.includes(p.category)))
-      .map((p: Product) => p.category)
-      .filter(Boolean)
-    return Array.from(new Set([...craftCategories, ...fromProducts]))
-  }, [products])
+  const deferredProductSearch = useDeferredValue(productSearch)
 
-  const allAquariumCategories = useMemo(() => {
-    const fromProducts = products
-      .filter((p: Product) => p.department === 'aquarium' || aquariumCategories.includes(p.category))
-      .map((p: Product) => p.category)
-      .filter(Boolean)
-    return Array.from(new Set([...aquariumCategories, ...fromProducts]))
-  }, [products])
+  // Single-pass category index & O(1) lookup structures
+  const { allCraftCategories, allAquariumCategories, aquariumCategorySet, categoryCounts } =
+    useMemo(() => {
+      const counts: Record<string, number> = {}
+      const craftCats: string[] = [...craftCategories]
+      const aquaCats: string[] = [...aquariumCategories]
+      const craftSet = new Set<string>(craftCategories)
+      const aquaSet = new Set<string>(aquariumCategories)
+
+      for (const p of products as Product[]) {
+        const cat = p.category
+        if (!cat) continue
+        counts[cat] = (counts[cat] || 0) + 1
+        const isAqua = p.department === 'aquarium' || aquaSet.has(cat)
+        if (isAqua) {
+          if (!aquaSet.has(cat)) {
+            aquaSet.add(cat)
+            aquaCats.push(cat)
+          }
+        } else if (!craftSet.has(cat)) {
+          craftSet.add(cat)
+          craftCats.push(cat)
+        }
+      }
+
+      return {
+        allCraftCategories: craftCats,
+        allAquariumCategories: aquaCats,
+        aquariumCategorySet: aquaSet,
+        categoryCounts: counts,
+      }
+    }, [products])
 
   const activeDepartmentCategories = useMemo(() => {
     return productForm.department === 'aquarium' ? allAquariumCategories : allCraftCategories
   }, [productForm.department, allAquariumCategories, allCraftCategories])
 
-  // Filtered Products for Admin Table
+  // Filtered Products for Admin Table (deferred search keeps typing lag-free)
   const filteredProducts = useMemo(() => {
-    const query = productSearch.trim().toLowerCase()
+    const query = deferredProductSearch.trim().toLowerCase()
     return products.filter((p: Product) => {
-      // Department match (strictly scoped to active adminWorld)
-      const effectiveDept = adminWorld
+      const isAqua = p.department === 'aquarium' || (!p.department && aquariumCategorySet.has(p.category)) || aquariumCategorySet.has(p.category)
+      if (adminWorld === 'crafts' && isAqua) return false
+      if (adminWorld === 'aquarium' && !isAqua) return false
 
-      let matchDept = true
-      if (effectiveDept === 'crafts') {
-        matchDept = p.department === 'crafts' || (!p.department && !allAquariumCategories.includes(p.category))
-      } else if (effectiveDept === 'aquarium') {
-        matchDept = p.department === 'aquarium' || allAquariumCategories.includes(p.category)
-      }
+      if (productCategory !== 'All' && p.category !== productCategory) return false
 
-      // Category match
-      const matchCat = productCategory === 'All' || p.category === productCategory
-
-      // Search match
-      const matchQuery =
-        !query ||
-        [p.title, p.category, p.description, ...(p.badges || [])].some((field) =>
-          field?.toLowerCase().includes(query)
-        )
-
-      return matchDept && matchCat && matchQuery
+      if (!query) return true
+      return [p.title, p.category, p.description, ...(p.badges || [])].some((field) =>
+        field?.toLowerCase().includes(query)
+      )
     })
-  }, [products, adminWorld, productCategory, productSearch, allAquariumCategories])
+  }, [products, adminWorld, productCategory, deferredProductSearch, aquariumCategorySet])
 
   // Analytics Metrics (Separate Accounting for Crafts & Aquatics)
   const metrics = useMemo(() => {
     const isAquaticItem = (item: any) =>
-      item?.department === 'aquarium' || aquariumCategories.includes(item?.category) || allAquariumCategories.includes(item?.category)
+      item?.department === 'aquarium' || aquariumCategorySet.has(item?.category)
 
     let craftSales = 0
     let aquaticSales = 0
@@ -761,7 +821,8 @@ export default function AdminPage() {
 
   const MAX_PRODUCT_IMAGES = 5
 
-  const uploadSingleFileToCloudinary = async (file: File): Promise<string> => {
+  const uploadSingleFileToCloudinary = useCallback(async (rawFile: File): Promise<string> => {
+    const file = await optimizeImageFileIfNeeded(rawFile)
     let data: any = null
     // 1. Try standard multipart FormData upload
     try {
@@ -801,7 +862,7 @@ export default function AdminPage() {
       return String(data.url)
     }
     throw new Error(data?.error || 'Upload failed. Please check file format.')
-  }
+  }, [])
 
   const uploadProductImageFiles = async (fileList: FileList | File[]) => {
     const incomingFiles = Array.from(fileList).filter((f) => f.type.startsWith('image/'))
@@ -839,32 +900,34 @@ export default function AdminPage() {
 
     let uploadedCount = 0
     try {
-      for (const file of filesToUpload) {
-        try {
-          const uploadedUrl = await uploadSingleFileToCloudinary(file)
-          uploadedCount += 1
-          setProductForm((prev) => {
-            if (prev.images.length >= MAX_PRODUCT_IMAGES) return prev
-            const nextImages = Array.from(new Set([...prev.images, uploadedUrl])).slice(
-              0,
-              MAX_PRODUCT_IMAGES
-            )
-            return {
-              ...prev,
-              image: nextImages[0] || '',
-              images: nextImages,
-            }
-          })
-        } catch (err: any) {
-          showToast({
-            title: 'Upload Failed',
-            message: err?.message || `Could not upload ${file.name}.`,
-            type: 'error',
-          })
-        } finally {
-          setUploadingSlotsCount((c) => Math.max(0, c - 1))
-        }
-      }
+      await Promise.allSettled(
+        filesToUpload.map(async (file) => {
+          try {
+            const uploadedUrl = await uploadSingleFileToCloudinary(file)
+            uploadedCount += 1
+            setProductForm((prev) => {
+              if (prev.images.length >= MAX_PRODUCT_IMAGES) return prev
+              const nextImages = Array.from(new Set([...prev.images, uploadedUrl])).slice(
+                0,
+                MAX_PRODUCT_IMAGES
+              )
+              return {
+                ...prev,
+                image: nextImages[0] || '',
+                images: nextImages,
+              }
+            })
+          } catch (err: any) {
+            showToast({
+              title: 'Upload Failed',
+              message: err?.message || `Could not upload ${file.name}.`,
+              type: 'error',
+            })
+          } finally {
+            setUploadingSlotsCount((c) => Math.max(0, c - 1))
+          }
+        })
+      )
 
       if (uploadedCount > 0) {
         showToast({
@@ -1051,7 +1114,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[#F5F0E8] text-[#141210]">
       {/* Top Admin Header with Dynamic Branding */}
-      <header className="sticky top-0 z-30 border-b border-[rgba(122,91,50,0.2)] bg-[#FCF9F4]/95 shadow-xs backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[rgba(122,91,50,0.2)] bg-[#FCF9F4]/98 shadow-xs">
         <div className="section-shell flex h-16 sm:h-20 items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
             <Link
@@ -1337,7 +1400,7 @@ export default function AdminPage() {
                   </div>
                   <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1 sidebar-scroller">
                     {allCraftCategories.map((cat) => {
-                      const count = products.filter((p: Product) => p.category === cat).length
+                      const count = categoryCounts[cat] || 0
                       const pct = metrics.craftCount > 0 ? Math.round((count / metrics.craftCount) * 100) : 0
                       return (
                         <div key={cat}>
@@ -1469,7 +1532,7 @@ export default function AdminPage() {
                   </div>
                   <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1 sidebar-scroller">
                     {allAquariumCategories.map((cat) => {
-                      const count = products.filter((p: Product) => p.category === cat).length
+                      const count = categoryCounts[cat] || 0
                       const pct = metrics.aquaticCount > 0 ? Math.round((count / metrics.aquaticCount) * 100) : 0
                       return (
                         <div key={cat}>
@@ -1698,7 +1761,7 @@ export default function AdminPage() {
                 ? allAquariumCategories
                 : Array.from(new Set([...allCraftCategories, ...allAquariumCategories]))
               ).map((cat) => {
-                const count = products.filter((p: Product) => p.category === cat).length
+                const count = categoryCounts[cat] || 0
                 const isActive = productCategory === cat
                 return (
                   <button
@@ -1837,6 +1900,8 @@ export default function AdminPage() {
                             <img
                               src={p.image}
                               alt={p.title}
+                              loading="lazy"
+                              decoding="async"
                               onError={(e) => {
                                 e.currentTarget.src = fallbackCraftImage
                               }}
@@ -1942,6 +2007,8 @@ export default function AdminPage() {
                                   <img
                                     src={p.image}
                                     alt={p.title}
+                                    loading="lazy"
+                                    decoding="async"
                                     onError={(e) => {
                                       e.currentTarget.src = fallbackCraftImage
                                     }}
@@ -4093,7 +4160,7 @@ export default function AdminPage() {
       {/* ADD / EDIT PRODUCT MODAL (COMPLETE WITH FISH & AQUARIUM & CRAFTS SUPPORT) */}
       {/* ========================================================================= */}
       {isProductModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141210]/45 p-2.5 sm:p-4 backdrop-blur-md overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141210]/55 p-2.5 sm:p-4 overflow-hidden">
           <div className="relative my-auto w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden rounded-2xl sm:rounded-[2.2rem] bg-[#FCF9F4] border border-[rgba(122,91,50,0.24)] shadow-[0_25px_60px_rgba(20,18,16,0.22)]">
             <button
               type="button"
@@ -4763,7 +4830,7 @@ export default function AdminPage() {
       {/* ORDER DETAILS MODAL */}
       {/* ========================================================================= */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141210]/45 p-2.5 sm:p-4 backdrop-blur-md overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141210]/55 p-2.5 sm:p-4 overflow-hidden">
           <div className="relative my-auto w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden rounded-2xl sm:rounded-[2.2rem] bg-[#FCF9F4] border border-[rgba(122,91,50,0.24)] shadow-[0_25px_60px_rgba(20,18,16,0.22)]">
             <button
               type="button"
