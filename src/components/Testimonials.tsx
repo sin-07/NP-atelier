@@ -263,33 +263,33 @@ export default function Testimonials() {
           </p>
         </div>
 
-        {/* Sculptural Dark Espresso Google Profile Summary Bar */}
-        <div className="gsap-testimonial-item rounded-3xl bg-[#161310] text-[#F5F0E8] p-6 sm:p-8 shadow-[0_20px_48px_rgba(20,18,16,0.16)] border border-[#D4AF78]/20">
+        {/* Sunlit Champagne Google Profile Summary Bar */}
+        <div className="gsap-testimonial-item rounded-3xl bg-gradient-to-r from-[#FCF9F4] via-[#F7EFE1] to-[#EFE4D0] text-[#141210] p-6 sm:p-8 shadow-[0_14px_34px_rgba(72,54,30,0.08)] border border-[#B68D52]/28">
           <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
             <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-5">
               <div className="flex items-center gap-3.5 shrink-0">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#FCF9F4] shadow-sm">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#8C6D46]/25 bg-white shadow-xs">
                   <GoogleMark className="h-6 w-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-tagline text-3xl font-bold text-[#F5F0E8]">
+                    <span className="font-tagline text-3xl font-bold text-[#141210]">
                       {config.rating.toFixed(1)}
                     </span>
-                    <div className="flex items-center gap-0.5 text-[#D4AF78]">
+                    <div className="flex items-center gap-0.5 text-[#D97706]">
                       {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-[#D4AF78] text-[#D4AF78]" />
+                        <Star key={i} className="h-4 w-4 fill-[#F59E0B] text-[#D97706]" />
                       ))}
                     </div>
                   </div>
-                  <p className="mt-0.5 text-xs font-medium text-[#D4AF78]/90 whitespace-nowrap">
-                    Based on <span className="font-bold text-[#F5F0E8]">{config.totalReviews} Google Reviews</span>
+                  <p className="mt-0.5 text-xs font-semibold text-[#5C4D3C] whitespace-nowrap">
+                    Based on <span className="font-bold text-[#141210]">{config.totalReviews} Google Reviews</span>
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 md:border-l md:border-[#D4AF78]/25 md:pl-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-950/60 px-3 py-1 text-[11px] font-bold text-emerald-300 whitespace-nowrap">
+              <div className="flex flex-wrap items-center gap-2 md:border-l md:border-[#8C6D46]/20 md:pl-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800 whitespace-nowrap">
                   {autoSyncActive ? (
                     <>
                       <RefreshCw className="h-3 w-3" />
@@ -302,14 +302,14 @@ export default function Testimonials() {
                     </>
                   )}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#D4AF78]/25 bg-white/5 px-3 py-1 text-[11px] font-semibold text-[#E8DFD1] whitespace-nowrap">
-                  <MapPin className="h-3 w-3 text-[#D4AF78]" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#8C6D46]/25 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#5C4D3C] whitespace-nowrap">
+                  <MapPin className="h-3 w-3 text-[#8C6838]" />
                   <span>Bhootnath Rd, Patna</span>
                 </span>
                 {config.highlightTopics?.map((topic) => (
                   <span
                     key={topic.label}
-                    className="rounded-full border border-[#D4AF78]/25 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-[#D4AF78] whitespace-nowrap"
+                    className="rounded-full border border-[#8C6D46]/20 bg-[#FCF9F4] px-2.5 py-1 text-[11px] font-bold text-[#6D522D] whitespace-nowrap"
                   >
                     {topic.label} ({topic.count})
                   </span>
@@ -322,11 +322,11 @@ export default function Testimonials() {
                 href={config.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#D4AF78]/35 bg-[#231F1B] px-5 py-2.5 text-xs font-bold text-[#F5F0E8] transition hover:border-[#D4AF78] hover:bg-[#2E2924]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#8C6D46]/35 bg-white px-5 py-2.5 text-xs font-bold text-[#141210] shadow-xs transition hover:border-[#8C6838] hover:bg-[#FAF6EE]"
               >
                 <GoogleMark className="h-3.5 w-3.5" />
                 <span>View All {config.totalReviews} on Google</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[#D4AF78]" />
+                <ExternalLink className="h-3.5 w-3.5 text-[#7A5B32]" />
               </a>
               <button
                 type="button"

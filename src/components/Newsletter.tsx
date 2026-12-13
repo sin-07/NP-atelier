@@ -54,17 +54,17 @@ export default function Newsletter() {
 
   return (
     <section id="newsletter" ref={containerRef} className="section-shell py-14 sm:py-20">
-      <div className="gsap-newsletter-card relative overflow-hidden rounded-[2rem] bg-[#161310] text-[#F5F0E8] p-8 sm:p-12 lg:p-14 shadow-[0_22px_50px_rgba(20,18,16,0.18)] border border-[#D4AF78]/20">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#D4AF78]/10 blur-3xl" />
+      <div className="gsap-newsletter-card relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#FBF7EE] via-[#F4ECDC] to-[#EBE0CC] text-[#141210] p-8 sm:p-12 lg:p-14 shadow-[0_18px_44px_rgba(72,54,30,0.09)] border border-[#B68D52]/28">
+        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#D4AF78]/18 blur-3xl" />
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF78]/35 bg-[#231F1B] px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#D4AF78]">
-              <Sparkles className="h-3.5 w-3.5 text-[#D4AF78]" /> Artisan Circle
+            <span className="section-eyebrow">
+              <Sparkles className="h-3.5 w-3.5 text-[#8C6838]" /> Artisan Circle
             </span>
-            <h2 className="heading-1 mt-3.5 text-[#F5F0E8]">
-              Join the Soft <span className="italic font-normal text-[#E5C18A]">Handmade Circle</span>
+            <h2 className="heading-1 mt-3.5 text-[#141210]">
+              Join the Soft <span className="italic font-normal text-gold-gradient">Handmade Circle</span>
             </h2>
-            <p className="body-lead mt-4 max-w-xl text-[#D8CFC2]">
+            <p className="body-lead mt-4 max-w-xl text-[#524436]">
               Get notified of limited batch drops and seasonal handmade releases directly from our studio.
             </p>
             <div className="mt-5 flex items-center gap-3">
@@ -78,9 +78,9 @@ export default function Newsletter() {
                 height={48}
                 loading="lazy"
                 decoding="async"
-                className="h-12 w-12 rounded-full object-cover border border-[#D4AF78]/40 shadow-sm"
+                className="h-12 w-12 rounded-full object-cover border border-[#B68D52]/35 shadow-sm"
               />
-              <p className="text-xs font-semibold text-[#D4AF78]">
+              <p className="text-xs font-semibold text-[#7A5B32]">
                 Handcrafted boutique packaging • Dispatched across India
               </p>
             </div>
@@ -88,19 +88,19 @@ export default function Newsletter() {
 
           <div>
             {isSubscribed ? (
-              <div className="rounded-2xl border border-[#D4AF78]/25 bg-[#231F1B] p-6 text-center">
-                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#D4AF78]/15 text-[#D4AF78]">
-                  <CheckCircle2 className="h-6 w-6 text-[#D4AF78]" />
+              <div className="rounded-2xl border border-[#8C6D46]/25 bg-[#FCF9F4] p-6 shadow-xs text-center">
+                <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#EFE8DC] text-[#7A5B32]">
+                  <CheckCircle2 className="h-6 w-6 text-[#8C6838]" />
                 </div>
-                <h3 className="mt-3 font-tagline text-2xl font-bold text-[#F5F0E8]">You&apos;re on the list!</h3>
-                <p className="mt-1 text-xs text-[#D8CFC2]">
+                <h3 className="mt-3 font-tagline text-2xl font-bold text-[#141210]">You&apos;re on the list!</h3>
+                <p className="mt-1 text-xs text-[#5C4D3C]">
                   Thank you for joining. You will receive updates on our latest studio drops.
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubscribe} className="flex flex-col gap-3 sm:flex-row">
-                <div className="relative flex-1">
-                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D4AF78]" />
+              <form onSubmit={handleSubscribe} className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex-1 flex items-center gap-3 h-12 rounded-full border border-[#8C6D46]/30 bg-[#FCF9F4] px-4 shadow-xs focus-within:border-[#B68D52] focus-within:ring-2 focus-within:ring-[#D4AF78]/30 transition">
+                  <Mail className="h-4 w-4 shrink-0 text-[#8C6838]" />
                   <input
                     type="email"
                     required
@@ -108,13 +108,13 @@ export default function Newsletter() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address"
-                    className="h-13 w-full rounded-full border border-[#D4AF78]/35 bg-[#231F1B] pl-11 pr-5 text-sm text-[#F5F0E8] outline-none transition placeholder:text-[#A99C8A] focus:border-[#D4AF78] font-medium"
+                    className="w-full h-full bg-transparent text-sm text-[#141210] outline-none placeholder:text-[#75624C] font-medium"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-gold h-13 px-8 text-sm font-bold shrink-0 shadow-sm cursor-pointer disabled:opacity-70"
+                  className="btn-primary h-12 px-8 text-sm font-bold shrink-0 shadow-sm cursor-pointer disabled:opacity-70"
                 >
                   {isSubmitting ? (
                     <>
@@ -131,7 +131,7 @@ export default function Newsletter() {
               </form>
             )}
             {!isSubscribed && (
-              <p className="mt-2.5 text-center text-[11px] text-[#A99C8A] sm:text-left">
+              <p className="mt-2.5 text-center text-[11px] text-[#5C4D3C] sm:text-left">
                 We respect your privacy. Zero spam, unsubscribe anytime.
               </p>
             )}
