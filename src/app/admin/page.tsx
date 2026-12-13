@@ -20,6 +20,8 @@ import {
   IndianRupee,
   Layers,
   LayoutDashboard,
+  LayoutGrid,
+  List,
   Loader2,
   LogOut,
   Mail,
@@ -366,6 +368,7 @@ export default function AdminPage() {
   const [productSearch, setProductSearch] = useState('')
   const [productDepartment, setProductDepartment] = useState('All') // 'All' | 'crafts' | 'aquarium'
   const [productCategory, setProductCategory] = useState('All')
+  const [catalogViewMode, setCatalogViewMode] = useState<'table' | 'grid'>('table')
 
   // Product Modal State
   const [isProductModalOpen, setIsProductModalOpen] = useState(false)
@@ -1196,8 +1199,8 @@ export default function AdminPage() {
 
       {/* Main Admin Content */}
       <div className="section-shell py-6 sm:py-8">
-        {/* Navigation Tabs - Smooth Horizontal Rail */}
-        <div className="mb-6 sm:mb-8 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth pb-2 pt-1 -mx-2 px-2 sm:mx-0 sm:px-0 border-b border-[rgba(122,91,50,0.2)]">
+        {/* Navigation Tabs - Sleek Editorial Underline Rail */}
+        <div className="mb-7 sm:mb-9 flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar scroll-smooth -mx-2 px-2 sm:mx-0 sm:px-0 border-b border-[rgba(122,91,50,0.2)]">
           {[
             { id: 'overview', label: 'Executive Analytics', icon: LayoutDashboard },
             {
@@ -1235,23 +1238,31 @@ export default function AdminPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-xs font-bold transition-colors duration-200 shrink-0 cursor-pointer ${
+                className={`relative py-3.5 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                   isActive
                     ? 'text-[#141210]'
-                    : 'border border-[rgba(122,91,50,0.22)] bg-[#FCF9F4] text-[#5C4D3C] hover:bg-[#EFE8DC] hover:text-[#141210]'
+                    : 'text-[#5C4D3C] hover:text-[#141210]'
                 }`}
               >
+                <tab.icon
+                  className={`h-3.5 w-3.5 ${
+                    isActive
+                      ? adminWorld === 'aquarium'
+                        ? 'text-cyan-700'
+                        : 'text-[#7A5B32]'
+                      : 'text-[#7A5B32]/70'
+                  }`}
+                />
+                <span>{tab.label}</span>
                 {isActive && (
                   <motion.div
                     layoutId="adminNavRailActivePill"
-                    className="absolute inset-0 rounded-full bg-[#D4AF78] border border-[#B68D52] shadow-xs"
+                    className={`absolute bottom-0 left-0 right-0 h-[2px] ${
+                      adminWorld === 'aquarium' ? 'bg-cyan-700' : 'bg-[#7A5B32]'
+                    }`}
                     transition={{ type: 'spring', stiffness: 450, damping: 35 }}
                   />
                 )}
-                <span className="relative z-10 flex items-center gap-2">
-                  <tab.icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
-                </span>
               </button>
             )
           })}
@@ -1551,37 +1562,38 @@ export default function AdminPage() {
         {/* ========================================================================= */}
         {activeTab === 'products' && (
           <div className="space-y-6">
-            {/* Dedicated Department Banner */}
-            <div
-              className={`glass-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border ${
-                adminWorld === 'aquarium'
-                  ? 'border-cyan-600/30 bg-gradient-to-r from-cyan-50/70 via-[#FCF9F4] to-teal-50/60'
-                  : 'border-[rgba(122,91,50,0.25)] bg-gradient-to-r from-[#FAF6EF] via-[#FCF9F4] to-[#F4ECE0]'
-              }`}
-            >
-              <div className="flex items-center gap-3">
+            {/* Editorial Studio Masthead Header (Unboxed) */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[rgba(122,91,50,0.2)]">
+              <div className="space-y-1.5">
                 <div
-                  className={`grid h-11 w-11 place-items-center rounded-2xl shrink-0 ${
-                    adminWorld === 'aquarium'
-                      ? 'bg-cyan-100 text-cyan-800 border border-cyan-600/25'
-                      : 'bg-[#EFE8DC] text-[#7A5B32] border border-[rgba(122,91,50,0.25)]'
+                  className={`inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] ${
+                    adminWorld === 'aquarium' ? 'text-cyan-800' : 'text-[#7A5B32]'
                   }`}
                 >
-                  {adminWorld === 'aquarium' ? <Fish className="h-5 w-5" /> : <Palette className="h-5 w-5" />}
-                </div>
-                <div>
-                  <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
+                  {adminWorld === 'aquarium' ? <Fish className="h-3.5 w-3.5" /> : <Palette className="h-3.5 w-3.5" />}
+                  <span>
                     {adminWorld === 'aquarium'
-                      ? 'Acquario Tropicale — Fish & Aquatics Catalog'
-                      : 'NP Atelier — Handmade Crafts Catalog'}
+                      ? 'Living Waters Catalog Workspace'
+                      : 'Handmade Atelier Catalog Workspace'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <h3 className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">
+                    {adminWorld === 'aquarium'
+                      ? 'Acquario Tropicale — Fish & Aquatics'
+                      : 'NP Atelier — Handmade Crafts'}
                   </h3>
-                  <p className="text-xs text-[#5C4D3C]">
-                    {adminWorld === 'aquarium'
-                      ? `Manage live exotic fish, aquascaping plants, and rimless tanks (${metrics.aquaticCount} items)`
-                      : `Manage handmade jewelry, botanical resin art, candles, and decor (${metrics.craftCount} items)`}
-                  </p>
+                  <span className="text-xs font-bold text-[#5C4D3C]">
+                    ({adminWorld === 'aquarium' ? metrics.aquaticCount : metrics.craftCount} items)
+                  </span>
                 </div>
+                <p className="text-xs text-[#5C4D3C]">
+                  {adminWorld === 'aquarium'
+                    ? 'Manage live exotic fish, aquascaping plants, and rimless tanks.'
+                    : 'Manage handmade jewelry, botanical resin art, candles, and decor.'}
+                </p>
               </div>
+
               <button
                 type="button"
                 onClick={() =>
@@ -1590,7 +1602,7 @@ export default function AdminPage() {
                     productCategory !== 'All' ? productCategory : undefined
                   )
                 }
-                className="btn-primary text-xs py-2.5 px-5 whitespace-nowrap flex items-center justify-center gap-1.5 shrink-0"
+                className="btn-primary text-xs py-3 px-6 whitespace-nowrap inline-flex items-center justify-center gap-2 shrink-0 shadow-sm cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>
@@ -1599,10 +1611,10 @@ export default function AdminPage() {
               </button>
             </div>
 
-            {/* Filter Toolbar */}
-            <div className="glass-card flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="relative flex-1 lg:max-w-md">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A5B32]" />
+            {/* Unified Hairline Command & View Bar */}
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-[rgba(122,91,50,0.18)] pb-4">
+              <div className="relative flex-1 lg:max-w-lg">
+                <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A5B32]" />
                 <input
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
@@ -1611,20 +1623,31 @@ export default function AdminPage() {
                       ? 'Search fish, plants, tanks, or water specs...'
                       : 'Search crafts by title, material, or category...'
                   }
-                  className="h-10 w-full rounded-xl border border-[rgba(122,91,50,0.24)] bg-[#F5F0E8] pl-10 pr-4 text-xs font-semibold text-[#141210] placeholder-[#5C4D3C]/60 outline-none focus:border-[#8C6834] shadow-sm"
+                  className="h-11 w-full rounded-none border-0 border-b border-[rgba(122,91,50,0.28)] bg-transparent pl-7 pr-8 text-xs sm:text-sm font-semibold text-[#141210] placeholder-[#5C4D3C]/55 outline-none focus:border-[#141210] transition"
                 />
+                {productSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setProductSearch('')}
+                    aria-label="Clear search"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 text-[#5C4D3C] hover:text-[#141210] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3">
-                {/* Category Filter (Strictly scoped to active section) */}
+              <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4">
                 <AtelierSelect
                   value={productCategory}
                   onChange={(val) => setProductCategory(val)}
                   size="sm"
+                  variant="underline"
+                  theme={adminWorld === 'aquarium' ? 'cyan' : 'craft'}
                   searchable={(adminWorld === 'aquarium' ? allAquariumCategories : allCraftCategories).length > 6}
                   searchPlaceholder="Search category..."
                   ariaLabel="Filter products by category"
-                  className="w-full sm:w-auto min-w-[180px]"
+                  className="w-full sm:w-auto min-w-[200px]"
                   options={[
                     {
                       value: 'All',
@@ -1636,21 +1659,51 @@ export default function AdminPage() {
                     })),
                   ]}
                 />
+
+                {/* View Switcher: Table Ledger vs Visual Grid */}
+                <div className="hidden md:flex items-center gap-1 border-b border-[rgba(122,91,50,0.28)] pb-1">
+                  <button
+                    type="button"
+                    onClick={() => setCatalogViewMode('table')}
+                    title="Editorial Ledger View"
+                    className={`grid h-8 w-8 place-items-center rounded-full transition cursor-pointer ${
+                      catalogViewMode === 'table'
+                        ? 'bg-[#D4AF78] text-[#141210] font-bold'
+                        : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#EFE8DC]'
+                    }`}
+                  >
+                    <List className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCatalogViewMode('grid')}
+                    title="Gallery Grid View"
+                    className={`grid h-8 w-8 place-items-center rounded-full transition cursor-pointer ${
+                      catalogViewMode === 'grid'
+                        ? 'bg-[#D4AF78] text-[#141210] font-bold'
+                        : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#EFE8DC]'
+                    }`}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Category-Wise Quick Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs -mx-2 px-2 sm:mx-0 sm:px-0">
-              <span className="text-[10px] font-extrabold text-[#7A5B32] uppercase tracking-wider shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6EF] border border-[rgba(122,91,50,0.22)]">
-                <Tag className="h-3 w-3 text-[#7A5B32]" /> Filter:
+            {/* Category Quick Filter Chips */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar text-xs -mx-2 px-2 sm:mx-0 sm:px-0">
+              <span className="text-[10px] font-black text-[#7A5B32] uppercase tracking-[0.16em] shrink-0 flex items-center gap-1 pr-1">
+                <Tag className="h-3 w-3 text-[#7A5B32]" /> Filter
               </span>
               <button
                 type="button"
                 onClick={() => setProductCategory('All')}
-                className={`rounded-full px-3 py-1 font-bold whitespace-nowrap text-xs transition shrink-0 ${
+                className={`rounded-full px-3.5 py-1.5 font-bold whitespace-nowrap text-xs transition shrink-0 cursor-pointer ${
                   productCategory === 'All'
-                    ? 'bg-[#855A10] text-white shadow-xs'
-                    : 'bg-[#FCF9F4] border border-[rgba(122,91,50,0.22)] text-[#5C4D3C] hover:bg-[#EFE8DC] hover:text-[#141210]'
+                    ? adminWorld === 'aquarium'
+                      ? 'bg-cyan-700 text-white shadow-xs'
+                      : 'bg-[#855A10] text-white shadow-xs'
+                    : 'bg-[#EFE8DC]/75 text-[#5C4D3C] hover:bg-[#EFE8DC] hover:text-[#141210]'
                 }`}
               >
                 All ({adminWorld === 'aquarium' ? metrics.aquaticCount : metrics.craftCount})
@@ -1668,16 +1721,18 @@ export default function AdminPage() {
                     key={cat}
                     type="button"
                     onClick={() => setProductCategory(cat)}
-                    className={`rounded-full px-3 py-1 font-bold whitespace-nowrap text-xs transition flex items-center gap-1.5 shrink-0 ${
+                    className={`rounded-full px-3.5 py-1.5 font-bold whitespace-nowrap text-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
                       isActive
-                        ? 'bg-[#855A10] text-white shadow-xs'
-                        : 'bg-[#FCF9F4] border border-[rgba(122,91,50,0.22)] text-[#5C4D3C] hover:bg-[#EFE8DC] hover:text-[#141210]'
+                        ? adminWorld === 'aquarium'
+                          ? 'bg-cyan-700 text-white shadow-xs'
+                          : 'bg-[#855A10] text-white shadow-xs'
+                        : 'bg-[#EFE8DC]/75 text-[#5C4D3C] hover:bg-[#EFE8DC] hover:text-[#141210]'
                     }`}
                   >
                     <span>{cat}</span>
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                        isActive ? 'bg-white/25 text-white' : 'bg-[#EFE8DC] text-[#7A5B32] border border-[rgba(122,91,50,0.2)]'
+                        isActive ? 'bg-white/25 text-white' : 'bg-[#FCF9F4] text-[#7A5B32]'
                       }`}
                     >
                       {count}
@@ -1687,10 +1742,10 @@ export default function AdminPage() {
               })}
             </div>
 
-            {/* Mobile Product Cards View (< md) */}
-            <div className="space-y-3 md:hidden">
+            {/* Mobile Open Hairline List (< md) */}
+            <div className="border-t border-b border-[rgba(122,91,50,0.2)] divide-y divide-[rgba(122,91,50,0.14)] md:hidden">
               {filteredProducts.length === 0 ? (
-                <div className="glass-card p-8 text-center text-xs text-[#5C4D3C]">
+                <div className="py-10 text-center text-xs text-[#5C4D3C]">
                   <Package className="mx-auto h-8 w-8 text-[#7A5B32]/60 mb-2" />
                   <p className="font-bold text-sm text-[#141210]">No matching products found</p>
                   <p className="mt-1 text-[11px]">Try adjusting your search query or department filter.</p>
@@ -1699,10 +1754,7 @@ export default function AdminPage() {
                 filteredProducts.map((p: Product) => {
                   const isAqua = p.department === 'aquarium' || aquariumCategories.includes(p.category)
                   return (
-                    <div
-                      key={p.id}
-                      className="glass-card p-3.5 space-y-2.5 rounded-2xl border border-[rgba(122,91,50,0.22)] bg-[#FCF9F4] shadow-xs"
-                    >
+                    <div key={p.id} className="py-4 space-y-2.5">
                       <div className="flex items-start gap-3">
                         <img
                           src={p.image}
@@ -1710,20 +1762,19 @@ export default function AdminPage() {
                           onError={(e) => {
                             e.currentTarget.src = fallbackCraftImage
                           }}
-                          className="h-16 w-16 rounded-xl object-cover border border-[rgba(122,91,50,0.22)] shrink-0"
+                          className="h-16 w-16 rounded-xl object-cover shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[9px] font-bold shrink-0 ${
-                                isAqua
-                                  ? 'bg-cyan-100 text-cyan-900 border border-cyan-300'
-                                  : 'bg-amber-100 text-amber-900 border border-amber-300'
+                              className={`text-[9px] font-black uppercase tracking-wider shrink-0 ${
+                                isAqua ? 'text-cyan-800' : 'text-[#7A5B32]'
                               }`}
                             >
                               {isAqua ? 'Aquatics' : 'Craft'}
                             </span>
-                            <span className="text-[10px] font-bold text-[#7A5B32] truncate">
+                            <span className="text-[#5C4D3C]/50">•</span>
+                            <span className="text-[10px] font-bold text-[#5C4D3C] truncate">
                               {p.category}
                             </span>
                           </div>
@@ -1731,31 +1782,34 @@ export default function AdminPage() {
                             {p.title}
                           </h4>
                           <div className="flex items-center justify-between mt-1">
-                            <span className="font-extrabold text-sm text-[#7A5B32]">
+                            <span className="font-extrabold text-sm text-[#141210]">
                               {p.price}
                             </span>
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                                (p.stock ?? 20) > 0
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-rose-100 text-rose-800'
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold ${
+                                (p.stock ?? 20) > 0 ? 'text-emerald-700' : 'text-rose-700'
                               }`}
                             >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  (p.stock ?? 20) > 0 ? 'bg-emerald-600' : 'bg-rose-600'
+                                }`}
+                              />
                               {p.stock ?? 25} in stock
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-[rgba(122,91,50,0.15)] text-[11px]">
+                      <div className="flex items-center justify-between pt-1 text-[11px]">
                         <span className="text-[#5C4D3C] font-medium">
                           ★ {p.rating ?? 4.9} ({p.reviews ?? 12})
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                           <button
                             type="button"
                             onClick={() => openEditProductModal(p)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] px-2.5 py-1 font-bold text-[#7A5B32] text-xs hover:bg-[#D4AF78] hover:text-[#141210]"
+                            className="inline-flex items-center gap-1 font-bold text-[#141210] text-xs hover:opacity-70 cursor-pointer"
                           >
                             <Edit className="h-3 w-3" /> Edit
                           </button>
@@ -1766,7 +1820,7 @@ export default function AdminPage() {
                                 deleteProduct(p.id)
                               }
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-600/30 bg-rose-50 px-2.5 py-1 font-bold text-rose-700 text-xs hover:bg-rose-100"
+                            className="inline-flex items-center gap-1 font-bold text-rose-700 text-xs hover:opacity-70 cursor-pointer"
                           >
                             <Trash2 className="h-3 w-3" /> Delete
                           </button>
@@ -1778,118 +1832,222 @@ export default function AdminPage() {
               )}
             </div>
 
-            {/* Desktop Products Table View (>= md) */}
-            <div className="hidden md:block glass-card overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] font-bold uppercase tracking-wider text-[#5C4D3C]">
-                    <tr>
-                      <th className="p-4">Product</th>
-                      <th className="p-4">Department</th>
-                      <th className="p-4">Category &amp; Subcategory</th>
-                      <th className="p-4">Price</th>
-                      <th className="p-4">Stock</th>
-                      <th className="p-4">Rating</th>
-                      <th className="p-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[rgba(122,91,50,0.14)]">
-                    {filteredProducts.map((p: Product) => {
-                      const isAqua = p.department === 'aquarium' || aquariumCategories.includes(p.category)
-                      return (
-                        <tr key={p.id} className="transition hover:bg-[#FAF6EF]">
-                          <td className="p-4">
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={p.image}
-                                alt={p.title}
-                                onError={(e) => {
-                                  e.currentTarget.src = fallbackCraftImage
-                                }}
-                                className="h-12 w-12 rounded-xl object-cover border border-[rgba(122,91,50,0.22)] shrink-0"
-                              />
-                              <div className="min-w-0">
-                                <p className="font-bold text-[#141210] line-clamp-1 max-w-xs">{p.title}</p>
-                                <p className="line-clamp-1 max-w-xs text-[11px] text-[#5C4D3C] mt-0.5">
-                                  {p.description}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="p-4 whitespace-nowrap">
+            {/* Desktop Products View (>= md): Visual Gallery Grid OR Open Hairline Ledger */}
+            {catalogViewMode === 'grid' ? (
+              <div className="hidden md:grid gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredProducts.length === 0 ? (
+                  <div className="col-span-full border-t border-b border-[rgba(122,91,50,0.2)] py-12 text-center text-xs text-[#5C4D3C]">
+                    <Package className="mx-auto h-9 w-9 text-[#7A5B32]/60 mb-2" />
+                    <p className="font-bold text-sm text-[#141210]">No matching products found</p>
+                  </div>
+                ) : (
+                  filteredProducts.map((p: Product) => {
+                    const isAqua = p.department === 'aquarium' || aquariumCategories.includes(p.category)
+                    return (
+                      <article
+                        key={p.id}
+                        className="group flex flex-col justify-between rounded-2xl bg-[#FCF9F4]/90 border border-[#8C6D46]/18 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B68D52] hover:shadow-[0_14px_30px_rgba(72,54,30,0.1)]"
+                      >
+                        <div>
+                          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#EDE4DD]">
+                            <img
+                              src={p.image}
+                              alt={p.title}
+                              onError={(e) => {
+                                e.currentTarget.src = fallbackCraftImage
+                              }}
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
                             <span
-                              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              className={`absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider shadow-xs ${
                                 isAqua
-                                    ? 'bg-cyan-100 text-cyan-900 border border-cyan-300'
-                                    : 'bg-amber-100 text-amber-900 border border-amber-300'
+                                  ? 'bg-white/95 text-cyan-900'
+                                  : 'bg-[#FCF9F4]/95 text-[#7A5B32]'
                               }`}
                             >
                               {isAqua ? 'Aquatics' : 'Craft'}
                             </span>
-                          </td>
-                          <td className="p-4">
-                            <div className="font-semibold text-[#5C4D3C] max-w-[180px] truncate" title={p.category}>
-                              {p.category}
-                            </div>
-                            {p.subCategory && p.subCategory !== p.category && (
-                              <div className="text-[10px] text-[#5C4D3C] flex items-center gap-1 mt-0.5 max-w-[180px] truncate">
-                                <Tag className="h-2.5 w-2.5 text-[#7A5B32] shrink-0" />
-                                <span className="truncate">{p.subCategory}</span>
-                              </div>
-                            )}
-                          </td>
-                          <td className="p-4 whitespace-nowrap text-sm font-extrabold text-[#7A5B32]">{p.price}</td>
-                          <td className="p-4 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${
-                                (p.stock ?? 20) > 0
-                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
-                                  : 'bg-rose-100 text-rose-800 border border-rose-200'
+                              className={`absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[9px] font-bold shadow-xs ${
+                                (p.stock ?? 20) > 0 ? 'text-emerald-700' : 'text-rose-700'
                               }`}
                             >
-                              {(p.stock ?? 25) > 0 ? `${p.stock ?? 25} in stock` : 'Out of stock'}
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  (p.stock ?? 20) > 0 ? 'bg-emerald-600' : 'bg-rose-600'
+                                }`}
+                              />
+                              {(p.stock ?? 25) > 0 ? `${p.stock ?? 25} left` : 'Out'}
                             </span>
-                          </td>
-                          <td className="p-4 whitespace-nowrap font-bold text-[#141210]">
-                            <span className="inline-flex items-center gap-1">
-                              <Star className="h-3.5 w-3.5 fill-[#B68D52] text-[#B68D52]" />
-                              <span>{p.rating ?? 4.9}</span>
-                              <span className="text-[#5C4D3C] font-semibold">
-                                ({p.reviews ?? 1} {(p.reviews ?? 1) === 1 ? 'review' : 'reviews'})
+                          </div>
+
+                          <div className="mt-3 space-y-1">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-[#7A5B32] truncate">
+                              {p.category}
+                            </p>
+                            <h4 className="font-bold text-sm text-[#141210] truncate">{p.title}</h4>
+                            <div className="flex items-center justify-between pt-1">
+                              <span className="font-tagline text-base font-bold text-[#141210]">
+                                {p.price}
                               </span>
-                            </span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <div className="flex items-center justify-end gap-2">
-                              <button
-                                type="button"
-                                onClick={() => openEditProductModal(p)}
-                                title="Edit product"
-                                className="grid h-8 w-8 place-items-center rounded-lg border border-[rgba(122,91,50,0.24)] bg-[#EFE8DC] text-[#7A5B32] transition hover:bg-[#D4AF78] hover:text-[#141210] shadow-sm"
-                              >
-                                <Edit className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (confirm(`Delete "${p.title}"?`)) {
-                                    deleteProduct(p.id)
-                                  }
-                                }}
-                                title="Delete product"
-                                className="grid h-8 w-8 place-items-center rounded-lg border border-rose-600/30 bg-rose-50 text-rose-700 transition hover:bg-rose-100 shadow-sm"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5C4D3C]">
+                                <Star className="h-3 w-3 fill-[#B68D52] text-[#B68D52]" />
+                                {p.rating ?? 4.9} ({p.reviews ?? 1})
+                              </span>
                             </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 pt-2.5 border-t border-[rgba(122,91,50,0.14)] flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditProductModal(p)}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#141210] hover:text-[#7A5B32] transition cursor-pointer"
+                          >
+                            <Edit className="h-3.5 w-3.5" />
+                            <span>Edit Item</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (confirm(`Delete "${p.title}"?`)) {
+                                deleteProduct(p.id)
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-rose-700 hover:text-rose-900 transition cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </article>
+                    )
+                  })
+                )}
+              </div>
+            ) : (
+              <div className="hidden md:block border-t border-b border-[rgba(122,91,50,0.2)]">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-[rgba(122,91,50,0.2)] text-[10px] font-black uppercase tracking-[0.14em] text-[#5C4D3C]">
+                      <tr>
+                        <th className="py-3.5 pr-4">Product</th>
+                        <th className="py-3.5 px-4">Department</th>
+                        <th className="py-3.5 px-4">Category &amp; Subcategory</th>
+                        <th className="py-3.5 px-4">Price</th>
+                        <th className="py-3.5 px-4">Stock</th>
+                        <th className="py-3.5 px-4">Rating</th>
+                        <th className="py-3.5 pl-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[rgba(122,91,50,0.14)]">
+                      {filteredProducts.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-12 text-center text-xs text-[#5C4D3C]">
+                            <Package className="mx-auto h-8 w-8 text-[#7A5B32]/60 mb-2" />
+                            <p className="font-bold text-sm text-[#141210]">No matching products found</p>
                           </td>
                         </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+                      ) : (
+                        filteredProducts.map((p: Product) => {
+                          const isAqua = p.department === 'aquarium' || aquariumCategories.includes(p.category)
+                          return (
+                            <tr key={p.id} className="group transition hover:bg-[#FCF9F4]/70">
+                              <td className="py-3.5 pr-4">
+                                <div className="flex items-center gap-3.5">
+                                  <img
+                                    src={p.image}
+                                    alt={p.title}
+                                    onError={(e) => {
+                                      e.currentTarget.src = fallbackCraftImage
+                                    }}
+                                    className="h-12 w-12 rounded-xl object-cover shrink-0 transition-transform duration-200 group-hover:scale-105"
+                                  />
+                                  <div className="min-w-0">
+                                    <p className="font-bold text-[#141210] line-clamp-1 max-w-xs">{p.title}</p>
+                                    <p className="line-clamp-1 max-w-xs text-[11px] text-[#5C4D3C] mt-0.5">
+                                      {p.description}
+                                    </p>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <span
+                                  className={`text-[10px] font-black uppercase tracking-wider ${
+                                    isAqua ? 'text-cyan-800' : 'text-[#7A5B32]'
+                                  }`}
+                                >
+                                  {isAqua ? 'Aquatics' : 'Craft'}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <div className="font-semibold text-[#141210] max-w-[180px] truncate" title={p.category}>
+                                  {p.category}
+                                </div>
+                                {p.subCategory && p.subCategory !== p.category && (
+                                  <div className="text-[10px] text-[#5C4D3C] flex items-center gap-1 mt-0.5 max-w-[180px] truncate">
+                                    <Tag className="h-2.5 w-2.5 text-[#7A5B32] shrink-0" />
+                                    <span className="truncate">{p.subCategory}</span>
+                                  </div>
+                                )}
+                              </td>
+                              <td className="py-3.5 px-4 whitespace-nowrap text-sm font-extrabold text-[#141210]">{p.price}</td>
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+                                    (p.stock ?? 20) > 0 ? 'text-emerald-700' : 'text-rose-700'
+                                  }`}
+                                >
+                                  <span
+                                    className={`h-1.5 w-1.5 rounded-full ${
+                                      (p.stock ?? 20) > 0 ? 'bg-emerald-600' : 'bg-rose-600'
+                                    }`}
+                                  />
+                                  {(p.stock ?? 25) > 0 ? `${p.stock ?? 25} in stock` : 'Out of stock'}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 whitespace-nowrap font-bold text-[#141210]">
+                                <span className="inline-flex items-center gap-1">
+                                  <Star className="h-3.5 w-3.5 fill-[#B68D52] text-[#B68D52]" />
+                                  <span>{p.rating ?? 4.9}</span>
+                                  <span className="text-[#5C4D3C] font-semibold">
+                                    ({p.reviews ?? 1} {(p.reviews ?? 1) === 1 ? 'review' : 'reviews'})
+                                  </span>
+                                </span>
+                              </td>
+                              <td className="py-3.5 pl-4 text-right">
+                                <div className="flex items-center justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditProductModal(p)}
+                                    title="Edit product"
+                                    className="grid h-8 w-8 place-items-center rounded-full text-[#7A5B32] transition hover:bg-[#EFE8DC] hover:text-[#141210] cursor-pointer"
+                                  >
+                                    <Edit className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (confirm(`Delete "${p.title}"?`)) {
+                                        deleteProduct(p.id)
+                                      }
+                                    }}
+                                    title="Delete product"
+                                    className="grid h-8 w-8 place-items-center rounded-full text-rose-700 transition hover:bg-rose-50 cursor-pointer"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          )
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
