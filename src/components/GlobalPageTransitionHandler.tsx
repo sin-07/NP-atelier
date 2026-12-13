@@ -34,7 +34,7 @@ export default function GlobalPageTransitionHandler() {
       return
     }
 
-    const maxWait = Math.max(60350, (globalLoader.durationMs || 60000) + 350)
+    const maxWait = Math.max(2150, (globalLoader.durationMs || 1800) + 350)
     const safetyTimer = setTimeout(() => {
       if (globalLoader?.onComplete) {
         try {

@@ -118,7 +118,7 @@ export default function AtelierGlobalLoader({
   mode = 'page_switch',
   title,
   subtitle,
-  durationMs = 60000,
+  durationMs = 1800,
   persistent = false,
   onComplete,
 }: AtelierGlobalLoaderProps) {
@@ -190,7 +190,7 @@ export default function AtelierGlobalLoader({
       rafId = requestAnimationFrame(renderFrame)
     }
 
-    video.play().catch(() => {})
+    video.play().catch(() => { })
     rafId = requestAnimationFrame(renderFrame)
 
     return () => {
@@ -223,9 +223,8 @@ export default function AtelierGlobalLoader({
         <canvas
           ref={canvasRef}
           aria-label="NP Atelier Loading"
-          className={`h-44 w-44 sm:h-56 sm:w-56 object-contain pointer-events-none select-none transition-opacity duration-150 ${
-            hasFrame ? 'opacity-100' : 'opacity-0'
-          }`}
+          className={`h-44 w-44 sm:h-56 sm:w-56 object-contain pointer-events-none select-none transition-opacity duration-150 ${hasFrame ? 'opacity-100' : 'opacity-0'
+            }`}
         />
         {statusText && (
           <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#7A5B32]">

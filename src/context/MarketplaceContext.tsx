@@ -338,7 +338,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         mode: options.mode || 'page_switch',
         title: options.title,
         subtitle: options.subtitle,
-        durationMs: options.durationMs || 60000,
+        durationMs: options.durationMs || 1800,
         onComplete: options.onComplete,
       })
     },
@@ -1459,7 +1459,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         mode: 'signout',
         title: 'NP Atelier Patron Sign Out',
         subtitle: 'Securing Session & Sealing Atelier Vault',
-        durationMs: 60000,
+        durationMs: 1800,
         onComplete: () => {
           showToast({
             title: 'Signed Out',
