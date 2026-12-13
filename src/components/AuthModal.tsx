@@ -312,7 +312,7 @@ export default function AuthModal() {
         mode: 'signin',
         title: 'Authorizing Patron Access',
         subtitle: 'Curated Artisan Marketplace & Living Waters',
-        durationMs: 1150,
+        durationMs: 60000,
         onComplete: () => {
           login(loginPayload)
           if (cartItems && cartItems.length > 0) {
