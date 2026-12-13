@@ -41,7 +41,7 @@ export default function PasswordEyeToggle({
       aria-label={visible ? 'Hide password' : 'Show password'}
       aria-pressed={visible}
       title={visible ? 'Hide password' : 'Show password'}
-      className={`group/eye relative grid h-8 w-8 place-items-center rounded-xl transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 ${
+      className={`group/eye grid h-8 w-8 place-items-center rounded-xl transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 z-10 ${
         isAquatic
           ? visible
             ? 'bg-sky-100/90 text-[#0369A1] ring-1 ring-sky-300/70 focus-visible:ring-sky-500'
