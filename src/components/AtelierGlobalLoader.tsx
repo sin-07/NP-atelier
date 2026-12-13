@@ -242,7 +242,9 @@ export default function AtelierGlobalLoader({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className={`fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-transparent p-6 select-none ${
+      className={`fixed inset-0 z-[999999] flex flex-col items-center justify-center p-6 select-none transition-all duration-200 ${
+        hasFrame ? 'bg-[#FAF6EF]/30 backdrop-blur-[4px]' : 'bg-transparent'
+      } ${
         mode === 'page_switch' ? 'pointer-events-none' : ''
       }`}
     >
