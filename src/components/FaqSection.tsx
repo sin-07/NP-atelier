@@ -139,8 +139,8 @@ export default function FaqSection() {
           })}
         </div>
 
-        {/* Still Have Questions Strip (Open-Canvas) */}
-        <div className="gsap-faq-item mx-auto max-w-xl pt-2 text-center">
+        {/* Still Have Questions Pill Banner */}
+        <div className="gsap-faq-item mx-auto max-w-xl rounded-3xl bg-[#FCF9F4]/80 backdrop-blur-sm border border-[#8C6D46]/18 p-6 text-center shadow-[0_10px_28px_rgba(72,54,30,0.06)]">
           <p className="text-sm font-bold text-[#141210]">
             Still have questions about a custom order or living aquatic care?
           </p>

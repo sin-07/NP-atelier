@@ -300,7 +300,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
           </p>
         </div>
 
-        {/* Visual Category Showcase Tiles (Open-Canvas, Unboxed) */}
+        {/* Arch & Curated Category Showcase Tiles */}
         {currentCategoryGroups.length > 0 && (
           <div className="gsap-gallery-section grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
             {currentCategoryGroups.map((cat) => {
@@ -318,7 +318,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                       : 'border-[#6D5738]/20 hover:border-[#8C6D46]/60 hover:-translate-y-0.5'
                   }`}
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#EFE8DC]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[2rem] rounded-b-xl bg-[#EFE8DC] shadow-[0_8px_20px_rgba(72,54,30,0.08)]">
                     <img
                       src={cat.image}
                       alt={cat.title}
@@ -745,19 +745,21 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
           </>
         )}
 
-        {/* LIVE STUDIO VISUAL SHOWCASE STRIP (Open-Canvas, Unboxed) */}
+        {/* LIVE STUDIO VISUAL SHOWCASE STRIP (Alternating Arch & Editorial Tiles) */}
         {craftProducts.length >= 2 && (
           <section id="inspiration" className="gsap-gallery-section border-t border-[#6D5738]/20 pt-10">
             <p className="text-xs font-bold uppercase tracking-widest text-[#5C4D3C] text-center mb-5">
               Live Studio Creation Gallery
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-              {craftProducts.slice(0, 6).map((prod) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
+              {craftProducts.slice(0, 6).map((prod, idx) => (
                 <button
                   key={`mood-${prod.id}`}
                   type="button"
                   onClick={() => handleQuickView(prod)}
-                  className="group relative aspect-square overflow-hidden rounded-xl bg-[#EFE8DC] cursor-pointer text-left"
+                  className={`group relative aspect-square overflow-hidden bg-[#EFE8DC] cursor-pointer text-left shadow-[0_8px_20px_rgba(72,54,30,0.09)] ${
+                    idx % 2 === 0 ? 'rounded-t-full rounded-b-2xl' : 'rounded-2xl'
+                  }`}
                 >
                   <img
                     src={prod.image || fallbackCraftImage}

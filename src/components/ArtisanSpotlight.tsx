@@ -76,14 +76,14 @@ export default function ArtisanSpotlight() {
           </p>
         </div>
 
-        {/* Featured Makers / Creators Portrait Showcase (Open-Canvas) */}
-        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 border-t border-[#8C6D46]/22 pt-10">
+        {/* Featured Makers / Creators Arch Portrait + Overlapping Bio Panel */}
+        <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-2 pt-2">
           {FEATURED_MAKERS.map((maker) => (
             <article
               key={maker.id}
               className="gsap-artisan-item group flex flex-col transition-transform duration-200 ease-out hover:-translate-y-1"
             >
-              <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#EDE4DD] shadow-[0_12px_28px_rgba(72,54,30,0.09)]">
+              <div className="relative aspect-[4/3.7] w-full overflow-hidden rounded-t-[3rem] rounded-b-2xl bg-[#EDE4DD] shadow-[0_14px_32px_rgba(72,54,30,0.11)]">
                 <img
                   src={maker.image}
                   alt={maker.name}
@@ -97,7 +97,7 @@ export default function ArtisanSpotlight() {
                 />
               </div>
 
-              <div className="mt-5 flex flex-1 flex-col justify-between">
+              <div className="relative z-10 -mt-10 mx-3 sm:mx-5 flex flex-1 flex-col justify-between rounded-2xl bg-[#FCF9F4]/95 backdrop-blur-md border border-[#8C6D46]/18 p-5 sm:p-6 shadow-[0_14px_34px_rgba(72,54,30,0.09)]">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-[#EFE8DC] px-3 py-1 text-[11px] font-bold text-[#7A5B32]">

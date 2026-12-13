@@ -519,9 +519,11 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                     <article
                       key={`${item.id}-${cardIdx}`}
                       onClick={() => openQuickView(item)}
-                      className="gsap-hero-card group relative flex flex-col cursor-pointer transition-transform duration-200 ease-out hover:-translate-y-1"
+                      className={`gsap-hero-card group relative flex flex-col cursor-pointer rounded-3xl bg-[#FCF9F4]/90 p-3 shadow-[0_12px_30px_rgba(72,54,30,0.08)] border border-[#8C6D46]/15 transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1.5 hover:border-[#B8925A]/70 hover:shadow-[0_20px_40px_rgba(72,54,30,0.14)] ${
+                        cardIdx === 1 ? 'sm:translate-y-6' : ''
+                      }`}
                     >
-                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#EDE4DD] shadow-[0_12px_28px_rgba(72,54,30,0.10)]">
+                      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.35rem] bg-[#EDE4DD]">
                         <img
                           src={item.image || fallbackCraftImage}
                           alt={item.title}
