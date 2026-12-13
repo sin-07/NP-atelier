@@ -54,8 +54,7 @@ export default function Newsletter() {
 
   return (
     <section id="newsletter" ref={containerRef} className="section-shell py-14 sm:py-20">
-      <div className="gsap-newsletter-card relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#FBF7EE] via-[#F4ECDC] to-[#EBE0CC] text-[#141210] p-8 sm:p-12 lg:p-14 shadow-[0_18px_44px_rgba(72,54,30,0.09)] border border-[#B68D52]/28">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#D4AF78]/18 blur-3xl" />
+      <div className="gsap-newsletter-card relative border-t border-b border-[#8C6D46]/22 py-12 sm:py-16 text-[#141210]">
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             <span className="section-eyebrow">

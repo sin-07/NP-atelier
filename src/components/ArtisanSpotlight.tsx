@@ -97,7 +97,7 @@ export default function ArtisanSpotlight() {
                 />
               </div>
 
-              <div className="relative z-10 -mt-10 mx-3 sm:mx-5 flex flex-1 flex-col justify-between rounded-2xl bg-[#FCF9F4]/95 backdrop-blur-md border border-[#8C6D46]/18 p-5 sm:p-6 shadow-[0_14px_34px_rgba(72,54,30,0.09)]">
+              <div className="mt-5 flex flex-1 flex-col justify-between">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-[#EFE8DC] px-3 py-1 text-[11px] font-bold text-[#7A5B32]">

@@ -1274,71 +1274,63 @@ export default function AdminPage() {
         {activeTab === 'overview' && (
           <div className="space-y-8">
             {adminWorld === 'crafts' ? (
-            <div className="rounded-[2rem] border border-[rgba(122,91,50,0.25)] bg-gradient-to-b from-[#FAF6EF] via-[#FCF9F4] to-[#F7F1E7] p-4 sm:p-6 shadow-xs space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(122,91,50,0.18)] pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#EFE8DC] text-[#7A5B32] border border-[rgba(122,91,50,0.25)] shrink-0">
-                    <Palette className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
-                      NP Atelier — Handmade Crafts
-                    </h3>
-                    <p className="text-xs text-[#5C4D3C]">
-                      Dedicated revenue, orders &amp; inventory accounting for Crafts Studio
-                    </p>
-                  </div>
+            <div className="space-y-8">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[rgba(122,91,50,0.2)] pb-5">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
+                    Handmade Atelier • Executive Analytics
+                  </p>
+                  <h3 className="mt-1 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">
+                    NP Atelier — Handmade Crafts
+                  </h3>
+                  <p className="text-xs text-[#5C4D3C] mt-0.5">
+                    Dedicated revenue, orders &amp; inventory accounting for Crafts Studio
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('products')}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(122,91,50,0.25)] bg-[#FCF9F4] px-4 py-2 text-xs font-bold text-[#7A5B32] hover:bg-[#EFE8DC] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A5B32] hover:text-[#141210] underline underline-offset-4 transition cursor-pointer"
                 >
                   <span>Manage Crafts ({metrics.craftCount}) →</span>
                 </button>
               </div>
 
-              {/* Craft KPI Cards */}
-              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
-                <div className="glass-card p-4 sm:p-5 bg-[#FCF9F4]">
+              {/* Unboxed Horizontal KPI Ledger */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[rgba(122,91,50,0.2)] border-b border-[rgba(122,91,50,0.2)] pb-6">
+                <div className="py-3 sm:py-1 sm:pr-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Crafts Revenue</span>
-                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-amber-100 text-[#7A5B32]">
-                      <IndianRupee className="h-4 w-4" />
-                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#5C4D3C]">Crafts Revenue</span>
+                    <IndianRupee className="h-4 w-4 text-[#7A5B32]" />
                   </div>
-                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">₹{metrics.craftSales.toFixed(0)}</p>
+                  <p className="mt-2 font-tagline text-3xl font-bold text-[#141210]">₹{metrics.craftSales.toFixed(0)}</p>
                   <p className="mt-0.5 text-[11px] font-semibold text-[#7A5B32]">Separate Craft Account</p>
                 </div>
 
-                <div className="glass-card p-4 sm:p-5 bg-[#FCF9F4]">
+                <div className="py-3 sm:py-1 sm:px-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Crafts Orders</span>
-                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-rose-100 text-rose-700">
-                      <PackageCheck className="h-4 w-4" />
-                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#5C4D3C]">Crafts Orders</span>
+                    <PackageCheck className="h-4 w-4 text-rose-700" />
                   </div>
-                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.craftOrdersCount}</p>
+                  <p className="mt-2 font-tagline text-3xl font-bold text-[#141210]">{metrics.craftOrdersCount}</p>
                   <p className="mt-0.5 text-[11px] font-semibold text-[#5C4D3C]">Craft fulfillment</p>
                 </div>
 
-                <div className="glass-card p-4 sm:p-5 bg-[#FCF9F4]">
+                <div className="py-3 sm:py-1 sm:pl-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Crafts Catalog</span>
-                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#EFE8DC] text-[#7A5B32]">
-                      <Palette className="h-4 w-4" />
-                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#5C4D3C]">Crafts Catalog</span>
+                    <Palette className="h-4 w-4 text-[#7A5B32]" />
                   </div>
-                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.craftCount} Crafts</p>
+                  <p className="mt-2 font-tagline text-3xl font-bold text-[#141210]">{metrics.craftCount} Crafts</p>
                   <p className="mt-0.5 text-[11px] font-semibold text-[#5C4D3C]">{allCraftCategories.length} Categories</p>
                 </div>
               </div>
 
-              {/* Craft Categories & Craft Recent Orders */}
-              <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-                <div className="glass-card p-5 bg-[#FCF9F4]">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+              {/* Craft Categories & Craft Recent Orders (Open Two-Column Layout) */}
+              <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+                <div>
+                  <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-2.5 mb-4">
+                    <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Crafts Category Distribution
                     </h4>
                     <span className="text-xs font-bold text-[#7A5B32]">{metrics.craftCount} Items</span>
@@ -1353,7 +1345,7 @@ export default function AdminPage() {
                             <span className="text-[#141210]">{cat}</span>
                             <span className="text-[#7A5B32] font-bold">{count} items ({pct}%)</span>
                           </div>
-                          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] border border-[rgba(122,91,50,0.18)]">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EFE8DC]">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-[#D4AF78] to-[#B68D52]"
                               style={{ width: `${pct}%` }}
@@ -1365,9 +1357,9 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="glass-card p-5 bg-[#FCF9F4]">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+                <div>
+                  <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-2.5 mb-3">
+                    <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Recent Crafts Orders
                     </h4>
                     <button
@@ -1378,9 +1370,9 @@ export default function AdminPage() {
                       View All ({metrics.craftOrdersCount})
                     </button>
                   </div>
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-[rgba(122,91,50,0.14)]">
                     {metrics.craftOrders.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-[rgba(122,91,50,0.28)] bg-[#FAF6EF] p-6 text-center text-xs text-[#5C4D3C]">
+                      <div className="py-8 text-center text-xs text-[#5C4D3C]">
                         <Package className="mx-auto h-6 w-6 text-[#7A5B32]/60 mb-1.5" />
                         <p className="font-semibold text-[#141210]">No craft orders yet</p>
                       </div>
@@ -1389,7 +1381,7 @@ export default function AdminPage() {
                         <div
                           key={order.orderId}
                           onClick={() => setSelectedOrder(order)}
-                          className="flex cursor-pointer items-center justify-between rounded-2xl border border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3 transition hover:bg-[#EFE8DC]"
+                          className="flex cursor-pointer items-center justify-between py-3 transition hover:opacity-75"
                         >
                           <div>
                             <div className="flex items-center gap-2">
@@ -1414,71 +1406,63 @@ export default function AdminPage() {
               </div>
             </div>
             ) : (
-            <div className="rounded-[2rem] border border-cyan-600/30 bg-gradient-to-b from-cyan-50/70 via-[#FCF9F4] to-teal-50/40 p-4 sm:p-6 shadow-xs space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-cyan-600/20 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-100 text-cyan-800 border border-cyan-600/25 shrink-0">
-                    <Fish className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
-                      Acquario Tropicale — Fish &amp; Aquatics
-                    </h3>
-                    <p className="text-xs text-[#5C4D3C]">
-                      Dedicated revenue, orders &amp; live inventory accounting for Aquatics Division
-                    </p>
-                  </div>
+            <div className="space-y-8">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-cyan-700/20 pb-5">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-800">
+                    Living Waters • Executive Analytics
+                  </p>
+                  <h3 className="mt-1 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">
+                    Acquario Tropicale — Fish &amp; Aquatics
+                  </h3>
+                  <p className="text-xs text-[#5C4D3C] mt-0.5">
+                    Dedicated revenue, orders &amp; live inventory accounting for Aquatics Division
+                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('products')}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-cyan-600/30 bg-white px-4 py-2 text-xs font-bold text-cyan-800 hover:bg-cyan-50 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-800 hover:text-[#141210] underline underline-offset-4 transition cursor-pointer"
                 >
                   <span>Manage Fish &amp; Aquatics ({metrics.aquaticCount}) →</span>
                 </button>
               </div>
 
-              {/* Aquatic KPI Cards */}
-              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
-                <div className="glass-card p-4 sm:p-5 bg-white/90 border-cyan-600/20">
+              {/* Unboxed Aquatic KPI Ledger */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-cyan-700/20 border-b border-cyan-700/20 pb-6">
+                <div className="py-3 sm:py-1 sm:pr-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Aquatics Revenue</span>
-                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-800">
-                      <IndianRupee className="h-4 w-4" />
-                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#5C4D3C]">Aquatics Revenue</span>
+                    <IndianRupee className="h-4 w-4 text-emerald-700" />
                   </div>
-                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">₹{metrics.aquaticSales.toFixed(0)}</p>
+                  <p className="mt-2 font-tagline text-3xl font-bold text-[#141210]">₹{metrics.aquaticSales.toFixed(0)}</p>
                   <p className="mt-0.5 text-[11px] font-semibold text-cyan-700">Separate Aquatic Account</p>
                 </div>
 
-                <div className="glass-card p-4 sm:p-5 bg-white/90 border-cyan-600/20">
+                <div className="py-3 sm:py-1 sm:px-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Aquatics Orders</span>
-                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-cyan-100 text-cyan-800">
-                      <PackageCheck className="h-4 w-4" />
-                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#5C4D3C]">Aquatics Orders</span>
+                    <PackageCheck className="h-4 w-4 text-cyan-800" />
                   </div>
-                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.aquaticOrdersCount}</p>
+                  <p className="mt-2 font-tagline text-3xl font-bold text-[#141210]">{metrics.aquaticOrdersCount}</p>
                   <p className="mt-0.5 text-[11px] font-semibold text-cyan-700">Live oxygen dispatch</p>
                 </div>
 
-                <div className="glass-card p-4 sm:p-5 bg-white/90 border-cyan-600/20">
+                <div className="py-3 sm:py-1 sm:pl-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Aquatics Catalog</span>
-                    <div className="grid h-8 w-8 place-items-center rounded-xl bg-teal-100 text-teal-800">
-                      <Fish className="h-4 w-4" />
-                    </div>
+                    <span className="text-[10px] font-black uppercase tracking-[0.16em] text-[#5C4D3C]">Aquatics Catalog</span>
+                    <Fish className="h-4 w-4 text-teal-700" />
                   </div>
-                  <p className="mt-2 font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">{metrics.aquaticCount} Aquatics</p>
+                  <p className="mt-2 font-tagline text-3xl font-bold text-[#141210]">{metrics.aquaticCount} Aquatics</p>
                   <p className="mt-0.5 text-[11px] font-semibold text-teal-700">{allAquariumCategories.length} Categories</p>
                 </div>
               </div>
 
-              {/* Aquatic Categories & Aquatic Recent Orders */}
-              <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-                <div className="glass-card p-5 bg-white/90 border-cyan-600/20">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+              {/* Aquatic Categories & Recent Orders (Open Two-Column) */}
+              <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+                <div>
+                  <div className="flex items-center justify-between border-b border-cyan-700/20 pb-2.5 mb-4">
+                    <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Aquatics Category Distribution
                     </h4>
                     <span className="text-xs font-bold text-cyan-800">{metrics.aquaticCount} Items</span>
@@ -1493,7 +1477,7 @@ export default function AdminPage() {
                             <span className="text-[#141210]">{cat}</span>
                             <span className="text-cyan-800 font-bold">{count} items ({pct}%)</span>
                           </div>
-                          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] border border-cyan-800/20">
+                          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#EFE8DC]">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-600"
                               style={{ width: `${pct}%` }}
@@ -1505,9 +1489,9 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="glass-card p-5 bg-white/90 border-cyan-600/20">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-tagline text-base sm:text-lg font-bold text-[#141210]">
+                <div>
+                  <div className="flex items-center justify-between border-b border-cyan-700/20 pb-2.5 mb-3">
+                    <h4 className="font-tagline text-lg font-bold text-[#141210]">
                       Recent Aquatics Orders
                     </h4>
                     <button
@@ -1518,9 +1502,9 @@ export default function AdminPage() {
                       View All ({metrics.aquaticOrdersCount})
                     </button>
                   </div>
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-cyan-700/15">
                     {metrics.aquaticOrders.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-cyan-600/30 bg-cyan-50/40 p-6 text-center text-xs text-[#5C4D3C]">
+                      <div className="py-8 text-center text-xs text-[#5C4D3C]">
                         <Fish className="mx-auto h-6 w-6 text-cyan-700/60 mb-1.5" />
                         <p className="font-semibold text-[#141210]">No aquatic orders yet</p>
                       </div>
@@ -1529,7 +1513,7 @@ export default function AdminPage() {
                         <div
                           key={order.orderId}
                           onClick={() => setSelectedOrder(order)}
-                          className="flex cursor-pointer items-center justify-between rounded-2xl border border-cyan-600/20 bg-cyan-50/40 p-3 transition hover:bg-cyan-50"
+                          className="flex cursor-pointer items-center justify-between py-3 transition hover:opacity-75"
                         >
                           <div>
                             <div className="flex items-center gap-2">
@@ -1846,7 +1830,7 @@ export default function AdminPage() {
                     return (
                       <article
                         key={p.id}
-                        className="group flex flex-col justify-between rounded-2xl bg-[#FCF9F4]/90 border border-[#8C6D46]/18 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B68D52] hover:shadow-[0_14px_30px_rgba(72,54,30,0.1)]"
+                        className="group flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
                       >
                         <div>
                           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#EDE4DD]">
@@ -2168,8 +2152,8 @@ export default function AdminPage() {
 
             {/* Split Studio: Left = Active Sub-Tab Form, Right = Live Desktop / Mobile Switcher Preview */}
             <div className="grid gap-6 lg:gap-8 grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] items-start">
-              {/* Left Column: Categorized Settings Form Card */}
-              <div className="glass-card p-5 sm:p-7 md:p-8 space-y-6">
+              {/* Left Column: Open-Canvas Settings Form */}
+              <div className="space-y-6">
                 <form onSubmit={handleSaveBranding} className="space-y-6">
                   {/* SUB-TAB 1: CORE STORE IDENTITY & CURRENCY */}
                   {brandingSubTab === 'identity' && (
@@ -3082,14 +3066,12 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Quick Metrics (4 Cards) */}
-            <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
-              <div className="glass-card p-4 sm:p-5">
+            {/* Open Horizontal Delivery Metrics Strip */}
+            <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 border-t border-b border-[rgba(122,91,50,0.2)] py-5">
+              <div className="lg:pr-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">Active Coverage</span>
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#EFE8DC] border border-[rgba(122,91,50,0.25)] text-[#7A5B32]">
-                    <Globe className="h-4 w-4" />
-                  </div>
+                  <Globe className="h-4 w-4 text-[#7A5B32]" />
                 </div>
                 <p className="mt-2 text-xl sm:text-2xl font-extrabold text-[#141210]">
                   {Object.values(deliveryForm.regions || {}).filter((r) => r.enabled).length} / 4 Zones
@@ -3097,12 +3079,10 @@ export default function AdminPage() {
                 <p className="mt-1 text-[11px] text-[#5C4D3C]">Covering all 28 states &amp; 8 UTs</p>
               </div>
 
-              <div className="glass-card p-4 sm:p-5">
+              <div className="lg:px-4 lg:border-l lg:border-[rgba(122,91,50,0.18)]">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">North Zone Rate</span>
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#EFE8DC] border border-[rgba(122,91,50,0.25)] text-[#7A5B32]">
-                    <Compass className="h-4 w-4" />
-                  </div>
+                  <Compass className="h-4 w-4 text-[#7A5B32]" />
                 </div>
                 <p className="mt-2 text-xl sm:text-2xl font-extrabold text-[#7A5B32]">
                   ₹{deliveryForm.regions.north?.fee || 0}
@@ -3112,12 +3092,10 @@ export default function AdminPage() {
                 </p>
               </div>
 
-              <div className="glass-card p-4 sm:p-5">
+              <div className="lg:px-4 lg:border-l lg:border-[rgba(122,91,50,0.18)]">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">South Zone Rate</span>
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#EFE8DC] border border-[rgba(122,91,50,0.25)] text-[#7A5B32]">
-                    <Truck className="h-4 w-4" />
-                  </div>
+                  <Truck className="h-4 w-4 text-[#7A5B32]" />
                 </div>
                 <p className="mt-2 text-xl sm:text-2xl font-extrabold text-[#7A5B32]">
                   ₹{deliveryForm.regions.south?.fee || 0}
@@ -3127,12 +3105,10 @@ export default function AdminPage() {
                 </p>
               </div>
 
-              <div className="glass-card p-4 sm:p-5">
+              <div className="lg:pl-4 lg:border-l lg:border-[rgba(122,91,50,0.18)]">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#5C4D3C]">East &amp; West Rates</span>
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-[#EFE8DC] border border-[rgba(122,91,50,0.25)] text-[#7A5B32]">
-                    <ShieldCheck className="h-4 w-4" />
-                  </div>
+                  <ShieldCheck className="h-4 w-4 text-[#7A5B32]" />
                 </div>
                 <p className="mt-2 text-xl sm:text-2xl font-extrabold text-[#141210]">
                   ₹{deliveryForm.regions.east?.fee || 0} <span className="text-xs text-[#5C4D3C]">/</span> ₹{deliveryForm.regions.west?.fee || 0}
@@ -3141,8 +3117,8 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* 4 REGIONAL CARDS: NORTH, SOUTH, EAST, WEST */}
-            <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2">
+            {/* 4 OPEN REGIONAL SECTIONS: NORTH, SOUTH, EAST, WEST */}
+            <div className="grid gap-8 grid-cols-1 md:grid-cols-2">
               {(['north', 'south', 'east', 'west'] as RegionKey[]).map((regKey) => {
                 const reg = deliveryForm.regions[regKey]
                 if (!reg) return null
@@ -3151,10 +3127,8 @@ export default function AdminPage() {
                 return (
                   <div
                     key={regKey}
-                    className={`rounded-2xl sm:rounded-3xl border transition-all duration-300 p-5 sm:p-6 flex flex-col justify-between shadow-sm ${
-                      isEnabled
-                        ? 'border-[rgba(122,91,50,0.26)] bg-gradient-to-b from-[#FCF9F4] via-[#FAF6EF] to-[#F5EFE4] shadow-[0_10px_30px_rgba(20,18,16,0.06)]'
-                        : 'border-[rgba(122,91,50,0.18)] bg-[#EFE8DC]/75 opacity-85'
+                    className={`border-t border-[rgba(122,91,50,0.22)] pt-5 flex flex-col justify-between transition-opacity duration-300 ${
+                      isEnabled ? 'opacity-100' : 'opacity-65'
                     }`}
                   >
                     <div>
@@ -3277,8 +3251,8 @@ export default function AdminPage() {
               })}
             </div>
 
-            {/* LIVE CUSTOMER CHECKOUT TOTAL CALCULATOR SIMULATOR */}
-            <div className="rounded-2xl sm:rounded-3xl border border-[rgba(122,91,50,0.26)] bg-gradient-to-b from-[#FCF9F4] to-[#FAF6EF] p-5 sm:p-7 shadow-[0_14px_38px_rgba(20,18,16,0.06)] space-y-5">
+            {/* LIVE CUSTOMER CHECKOUT TOTAL CALCULATOR SIMULATOR (Unboxed Hairline) */}
+            <div className="border-t border-b border-[rgba(122,91,50,0.22)] py-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[rgba(122,91,50,0.18)] pb-4">
                 <div>
                   <div className="flex items-center gap-2">
@@ -3398,8 +3372,8 @@ export default function AdminPage() {
           const activeWorldOrders = adminWorld === 'aquarium' ? metrics.aquaticOrders : metrics.craftOrders
           return (
           <div className="space-y-4 sm:space-y-6">
-            <div className="glass-card overflow-hidden">
-              <div className="border-b border-[rgba(122,91,50,0.2)] bg-[#FAF6EF] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="border-t border-b border-[rgba(122,91,50,0.2)]">
+              <div className="border-b border-[rgba(122,91,50,0.18)] py-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
                     {adminWorld === 'aquarium' ? 'Aquatic Orders' : 'Craft Orders'} ({activeWorldOrders.length})
@@ -3707,9 +3681,9 @@ export default function AdminPage() {
         {/* TAB 5: PROMOS & COUPONS */}
         {/* ========================================================================= */}
         {activeTab === 'coupons' && (
-          <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_1.1fr]">
-            {/* Create Coupon Form */}
-            <div className="glass-card p-4 sm:p-6">
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] border-t border-[rgba(122,91,50,0.2)] pt-6">
+            {/* Create Coupon Form (Open-Canvas) */}
+            <div>
               <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">Create Promotional Coupon</h3>
               <p className="mt-1 text-xs text-[#5C4D3C]">
                 New codes will be immediately valid for customers in the storefront checkout.
@@ -3772,16 +3746,16 @@ export default function AdminPage() {
               </form>
             </div>
 
-            {/* Active Coupons List */}
-            <div className="glass-card p-4 sm:p-6">
+            {/* Active Coupons List (Open Hairline) */}
+            <div>
               <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">Active Coupon Codes</h3>
               <p className="mt-1 text-xs text-[#5C4D3C]">Active codes applicable by store shoppers</p>
 
-              <div className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3">
+              <div className="mt-4 sm:mt-5 border-t border-b border-[rgba(122,91,50,0.18)] divide-y divide-[rgba(122,91,50,0.14)]">
                 {Object.values(availableCoupons as Record<string, any>).map((c: any) => (
                   <div
                     key={c.code}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-[rgba(122,91,50,0.22)] bg-[#FAF6EF] p-3 sm:p-3.5 shadow-sm"
+                    className="flex items-center justify-between gap-3 py-3.5"
                   >
                     <div className="min-w-0">
                       <span className="inline-block rounded-lg border border-dashed border-[#B68D52] bg-[#EFE8DC] px-2.5 py-0.5 font-mono text-xs font-bold text-[#7A5B32]">
@@ -3823,8 +3797,8 @@ export default function AdminPage() {
 
           return (
             <div className="space-y-5 sm:space-y-6">
-              {/* Summary & Controls */}
-              <div className="glass-card p-4 sm:p-6">
+              {/* Summary & Controls (Open Hairline) */}
+              <div className="border-b border-[rgba(122,91,50,0.2)] pb-5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/25 bg-[#EFE8DC] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#7A5B32]">
@@ -3877,11 +3851,11 @@ export default function AdminPage() {
 
               {/* Reviews List */}
               {isLoadingCustomerReviews && customerReviews.length === 0 ? (
-                <div className="glass-card p-8 text-center text-xs font-semibold text-[#5C4D3C]">
+                <div className="py-10 text-center text-xs font-semibold text-[#5C4D3C]">
                   Loading customer reviews...
                 </div>
               ) : filteredCustomerReviews.length === 0 ? (
-                <div className="glass-card p-8 sm:p-10 text-center space-y-2">
+                <div className="border-t border-b border-[rgba(122,91,50,0.18)] py-12 text-center space-y-2">
                   <Star className="mx-auto h-8 w-8 text-[#D4AF78]" />
                   <h4 className="font-tagline text-lg font-bold text-[#141210]">
                     No Reviews in This Filter
@@ -3891,7 +3865,7 @@ export default function AdminPage() {
                   </p>
                 </div>
               ) : (
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-8 md:grid-cols-2">
                   {filteredCustomerReviews.map((rev) => {
                     const isUpdating = updatingReviewId === rev.id
                     const dateStr = (() => {
@@ -3909,7 +3883,7 @@ export default function AdminPage() {
                     return (
                       <div
                         key={rev.id}
-                        className="glass-card p-4 sm:p-5 flex flex-col justify-between gap-4"
+                        className="border-l-2 border-[#D4AF78]/70 pl-5 py-1 flex flex-col justify-between gap-4"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
@@ -4069,29 +4043,29 @@ export default function AdminPage() {
                 }
 
           return (
-            <div className="space-y-4">
-              <div className="glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-6">
+              <div className="border-b border-[rgba(122,91,50,0.2)] pb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-tagline text-lg sm:text-xl font-bold text-[#141210]">
+                  <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
                     {founderCard.name}
                   </h3>
-                  <p className="text-xs font-semibold text-[#5C4D3C]">
+                  <p className="text-xs font-semibold text-[#5C4D3C] mt-0.5">
                     {founderCard.specialty} • {founderCard.location}
                   </p>
                 </div>
-                <span className="rounded-full bg-[#EFE8DC] border border-[#8C6D46]/30 px-3 py-1 text-[11px] font-bold text-[#7A5B32]">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#7A5B32]">
                   {founderCard.status}
                 </span>
               </div>
 
               {studioList.length === 0 ? (
-                <div className="glass-card p-8 text-center text-xs text-[#5C4D3C]">
+                <div className="border-t border-b border-[rgba(122,91,50,0.18)] py-10 text-center text-xs text-[#5C4D3C]">
                   No active maker studios in this department yet. Products you publish will populate studio breakdowns automatically.
                 </div>
               ) : (
-                <div className="grid gap-3 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {studioList.map((studio) => (
-                    <div key={studio.name} className="glass-card p-4 sm:p-6">
+                    <div key={studio.name} className="border-t border-[rgba(122,91,50,0.2)] pt-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
                           Verified Live Studio

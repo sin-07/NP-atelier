@@ -139,7 +139,7 @@ export default function Testimonials() {
         setLiveConfig(withDefaultGoogleReviews(data.config))
         setAutoSyncActive(Boolean(data.autoSyncConfigured))
       })
-      .catch(() => {})
+      .catch(() => { })
 
     fetch('/api/reviews')
       .then((res) => (res.ok ? res.json() : null))
@@ -147,7 +147,7 @@ export default function Testimonials() {
         if (!active || !data?.success || !Array.isArray(data.reviews)) return
         setWebsiteReviews(data.reviews)
       })
-      .catch(() => {})
+      .catch(() => { })
 
     return () => {
       active = false
@@ -263,8 +263,8 @@ export default function Testimonials() {
           </p>
         </div>
 
-        {/* Sunlit Champagne Google Profile Summary Bar */}
-        <div className="gsap-testimonial-item rounded-3xl bg-gradient-to-r from-[#FCF9F4] via-[#F7EFE1] to-[#EFE4D0] text-[#141210] p-6 sm:p-8 shadow-[0_14px_34px_rgba(72,54,30,0.08)] border border-[#B68D52]/28">
+        {/* Open Hairline Google Profile Summary Bar */}
+        <div className="gsap-testimonial-item border-t border-b border-[#8C6D46]/22 py-6 text-[#141210]">
           <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
             <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-5">
               <div className="flex items-center gap-3.5 shrink-0">
@@ -342,11 +342,10 @@ export default function Testimonials() {
 
         {/* Verified Google & Approved Website Review Cards Grid */}
         <div
-          className={`grid gap-6 ${
-            visibleReviews.length === 1
-              ? 'md:grid-cols-2'
-              : 'md:grid-cols-2 lg:grid-cols-3'
-          }`}
+          className={`grid gap-6 ${visibleReviews.length === 1
+            ? 'md:grid-cols-2'
+            : 'md:grid-cols-2 lg:grid-cols-3'
+            }`}
         >
           {visibleReviews.map((entry) => {
             if (entry.kind === 'website') {
@@ -616,11 +615,10 @@ export default function Testimonials() {
                         aria-label={`Rate ${star} stars`}
                       >
                         <Star
-                          className={`h-6 w-6 ${
-                            star <= reviewForm.rating
-                              ? 'fill-[#F59E0B] text-[#D97706]'
-                              : 'text-[#C8B9A6]'
-                          }`}
+                          className={`h-6 w-6 ${star <= reviewForm.rating
+                            ? 'fill-[#F59E0B] text-[#D97706]'
+                            : 'text-[#C8B9A6]'
+                            }`}
                         />
                       </button>
                     ))}

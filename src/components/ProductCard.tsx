@@ -215,7 +215,7 @@ function ProductCard({
       onClick={handleCardClick}
       className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer active:scale-[0.985] ${useAquaticPalette
         ? `${isCompact ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5' : 'rounded-[1.35rem] sm:rounded-[1.75rem] p-2.5 sm:p-3.5'} ring-1 ring-inset ring-white/65 border sm:hover:-translate-y-1.5 border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75`
-        : `${isCompact ? 'rounded-2xl p-2' : 'rounded-3xl p-2.5 sm:p-3'} bg-[#FCF9F4]/85 hover:bg-[#FCF9F4] border border-[#8C6D46]/14 sm:hover:border-[#B8925A]/55 shadow-[0_6px_20px_rgba(72,54,30,0.06)] sm:hover:shadow-[0_18px_38px_rgba(72,54,30,0.13)] sm:hover:-translate-y-1 transition-all duration-300`
+        : 'bg-transparent border-0 shadow-none p-0 sm:hover:-translate-y-1 transition-transform duration-200'
         } ${className}`}
     >
       {useAquaticPalette && (
@@ -230,7 +230,7 @@ function ProductCard({
         <div
           onClick={handleCardClick}
           className={`relative ${isCompact ? 'aspect-square sm:aspect-[4/3.8]' : 'aspect-square sm:aspect-[4/4.3]'
-            } w-full overflow-hidden rounded-xl sm:rounded-2xl cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border border-sky-200/80' : 'bg-[#EDE4DD]'
+            } w-full overflow-hidden rounded-xl sm:rounded-2xl cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border border-sky-200/80' : 'bg-[#EDE4DD] shadow-[0_8px_22px_rgba(72,54,30,0.08)]'
             }`}
         >
           <div key={displayedCardImage} className="card-photo-bloom h-full w-full">
