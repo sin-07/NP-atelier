@@ -539,7 +539,12 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
             }))
           }
           if (Array.isArray(data.products)) {
-            setProducts(data.products)
+            lastProductsFetchRef.current = Date.now()
+            const sig = getProductsSignature(data.products)
+            if (sig !== productsSignatureRef.current) {
+              productsSignatureRef.current = sig
+              setProducts(data.products)
+            }
           }
         }
       })
@@ -552,11 +557,16 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     if (typeof window !== 'undefined') {
       const pathname = window.location.pathname
       if (pathname.includes('/admin') || pathname.includes('/profile')) {
+        lastOrdersFetchRef.current = Date.now()
         fetch(`/api/orders?t=${Date.now()}`, { cache: 'no-store' })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
             if (data?.success && Array.isArray(data?.orders)) {
-              setOrders(data.orders)
+              const sig = getOrdersSignature(data.orders)
+              if (sig !== ordersSignatureRef.current) {
+                ordersSignatureRef.current = sig
+                setOrders(data.orders)
+              }
             }
           })
           .catch(() => {})
@@ -1219,23 +1229,43 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     [showToast]
   )
 
-  const refreshOrders = useCallback(async () => {
+  const lastProductsFetchRef = useRef<number>(0)
+  const lastOrdersFetchRef = useRef<number>(0)
+  const productsSignatureRef = useRef<string>('')
+  const ordersSignatureRef = useRef<string>('')
+
+  const getProductsSignature = (list: any[]) =>
+    list.length === 0
+      ? '0'
+      : `${list.length}:${list.map((p) => `${p.id}|${p.price}|${p.stock ?? ''}|${p.title}`).join(',')}`
+
+  const getOrdersSignature = (list: any[]) =>
+    list.length === 0
+      ? '0'
+      : `${list.length}:${list.map((o) => `${o.orderId}|${o.status}|${o.paymentStatus ?? ''}`).join(',')}`
+
+  const refreshOrders = useCallback(async (force = false) => {
+    const now = Date.now()
+    if (!force && now - lastOrdersFetchRef.current < 8000) return
+    lastOrdersFetchRef.current = now
     try {
-      const res = await fetch(`/api/orders?t=${Date.now()}`, { cache: 'no-store' })
+      const res = await fetch(`/api/orders?t=${now}`, { cache: 'no-store' })
       if (res.ok) {
         const data = await res.json()
         if (data?.success && Array.isArray(data.orders)) {
-          setOrders(data.orders)
+          const sig = getOrdersSignature(data.orders)
+          if (sig !== ordersSignatureRef.current) {
+            ordersSignatureRef.current = sig
+            setOrders(data.orders)
+          }
         }
       }
     } catch {}
   }, [])
 
-  const lastProductsFetchRef = useRef<number>(0)
-
   const refreshProducts = useCallback(async (force = false) => {
     const now = Date.now()
-    if (!force && now - lastProductsFetchRef.current < 2000) return
+    if (!force && now - lastProductsFetchRef.current < 10000) return
     lastProductsFetchRef.current = now
 
     try {
@@ -1243,7 +1273,11 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       if (res.ok) {
         const data = await res.json()
         if (data?.success && Array.isArray(data.products)) {
-          setProducts(data.products)
+          const sig = getProductsSignature(data.products)
+          if (sig !== productsSignatureRef.current) {
+            productsSignatureRef.current = sig
+            setProducts(data.products)
+          }
         }
       }
     } catch {} finally {
@@ -1334,7 +1368,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       if (document.visibilityState === 'visible') {
         refreshProducts(false)
       }
-    }, 15000)
+    }, 60000)
 
     return () => {
       channel?.close()

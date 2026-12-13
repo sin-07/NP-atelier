@@ -48,6 +48,15 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: '/:file(np-atelier-loader\\.mp4|np-atelier-logo\\.jpg|acquario-tropicale-logo\\.jpg|favicon\\.svg)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
+      },
     ]
   },
   async redirects() {

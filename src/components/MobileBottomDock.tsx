@@ -100,10 +100,10 @@ export default function MobileBottomDock() {
       className="fixed bottom-3 inset-x-2 max-w-md mx-auto z-40 sm:hidden transform-gpu"
     >
       <div
-        className={`flex items-center justify-around rounded-full border backdrop-blur-md p-1.5 transition-colors duration-200 ${
+        className={`flex items-center justify-around rounded-full border p-1.5 transition-colors duration-200 ${
           isAquaticTheme
-            ? 'border-sky-300/75 bg-white/95 shadow-[0_10px_30px_rgba(12,74,110,0.16),0_0_14px_rgba(16,185,129,0.14)]'
-            : 'border-[#8C6D46]/35 bg-[#FCF9F4]/95 shadow-[0_12px_36px_rgba(72,54,30,0.18),0_0_16px_rgba(212,175,120,0.12)]'
+            ? 'border-sky-300/75 bg-white/98 shadow-[0_10px_30px_rgba(12,74,110,0.16),0_0_14px_rgba(16,185,129,0.14)]'
+            : 'border-[#8C6D46]/35 bg-[#FCF9F4]/98 shadow-[0_12px_36px_rgba(72,54,30,0.18),0_0_16px_rgba(212,175,120,0.12)]'
         }`}
       >
         {/* 1. Home / Atelier */}

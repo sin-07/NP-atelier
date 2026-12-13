@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense, useMemo } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
@@ -34,9 +35,12 @@ import { getSavedShippingAddress, saveShippingAddress } from '../../utils/addres
 import ToastContainer from '../../components/ToastContainer'
 import { BrandTitle } from '../../components/BrandTypography'
 import AtelierSelect from '../../components/AtelierSelect'
-import UpiPayModal from '../../components/UpiPayModal'
 import ProfileLoading from './loading'
 import { INDIAN_STATES_AND_UTS } from '../../data/indianStates'
+
+const UpiPayModal = dynamic(() => import('../../components/UpiPayModal'), {
+  ssr: false,
+})
 
 function ProfileContent() {
   const router = useRouter()
@@ -219,7 +223,7 @@ function ProfileContent() {
       <ToastContainer />
 
       {/* Open Hairline Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-[rgba(122,91,50,0.18)] bg-[#F5F0E8]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[rgba(122,91,50,0.18)] bg-[#F5F0E8]/97">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             <Link
@@ -742,6 +746,8 @@ function ProfileContent() {
                               'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796052208/atelier_craft_marketplace/ceramic-mug.jpg'
                             }
                             alt={item.title}
+                            loading="lazy"
+                            decoding="async"
                             className="h-14 w-14 rounded-lg object-cover shrink-0"
                           />
                           <div className="flex-1 min-w-0">
@@ -799,14 +805,16 @@ function ProfileContent() {
           </section>
         )}
 
-        <UpiPayModal
-          isOpen={Boolean(payOrder)}
-          onClose={() => setPayOrder(null)}
-          order={payOrder}
-          upiId={branding?.upiId || ''}
-          payeeName={branding?.upiPayeeName || branding?.siteName || 'NP Atelier'}
-          adminPhone={branding?.contactPhone || '+91 93412 97124'}
-        />
+        {Boolean(payOrder) && (
+          <UpiPayModal
+            isOpen={Boolean(payOrder)}
+            onClose={() => setPayOrder(null)}
+            order={payOrder}
+            upiId={branding?.upiId || ''}
+            payeeName={branding?.upiPayeeName || branding?.siteName || 'NP Atelier'}
+            adminPhone={branding?.contactPhone || '+91 93412 97124'}
+          />
+        )}
 
         {/* Tab 3: Saved Wishlist (Open Hairline Grid) */}
         {activeTab === 'wishlist' && (
@@ -853,6 +861,8 @@ function ProfileContent() {
                       <img
                         src={prod.image}
                         alt={prod.title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-20 w-20 rounded-xl object-cover shrink-0"
                       />
                       <div className="min-w-0 flex-1">
