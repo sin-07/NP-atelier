@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useMarketplace } from '../context/MarketplaceContext'
 import AtelierGlobalLoader from './AtelierGlobalLoader'
@@ -10,19 +10,9 @@ export default function GlobalPageTransitionHandler() {
   const pathname = usePathname()
   const prevPathnameRef = useRef(pathname)
 
-  const { globalLoader, triggerGlobalLoader, hideGlobalLoader } = useMarketplace()
-  const didRunInitialRef = useRef(false)
-
-  // Show translucent loader briefly over the mounted website on initial page load
-  useEffect(() => {
-    if (didRunInitialRef.current) return
-    didRunInitialRef.current = true
-    triggerGlobalLoader({
-      mode: 'page_switch',
-      subtitle: 'NP Atelier',
-      durationMs: 1800,
-    })
-  }, [triggerGlobalLoader])
+  const { globalLoader, hideGlobalLoader } = useMarketplace()
+  // Render translucent loader immediately on initial mount / page refresh (0ms delay)
+  const [showInitialLoader, setShowInitialLoader] = useState(true)
 
   // Immediately dismiss any active global loader when route/pathname changes
   useEffect(() => {
@@ -74,16 +64,25 @@ export default function GlobalPageTransitionHandler() {
     }
   }, [globalLoader, hideGlobalLoader])
 
+  const isOverlayOpen = Boolean(globalLoader?.isOpen || showInitialLoader)
+
   return (
     <AnimatePresence mode="wait">
-      {globalLoader?.isOpen && (
+      {isOverlayOpen && (
         <AtelierGlobalLoader
-          key="active-global-loader"
-          mode={globalLoader.mode}
-          title={globalLoader.title}
-          subtitle={globalLoader.subtitle}
-          durationMs={globalLoader.durationMs}
-          onComplete={handleComplete}
+          key={globalLoader?.isOpen ? 'active-global-loader' : 'initial-refresh-loader'}
+          mode={globalLoader?.isOpen ? globalLoader.mode : 'page_switch'}
+          title={globalLoader?.isOpen ? globalLoader.title : undefined}
+          subtitle={globalLoader?.isOpen ? globalLoader.subtitle : 'NP Atelier'}
+          durationMs={globalLoader?.isOpen ? globalLoader.durationMs : 1800}
+          immediate={!globalLoader?.isOpen}
+          onComplete={() => {
+            if (globalLoader?.isOpen) {
+              handleComplete()
+            } else {
+              setShowInitialLoader(false)
+            }
+          }}
         />
       )}
     </AnimatePresence>

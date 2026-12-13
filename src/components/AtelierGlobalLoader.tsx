@@ -17,6 +17,7 @@ export interface AtelierGlobalLoaderProps {
   subtitle?: string
   durationMs?: number
   persistent?: boolean
+  immediate?: boolean
   onComplete?: () => void
 }
 
@@ -120,6 +121,7 @@ export default function AtelierGlobalLoader({
   subtitle,
   durationMs = 1800,
   persistent = false,
+  immediate = false,
   onComplete,
 }: AtelierGlobalLoaderProps) {
   const onCompleteRef = useRef(onComplete)
@@ -200,7 +202,7 @@ export default function AtelierGlobalLoader({
 
     video.addEventListener('loadeddata', drawOnce)
     video.addEventListener('canplay', drawOnce)
-    video.play().catch(() => {})
+    video.play().catch(() => { })
     rafId = requestAnimationFrame(renderFrame)
 
     return () => {
@@ -214,7 +216,7 @@ export default function AtelierGlobalLoader({
   return (
     <motion.div
       key={`atelier-global-loader-${mode}`}
-      initial={{ opacity: 0 }}
+      initial={{ opacity: immediate ? 1 : 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
@@ -235,9 +237,8 @@ export default function AtelierGlobalLoader({
           <canvas
             ref={canvasRef}
             aria-label="NP Atelier Loading"
-            className={`relative h-full w-full object-contain pointer-events-none select-none transition-opacity duration-150 ${
-              hasFrame ? 'opacity-100' : 'opacity-0'
-            }`}
+            className={`relative h-full w-full object-contain pointer-events-none select-none transition-opacity duration-150 ${hasFrame ? 'opacity-100' : 'opacity-0'
+              }`}
           />
         </div>
         {statusText && (

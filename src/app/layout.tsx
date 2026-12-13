@@ -228,6 +228,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${playfair.variable} ${jakarta.variable} ${cinzel.variable} ${cormorant.variable} ${allura.variable}`}
     >
       <head>
+        <link rel="preload" as="video" href="/np-atelier-loader.mp4" type="video/mp4" />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
       </head>
