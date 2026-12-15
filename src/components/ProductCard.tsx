@@ -213,24 +213,32 @@ function ProductCard({
   return (
     <article
       onClick={handleCardClick}
-      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer active:scale-[0.985] ${useAquaticPalette
-        ? `${isCompact ? 'rounded-[1.15rem] sm:rounded-[1.35rem] p-2 sm:p-2.5' : 'rounded-[1.35rem] sm:rounded-[1.75rem] p-2.5 sm:p-3.5'} ring-1 ring-inset ring-white/65 border sm:hover:-translate-y-1.5 border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75`
-        : 'bg-transparent border-0 border-b border-[#8C6D46]/22 pb-4 shadow-none px-0 pt-0 sm:hover:-translate-y-1 transition-transform duration-200'
-        } ${className}`}
+      className={`card-smooth-appear group relative flex flex-col justify-between overflow-hidden cursor-pointer active:scale-[0.985] ${
+        isCompact
+          ? 'rounded-[1.25rem] sm:rounded-[1.5rem] p-2 sm:p-2.5'
+          : 'rounded-[1.5rem] sm:rounded-[1.85rem] p-2.5 sm:p-3.5'
+      } ring-1 ring-inset ring-white/80 border sm:hover:-translate-y-1.5 transition-all duration-300 ${
+        useAquaticPalette
+          ? 'border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75'
+          : 'border-[#8C6D46]/18 bg-gradient-to-b from-[#FFFFFF] via-[#FCF8F1] to-[#F4ECE0] shadow-[0_10px_28px_rgba(72,54,30,0.08)] sm:hover:shadow-[0_24px_46px_rgba(72,54,30,0.16),0_0_20px_rgba(212,175,120,0.18)] sm:hover:border-[#B8925A]/75'
+      } ${className}`}
     >
-      {useAquaticPalette && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 top-0 h-px opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100 bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
-        />
-      )}
+      {/* Subtle Top Luxury Specular Hairline */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-4 top-0 h-px opacity-0 transition-opacity duration-300 sm:group-hover:opacity-100 ${
+          useAquaticPalette
+            ? 'bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent'
+            : 'bg-gradient-to-r from-transparent via-[#D4AF78]/85 to-transparent'
+        }`}
+      />
 
       <div>
         {/* Image Showcase Frame */}
         <div
           onClick={handleCardClick}
           className={`relative ${isCompact ? 'aspect-square sm:aspect-[4/3.8]' : 'aspect-square sm:aspect-[4/4.3]'
-            } w-full overflow-hidden rounded-xl sm:rounded-2xl cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border border-sky-200/80' : 'bg-[#EDE4DD] shadow-[0_8px_22px_rgba(72,54,30,0.08)]'
+            } w-full overflow-hidden rounded-xl sm:rounded-2xl border cursor-pointer ${useAquaticPalette ? 'bg-[#E2F0FA] border-sky-200/80' : 'bg-[#EDE4DD] border-[#8C6D46]/14'
             }`}
         >
           <div key={displayedCardImage} className="card-photo-bloom h-full w-full">
@@ -411,7 +419,7 @@ function ProductCard({
         {/* Product Details */}
         <div
           onClick={handleCardClick}
-          className={`px-0.5 space-y-0.5 sm:space-y-1 cursor-pointer ${isCompact ? 'mt-1.5' : 'mt-2'}`}
+          className={`px-1 space-y-0.5 sm:space-y-1 cursor-pointer ${isCompact ? 'mt-2' : 'mt-2.5'}`}
         >
           {/* Category & Rating Row */}
           <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px]">
@@ -456,7 +464,7 @@ function ProductCard({
 
       {/* Footer: Clean Price & Never-Cramped Action Bar */}
       <div
-        className={`pt-2.5 sm:pt-3 border-t px-0.5 mt-2 space-y-2 ${useAquaticPalette ? 'border-sky-200/85' : 'border-[#8C6D46]/20'
+        className={`pt-2.5 sm:pt-3 border-t px-1 mt-2.5 space-y-2 ${useAquaticPalette ? 'border-sky-200/85' : 'border-[#8C6D46]/16'
           }`}
       >
         {/* Price & Availability Status */}
