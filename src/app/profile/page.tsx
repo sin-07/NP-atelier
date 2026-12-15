@@ -223,7 +223,7 @@ function ProfileContent() {
       <ToastContainer />
 
       {/* Open Hairline Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-[rgba(122,91,50,0.18)] bg-[#F5F0E8]/97">
+      <header className="sticky top-0 z-40 border-b border-[rgba(122,91,50,0.18)] bg-[#F5F0E8]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             <Link
@@ -376,9 +376,8 @@ function ProfileContent() {
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
-            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${
-              activeTab === 'profile' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
-            }`}
+            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${activeTab === 'profile' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
+              }`}
           >
             <MapPin className="h-3.5 w-3.5 text-[#141210]" />
             <span>Delivery Address &amp; Profile</span>
@@ -393,9 +392,8 @@ function ProfileContent() {
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
-            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${
-              activeTab === 'orders' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
-            }`}
+            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${activeTab === 'orders' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
+              }`}
           >
             <Package className="h-3.5 w-3.5 text-[#141210]" />
             <span>Bespoke Orders</span>
@@ -415,9 +413,8 @@ function ProfileContent() {
           <button
             type="button"
             onClick={() => setActiveTab('wishlist')}
-            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${
-              activeTab === 'wishlist' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
-            }`}
+            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${activeTab === 'wishlist' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
+              }`}
           >
             <Heart className="h-3.5 w-3.5 text-[#141210]" />
             <span>Saved Wishlist</span>
@@ -437,9 +434,8 @@ function ProfileContent() {
           <button
             type="button"
             onClick={() => setActiveTab('concierge')}
-            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${
-              activeTab === 'concierge' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
-            }`}
+            className={`relative py-4 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition cursor-pointer text-[#141210] ${activeTab === 'concierge' ? 'opacity-100' : 'opacity-75 hover:opacity-100'
+              }`}
           >
             <Store className="h-3.5 w-3.5 text-[#141210]" />
             <span>Artisan Studio &amp; Concierge</span>
@@ -708,11 +704,10 @@ function ProfileContent() {
                           </span>
                           <span className="h-3 w-px bg-[rgba(20,18,16,0.2)]" />
                           <span
-                            className={`text-[11px] font-bold ${
-                              order.paymentStatus === 'Paid'
+                            className={`text-[11px] font-bold ${order.paymentStatus === 'Paid'
                                 ? 'text-emerald-800'
                                 : 'text-[#141210]'
-                            }`}
+                              }`}
                           >
                             {order.paymentStatus === 'Paid' ? 'Paid ✓' : 'Payment Pending'}
                           </span>

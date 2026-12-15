@@ -1114,7 +1114,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[#F5F0E8] text-[#141210]">
       {/* Top Admin Header with Dynamic Branding */}
-      <header className="sticky top-0 z-30 border-b border-[rgba(122,91,50,0.2)] bg-[#FCF9F4]/98 shadow-xs">
+      <header className="sticky top-0 z-40 border-b border-[rgba(122,91,50,0.2)] bg-[#FCF9F4] shadow-xs">
         <div className="section-shell flex h-16 sm:h-20 items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1">
             <Link
@@ -1301,7 +1301,7 @@ export default function AdminPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative py-3.5 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                className={`relative py-3.5 text-xs font-bold tracking-wide inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:text-[#141210] ${
                   isActive
                     ? 'text-[#141210]'
                     : 'text-[#5C4D3C] hover:text-[#141210]'

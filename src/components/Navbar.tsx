@@ -300,11 +300,11 @@ export default function Navbar() {
           <header
             className={`w-full transition-colors duration-200 ${isAquaticTheme
               ? isScrolled
-                ? 'bg-[#F0F7FC]/98 border-b border-sky-300/65 shadow-[0_10px_28px_rgba(12,74,110,0.10)] py-2.5'
-                : 'bg-[#F0F7FC]/96 border-b border-sky-200/75 py-3.5'
+                ? 'bg-[#F0F7FC] border-b border-sky-300/65 shadow-[0_10px_28px_rgba(12,74,110,0.10)] py-2.5'
+                : 'bg-[#F0F7FC]/95 border-b border-sky-200/75 py-3.5'
               : isScrolled
-                ? 'bg-[#F5F0E8]/98 border-b border-[#8C6D46]/25 shadow-[0_10px_30px_rgba(72,54,30,0.09)] py-2.5'
-                : 'bg-[#F5F0E8]/96 border-b border-[#8C6D46]/18 py-3.5'
+                ? 'bg-[#F5F0E8] border-b border-[#8C6D46]/25 shadow-[0_10px_30px_rgba(72,54,30,0.09)] py-2.5'
+                : 'bg-[#F5F0E8]/95 border-b border-[#8C6D46]/18 py-3.5'
               }`}
           >
             <div className="section-shell">
