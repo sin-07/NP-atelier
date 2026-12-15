@@ -308,8 +308,7 @@ export default function Footer() {
               Makers
             </a>
             <a
-              href="/#developer"
-              onClick={() => setActiveDepartment?.('crafts')}
+              href="/developer"
               className={`transition-colors ${isAquaticTheme ? 'hover:text-emerald-700' : 'hover:text-[#7A5B32]'}`}
             >
               Developer

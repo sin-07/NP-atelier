@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   ArrowUpRight,
@@ -173,6 +174,14 @@ export default function DeveloperSection() {
               <span>knowme.love</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
+
+            <Link
+              href="/developer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#B68D52] bg-[#EFE8DC] px-4 py-2 text-xs font-bold text-[#141210] hover:bg-[#D4AF78] transition"
+            >
+              <span>Full Developer Showcase</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
 
             <a
               href="https://github.com/sin-07"

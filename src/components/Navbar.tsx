@@ -1157,6 +1157,18 @@ export default function Navbar() {
                       <span className="text-xs font-bold">Artisans &amp; Makers</span>
                       <span className={`text-xs ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}>→</span>
                     </button>
+
+                    <Link
+                      href="/developer"
+                      onClick={() => setIsMenuOpen(false)}
+                      className={`w-full rounded-2xl px-3.5 py-2.5 transition flex items-center justify-between border text-left cursor-pointer ${isAquaticTheme
+                        ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
+                        : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
+                        }`}
+                    >
+                      <span className="text-xs font-bold">Developer • Aniket Singh</span>
+                      <span className={`text-xs ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}>→</span>
+                    </Link>
                   </nav>
                 </div>
 
