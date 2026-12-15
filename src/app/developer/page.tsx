@@ -2,15 +2,24 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowUpRight,
+  Award,
   Briefcase,
+  CheckCircle2,
+  Code2,
+  Copy,
+  Check,
   Cpu,
   GraduationCap,
+  Layers,
   Mail,
+  MessageSquare,
   Sparkles,
   Terminal,
+  ThumbsUp,
 } from 'lucide-react'
 import { BrandTitle } from '../../components/BrandTypography'
 import { useMarketplace } from '../../context/MarketplaceContext'
@@ -32,6 +41,7 @@ function LinkedInGlyph({ className = 'h-3.5 w-3.5' }: { className?: string }) {
 }
 
 type ProjectCategory = 'All' | 'Full-Stack MERN' | 'Financial Tech' | 'APIs & Systems'
+type ConsoleMode = 'stack' | 'index' | 'credentials'
 
 const ENGINEERING_PROJECTS = [
   {
@@ -117,14 +127,14 @@ const CAPABILITY_MATRIX = [
     ],
   },
   {
-    label: 'Infrastructure',
-    tagline: 'Databases & Deployment Tools',
+    label: 'Also & Tooling',
+    tagline: 'Databases & Deployment',
     skills: [
       'MongoDB & Indexing Optimization',
       'Cloudinary Media Pipelines',
       'Ubuntu (Linux) & Zsh',
       'Git & GitHub Version Control',
-      'VS Code & Eclipse IDE',
+      'Visual Studio Code & Eclipse',
     ],
   },
 ]
@@ -160,42 +170,76 @@ const PROCESS_PHASES = [
   },
 ]
 
-const HIGHLIGHTS = [
+const ENGINEERING_POSTS = [
   {
-    tag: 'Recent · TradeXpert',
-    text: 'Built a multi-asset trading platform supporting Indian, US, and cryptocurrency markets with real-time Yahoo Finance price aggregation, JWT portfolio persistence, and responsive React analytics.',
+    recency: 'Recent',
+    project: 'TradeXpert · Multi-Asset Trading Platform',
+    likes: 142,
+    replies: 19,
+    text: 'Thrilled to share my latest full-stack project — TradeXpert! Built a multi-asset trading platform supporting Indian, US, and cryptocurrency markets using Yahoo Finance API real-time price aggregation, JWT portfolio persistence, and responsive React.js analytics.',
   },
   {
-    tag: 'Freelance · Raven Tutorials',
-    text: 'Led the full-stack MERN engineering of a student management & marketing platform featuring a secure staff attendance/records dashboard and live course material portal.',
+    recency: '2mo',
+    project: 'Raven Tutorials · Full-Stack MERN Portal',
+    likes: 198,
+    replies: 24,
+    text: 'Led the full-stack engineering of Raven Tutorials student management & marketing platform — from building a secure staff attendance & records dashboard to a real-time student portal backed by MongoDB optimization and Cloudinary asset management.',
   },
   {
-    tag: 'Systems · Rental Car Platform',
-    text: 'Engineered location-based pickup/return availability algorithms, JWT fleet security, and responsive fleet administration UI.',
+    recency: '5mo',
+    project: 'Rental Car Booking · Fleet Architecture',
+    likes: 175,
+    replies: 14,
+    text: 'Engineered a Rental Car Web Platform featuring real-time availability scheduling, location-based pickup/return algorithms, JWT security, and an admin management portal for vehicle fleets.',
   },
 ]
+
+const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
 export default function DeveloperPage() {
   const { branding } = useMarketplace()
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All')
+  const [consoleMode, setConsoleMode] = useState<ConsoleMode>('stack')
+  const [copiedEmail, setCopiedEmail] = useState(false)
 
   const filteredProjects = useMemo(() => {
     if (selectedCategory === 'All') return ENGINEERING_PROJECTS
     return ENGINEERING_PROJECTS.filter((p) => p.categories.includes(selectedCategory))
   }, [selectedCategory])
 
+  const handleCopyEmail = () => {
+    navigator.clipboard?.writeText('aniket.singh07vs@gmail.com')
+    setCopiedEmail(true)
+    setTimeout(() => setCopiedEmail(false), 2000)
+  }
+
   return (
-    <div className="min-h-screen bg-[#F5F0E8] text-[#141210] pb-24">
+    <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#F5EFE5] via-[#F7F3EC] to-[#F5F0E8] text-[#141210] pb-24">
+      {/* Subtle Warm Blueprint Dot Grid & Ambient Gold Wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-35"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(140, 109, 70, 0.2) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-[#D4AF78]/18 blur-3xl"
+      />
+
       {/* Minimal Sticky Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(122,91,50,0.2)] bg-[#F5F0E8]">
+      <header className="sticky top-0 z-40 border-b border-[rgba(122,91,50,0.2)] bg-[#F5F0E8]/92 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             <Link
               href="/"
-              className="group inline-flex items-center gap-2 text-xs font-bold text-[#141210] hover:opacity-75 transition"
+              className="group inline-flex items-center gap-2 text-xs font-bold text-[#141210] hover:text-[#7A5B32] transition"
             >
-              <ArrowLeft className="h-4 w-4 text-[#7A5B32] transition-transform group-hover:-translate-x-0.5" />
-              <span>Back to Storefront</span>
+              <ArrowLeft className="h-4 w-4 text-[#7A5B32] transition-transform group-hover:-translate-x-1" />
+              <span>Storefront</span>
             </Link>
 
             <div className="hidden sm:block h-4 w-px bg-[rgba(122,91,50,0.22)]" />
@@ -204,6 +248,21 @@ export default function DeveloperPage() {
               <BrandTitle siteName={branding?.siteName || 'NP Atelier'} />
             </span>
           </div>
+
+          <nav className="hidden md:flex items-center gap-6 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5C4D3C]">
+            <a href="#projects" className="hover:text-[#141210] transition">
+              Works
+            </a>
+            <a href="#capabilities" className="hover:text-[#141210] transition">
+              Stack
+            </a>
+            <a href="#journey" className="hover:text-[#141210] transition">
+              Experience
+            </a>
+            <a href="#journal" className="hover:text-[#141210] transition">
+              Certifications
+            </a>
+          </nav>
 
           <div className="flex items-center gap-3 sm:gap-4">
             <a
@@ -239,33 +298,39 @@ export default function DeveloperPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-16">
-        {/* 01 / THE ENGINEER HERO & TERMINAL */}
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-16 sm:space-y-20">
+        {/* 01 / THE ENGINEER HERO & INTERACTIVE CONSOLE */}
         <section className="grid lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-[rgba(122,91,50,0.22)] items-start">
-          <div className="lg:col-span-7 space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
+            className="lg:col-span-7 space-y-6"
+          >
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50/90 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
                 Available for Work · Full-Stack &amp; Systems
               </span>
               <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7A5B32]">
-                ITER &apos;25 · B.Tech CSE
+                Java · Python · MERN · ITER &apos;25 · B.Tech CSE
               </span>
             </div>
 
             <div>
-              <h1 className="font-tagline text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-[#141210] leading-[1.06]">
-                Aniket Singh
+              <h1 className="font-tagline text-4xl sm:text-5xl lg:text-[3.6rem] font-bold tracking-tight text-[#141210] leading-[1.05]">
+                Aniket <span className="italic font-normal text-gold-gradient">Singh</span>
               </h1>
               <p className="mt-2 font-tagline italic text-xl sm:text-2xl text-[#7A5B32]">
-                Software Engineer · Java, Python &amp; MERN Stack
+                Dedicated Full-Stack Engineer · Concept to Production
               </p>
             </div>
 
             <p className="text-sm sm:text-base text-[#3B3026] leading-relaxed max-w-2xl">
               Aniket Singh is an innovative Software Engineer with hands-on experience in{' '}
               <strong className="font-bold text-[#141210]">Java, Python, and MERN stack</strong>{' '}
-              development, building scalable high-performance backend systems and responsive UI. Every software project deserves better than disconnected blocks — direct engineering ownership from architectural concept to live cloud deployment.
+              development, building scalable high-performance backend systems and responsive UI.
+              Every software project deserves better than an assembly of disconnected blocks — direct engineering ownership from first code commit to cloud launch.
             </p>
 
             {/* Unboxed Stat Strip */}
@@ -273,19 +338,19 @@ export default function DeveloperPage() {
               <div className="pr-4">
                 <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">3+</p>
                 <p className="text-[11px] font-semibold text-[#5C4D3C] mt-0.5">
-                  Years coding across Next.js, TS &amp; APIs
+                  Years engineering across React, TS &amp; APIs
                 </p>
               </div>
               <div className="px-4">
-                <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">2+</p>
+                <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">2++</p>
                 <p className="text-[11px] font-semibold text-[#5C4D3C] mt-0.5">
-                  Years real-world full-stack experience
+                  Years full-stack MERN &amp; systems delivery
                 </p>
               </div>
               <div className="pl-4">
                 <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210]">100%</p>
                 <p className="text-[11px] font-semibold text-[#5C4D3C] mt-0.5">
-                  Clean, tested production ownership
+                  Clean, tested code &amp; craftsmanship
                 </p>
               </div>
             </div>
@@ -297,22 +362,33 @@ export default function DeveloperPage() {
                 rel="noopener noreferrer"
                 className="btn-primary py-3 px-6 text-xs font-bold inline-flex items-center gap-2 shadow-sm"
               >
-                <span>Visit Full Portfolio (knowme.love)</span>
+                <span>Visit Portfolio (knowme.love)</span>
                 <ArrowUpRight className="h-4 w-4" />
               </a>
-              <a
-                href="mailto:aniket.singh07vs@gmail.com"
-                className="inline-flex items-center gap-2 rounded-full border border-[rgba(122,91,50,0.3)] bg-[#FCF9F4] px-5 py-3 text-xs font-bold text-[#141210] hover:bg-[#EFE8DC] transition"
-              >
-                <Mail className="h-3.5 w-3.5 text-[#7A5B32]" />
-                <span>aniket.singh07vs@gmail.com</span>
-              </a>
-            </div>
-          </div>
 
-          {/* Right Column: Warm Architectural Stack Terminal (Zero Black Background) */}
-          <div className="lg:col-span-5 space-y-5">
-            <div className="rounded-2xl border border-[rgba(122,91,50,0.28)] bg-[#FCF9F4] p-5 sm:p-6 shadow-[0_12px_30px_rgba(72,54,30,0.07)] font-mono text-xs space-y-3">
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-2 rounded-full border border-[rgba(122,91,50,0.3)] bg-[#FCF9F4] px-5 py-3 text-xs font-bold text-[#141210] hover:bg-[#EFE8DC] transition cursor-pointer"
+              >
+                {copiedEmail ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-700" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 text-[#7A5B32]" />
+                )}
+                <span>{copiedEmail ? 'Email Copied!' : 'aniket.singh07vs@gmail.com'}</span>
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Right Column: Interactive Warm Architectural Stack Blueprint (Zero Black Background) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT }}
+            className="lg:col-span-5 space-y-5"
+          >
+            <div className="border-l-2 border-[#B68D52] bg-[#FCF9F4]/88 backdrop-blur-sm p-5 sm:p-6 shadow-[0_14px_34px_rgba(72,54,30,0.06)] font-mono text-xs space-y-4">
               <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-3 text-[11px]">
                 <span className="inline-flex items-center gap-2 font-bold text-[#141210]">
                   <Terminal className="h-3.5 w-3.5 text-[#7A5B32]" />
@@ -323,39 +399,136 @@ export default function DeveloperPage() {
                 </span>
               </div>
 
-              <p className="text-[#7A5B32] font-bold pt-1">
-                $ aniket --inspect-stack --verbose
-              </p>
-
-              <div className="space-y-2.5 text-[11.5px] leading-relaxed text-[#141210]">
-                <p>
-                  <span className="text-emerald-700 font-bold">[✓]</span>{' '}
-                  <strong>Full-Stack Core:</strong> Java SE · Python · MERN (MongoDB, Express, React, Node.js)
-                </p>
-                <p>
-                  <span className="text-emerald-700 font-bold">[✓]</span>{' '}
-                  <strong>Architecture &amp; OOPs:</strong> System Design, RESTful APIs, JWT Auth, Database Indexing
-                </p>
-                <p>
-                  <span className="text-emerald-700 font-bold">[✓]</span>{' '}
-                  <strong>Academic Credential:</strong> B.Tech in Computer Science &amp; Engineering @ ITER, Siksha &apos;O&apos; Anusandhan
-                </p>
-                <p>
-                  <span className="text-emerald-700 font-bold">[✓]</span>{' '}
-                  <strong>Deployment Status:</strong> Live on Vercel · MongoDB Atlas Connected · Ready for Production
-                </p>
+              {/* Interactive Terminal Mode Pills */}
+              <div className="flex flex-wrap gap-1.5 font-sans">
+                {[
+                  { id: 'stack', label: '--inspect-stack' },
+                  { id: 'index', label: '--featured-index' },
+                  { id: 'credentials', label: '--credentials' },
+                ].map((cmd) => (
+                  <button
+                    key={cmd.id}
+                    type="button"
+                    onClick={() => setConsoleMode(cmd.id as ConsoleMode)}
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold font-mono transition cursor-pointer ${
+                      consoleMode === cmd.id
+                        ? 'bg-[#D4AF78] text-[#141210]'
+                        : 'bg-[#EFE8DC]/80 text-[#5C4D3C] hover:text-[#141210]'
+                    }`}
+                  >
+                    {cmd.label}
+                  </button>
+                ))}
               </div>
+
+              <AnimatePresence mode="wait">
+                {consoleMode === 'stack' && (
+                  <motion.div
+                    key="stack"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-2.5 text-[11.5px] leading-relaxed text-[#141210]"
+                  >
+                    <p className="text-[#7A5B32] font-bold">
+                      $ aniket --inspect-stack --verbose
+                    </p>
+                    <p className="flex items-start gap-2">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Full-Stack Core:</strong> Java SE · Python · MERN (MongoDB, Express, React, Node.js)
+                      </span>
+                    </p>
+                    <p className="flex items-start gap-2">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Architecture &amp; OOPs:</strong> System Design, RESTful APIs, JWT Auth, Database Indexing
+                      </span>
+                    </p>
+                    <p className="flex items-start gap-2">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Academic Credential:</strong> B.Tech in CSE @ ITER, Siksha &apos;O&apos; Anusandhan
+                      </span>
+                    </p>
+                    <p className="flex items-start gap-2">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Deployment Status:</strong> Live on Vercel · MongoDB Atlas Connected
+                      </span>
+                    </p>
+                  </motion.div>
+                )}
+
+                {consoleMode === 'index' && (
+                  <motion.div
+                    key="index"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-2 text-[11.5px] text-[#141210]"
+                  >
+                    <p className="text-[#7A5B32] font-bold">
+                      $ ls -la ./featured-works
+                    </p>
+                    <a
+                      href="#projects"
+                      className="flex items-center justify-between py-1 border-b border-[#8C6D46]/15 hover:text-[#7A5B32]"
+                    >
+                      <span>01 TradeXpert Platform</span>
+                      <span className="text-[10px] text-[#5C4D3C]">React.js &amp; Yahoo Finance</span>
+                    </a>
+                    <a
+                      href="#projects"
+                      className="flex items-center justify-between py-1 border-b border-[#8C6D46]/15 hover:text-[#7A5B32]"
+                    >
+                      <span>02 Rental Car Booking</span>
+                      <span className="text-[10px] text-[#5C4D3C]">MERN &amp; Cloudinary</span>
+                    </a>
+                    <a
+                      href="#projects"
+                      className="flex items-center justify-between py-1 hover:text-[#7A5B32]"
+                    >
+                      <span>03 Raven Tutorials Portal</span>
+                      <span className="text-[10px] text-[#5C4D3C]">Full-Stack Institute</span>
+                    </a>
+                  </motion.div>
+                )}
+
+                {consoleMode === 'credentials' && (
+                  <motion.div
+                    key="credentials"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="space-y-2 text-[11.5px] text-[#141210]"
+                  >
+                    <p className="text-[#7A5B32] font-bold">
+                      $ aniket --verify-education
+                    </p>
+                    <p>[2021–2025] B.Tech CSE — ITER, SOA University</p>
+                    <p>[2020] Senior Secondary (12th) — BiharSharif</p>
+                    <p>[2017] Secondary (10th) — Himalyan Residential School</p>
+                    <p className="text-emerald-700 font-bold">
+                      Status: Ready for Full-Time / Freelance Engineering
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <div className="pt-2 border-t border-[rgba(122,91,50,0.16)] flex items-center justify-between text-[10px] text-[#5C4D3C]">
                 <span>English · Professional / Fluent</span>
                 <span>Patna / Remote · India</span>
               </div>
             </div>
-          </div>
+          </motion.div>
         </section>
 
         {/* 02 / FEATURED ENGINEERING PROJECTS */}
-        <section className="space-y-8">
+        <section id="projects" className="scroll-mt-24 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
@@ -365,79 +538,97 @@ export default function DeveloperPage() {
                 Featured Engineering Projects
               </h2>
               <p className="text-xs text-[#5C4D3C] mt-1 max-w-xl">
-                Production-ready applications, financial tools, and scalable backend systems engineered with clean code and component architecture.
+                Production-ready applications, developer tools, and scalable systems engineered with clean code and modern component architecture.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {(['All', 'Full-Stack MERN', 'Financial Tech', 'APIs & Systems'] as ProjectCategory[]).map(
-                (cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                      selectedCategory === cat
-                        ? 'bg-[#D4AF78] text-[#141210] shadow-xs'
-                        : 'bg-[#EFE8DC] text-[#5C4D3C] hover:text-[#141210]'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                )
+                (cat) => {
+                  const active = selectedCategory === cat
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`relative rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                        active
+                          ? 'text-[#141210]'
+                          : 'bg-[#EFE8DC]/75 text-[#5C4D3C] hover:text-[#141210]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="dev-project-cat-pill"
+                          transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 rounded-full bg-[#D4AF78] shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">{cat}</span>
+                    </button>
+                  )
+                }
               )}
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-x-10 gap-y-8">
-            {filteredProjects.map((proj) => (
-              <article
-                key={proj.num}
-                className="flex flex-col justify-between border-l-2 border-[#D4AF78] border-b border-[rgba(122,91,50,0.2)] pl-5 pb-6 pt-1"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
-                      {proj.num} · {proj.badge}
-                    </span>
-                    <span className="text-[11px] font-bold text-[#5C4D3C]">{proj.subtitle}</span>
-                  </div>
-                  <h3 className="mt-2 font-tagline text-2xl font-bold text-[#141210]">
-                    {proj.title}
-                  </h3>
-                  <p className="mt-2.5 text-xs sm:text-sm text-[#3B3026] leading-relaxed">
-                    {proj.summary}
-                  </p>
-                </div>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {proj.stack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-full bg-[#EFE8DC] px-2.5 py-0.5 text-[10px] font-bold text-[#5C4D3C]"
-                      >
-                        {tech}
+          <motion.div layout className="grid md:grid-cols-2 gap-x-10 gap-y-8">
+            <AnimatePresence mode="popLayout">
+              {filteredProjects.map((proj) => (
+                <motion.article
+                  key={proj.num}
+                  layout
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.28, ease: EASE_OUT }}
+                  whileHover={{ x: 3 }}
+                  className="flex flex-col justify-between border-l-2 border-[#D4AF78] border-b border-[rgba(122,91,50,0.2)] pl-5 pb-6 pt-1 transition-colors"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
+                        {proj.num} · {proj.badge}
                       </span>
-                    ))}
+                      <span className="text-[11px] font-bold text-[#5C4D3C]">{proj.subtitle}</span>
+                    </div>
+                    <h3 className="mt-2 font-tagline text-2xl font-bold text-[#141210]">
+                      {proj.title}
+                    </h3>
+                    <p className="mt-2.5 text-xs sm:text-sm text-[#3B3026] leading-relaxed">
+                      {proj.summary}
+                    </p>
                   </div>
-                  <a
-                    href="https://www.knowme.love/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#7A5B32] hover:text-[#141210] transition shrink-0"
-                  >
-                    <span>View Project</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {proj.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full bg-[#EFE8DC] px-2.5 py-0.5 text-[10px] font-bold text-[#5C4D3C]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <a
+                      href="https://www.knowme.love/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#7A5B32] hover:text-[#141210] transition shrink-0"
+                    >
+                      <span>View Project</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </section>
 
         {/* 03 / TECHNICAL STACK & CAPABILITIES */}
-        <section className="border-t border-[rgba(122,91,50,0.22)] pt-14 space-y-8">
+        <section id="capabilities" className="scroll-mt-24 border-t border-[rgba(122,91,50,0.22)] pt-14 space-y-8">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
               03 / Capabilities &amp; Architecture
@@ -449,8 +640,12 @@ export default function DeveloperPage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[rgba(122,91,50,0.2)] border-t border-b border-[rgba(122,91,50,0.2)]">
             {CAPABILITY_MATRIX.map((col, idx) => (
-              <div
+              <motion.div
                 key={col.label}
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.4, delay: idx * 0.06, ease: EASE_OUT }}
                 className={`py-6 ${
                   idx === 0 ? 'lg:pr-6' : idx === 3 ? 'lg:pl-6' : 'lg:px-6'
                 }`}
@@ -468,13 +663,13 @@ export default function DeveloperPage() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
           </div>
         </section>
 
         {/* 04 / EXPERIENCE & ACADEMIC JOURNEY */}
-        <section className="border-t border-[rgba(122,91,50,0.22)] pt-14 space-y-8">
+        <section id="journey" className="scroll-mt-24 border-t border-[rgba(122,91,50,0.22)] pt-14 space-y-8">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
               04 / Trajectory &amp; Education
@@ -606,8 +801,8 @@ export default function DeveloperPage() {
           </div>
         </section>
 
-        {/* 05 / ENGINEERING DISCIPLINE & HIGHLIGHTS */}
-        <section className="border-t border-[rgba(122,91,50,0.22)] pt-14 space-y-10">
+        {/* 05 / ENGINEERING DISCIPLINE & JOURNAL / CERTIFICATIONS */}
+        <section id="journal" className="scroll-mt-24 border-t border-[rgba(122,91,50,0.22)] pt-14 space-y-12">
           <div className="space-y-6">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
@@ -643,18 +838,57 @@ export default function DeveloperPage() {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {HIGHLIGHTS.map((item) => (
-              <div
-                key={item.tag}
-                className="border-l-2 border-[#D4AF78] pl-4 space-y-1.5"
-              >
-                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-[#7A5B32]">
-                  {item.tag}
+          {/* Certification & Engineering Journal Posts */}
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-l-2 border-[#B68D52] pl-5 py-2">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
+                  <Award className="h-3.5 w-3.5" />
+                  <span>Verified Degree Credential · 2021 – 2025</span>
                 </span>
-                <p className="text-xs text-[#3B3026] leading-relaxed">{item.text}</p>
+                <h3 className="font-tagline text-xl sm:text-2xl font-bold text-[#141210]">
+                  B.Tech Degree in Computer Science &amp; Engineering — ITER, Siksha &apos;O&apos; Anusandhan
+                </h3>
+                <p className="text-xs text-[#5C4D3C]">iter.ac.in · Core Foundations &amp; Engineering Honours</p>
               </div>
-            ))}
+
+              <a
+                href="https://www.knowme.love/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A5B32] hover:text-[#141210] underline underline-offset-4 transition"
+              >
+                <span>View Credential &amp; Portfolio</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-8 pt-2">
+              {ENGINEERING_POSTS.map((post) => (
+                <div
+                  key={post.project}
+                  className="border-l-2 border-[#D4AF78] pl-4 flex flex-col justify-between space-y-3"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-[0.16em] text-[#7A5B32]">
+                      <span>{post.project}</span>
+                      <span>{post.recency}</span>
+                    </div>
+                    <p className="text-xs text-[#3B3026] leading-relaxed">{post.text}</p>
+                  </div>
+                  <div className="flex items-center gap-4 text-[11px] font-bold text-[#5C4D3C] pt-1">
+                    <span className="inline-flex items-center gap-1">
+                      <ThumbsUp className="h-3 w-3 text-[#7A5B32]" />
+                      {post.likes}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <MessageSquare className="h-3 w-3 text-[#7A5B32]" />
+                      {post.replies} replies
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
