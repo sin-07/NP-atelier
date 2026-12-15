@@ -31,7 +31,6 @@ import {
   User,
   Package,
   MapPin,
-  Terminal,
 } from 'lucide-react'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
@@ -511,24 +510,6 @@ export default function Navbar() {
 
                 {/* Right Side Sculpted Action Center */}
                 <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
-                  {/* Discreet Developer Showcase Shortcut */}
-                  <Link
-                    href="/developer"
-                    className={`hidden xl:inline-flex h-10 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold shadow-xs transition ${
-                      isAquaticTheme
-                        ? 'border-sky-300/75 bg-white text-[#0A2540] hover:border-emerald-500 hover:bg-[#ECFDF5] hover:text-emerald-800'
-                        : 'border-[#8C6D46]/28 bg-[#FAF6EF] text-[#5C4D3C] hover:border-[#B8925A] hover:bg-[#F3ECE0] hover:text-[#141210]'
-                    }`}
-                    title="Developer · Aniket Singh (knowme.love)"
-                  >
-                    <Terminal
-                      className={`h-3.5 w-3.5 ${
-                        isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'
-                      }`}
-                    />
-                    <span>Developer</span>
-                  </Link>
-
                   {/* Quick Search Spotlight Button */}
                   <button
                     type="button"
@@ -1176,18 +1157,6 @@ export default function Navbar() {
                       <span className="text-xs font-bold">Artisans &amp; Makers</span>
                       <span className={`text-xs ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}>→</span>
                     </button>
-
-                    <Link
-                      href="/developer"
-                      onClick={() => setIsMenuOpen(false)}
-                      className={`w-full rounded-2xl px-3.5 py-2.5 transition flex items-center justify-between border text-left cursor-pointer ${isAquaticTheme
-                        ? 'bg-white hover:bg-[#EBF6FD] border-sky-200/80 text-[#0A2540]'
-                        : 'bg-[#FCF9F4] hover:bg-[#EFE8DC] border-[#8C6D46]/20 text-[#141210]'
-                        }`}
-                    >
-                      <span className="text-xs font-bold">Developer • Aniket Singh</span>
-                      <span className={`text-xs ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`}>→</span>
-                    </Link>
                   </nav>
                 </div>
 
