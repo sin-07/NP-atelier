@@ -307,6 +307,13 @@ export default function Footer() {
             >
               Makers
             </a>
+            <a
+              href="/#developer"
+              onClick={() => setActiveDepartment?.('crafts')}
+              className={`transition-colors ${isAquaticTheme ? 'hover:text-emerald-700' : 'hover:text-[#7A5B32]'}`}
+            >
+              Developer
+            </a>
           </div>
 
           {/* Social Icons */}
@@ -378,7 +385,20 @@ export default function Footer() {
               ? 'All aquatic specimens and nature tanks protected by live arrival guarantee.'
               : 'All handcrafted items protected by artisan quality guarantee.'}
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="https://www.knowme.love/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`font-semibold transition-colors underline underline-offset-4 ${
+                isAquaticTheme
+                  ? 'text-[#0A2540] hover:text-emerald-700'
+                  : 'text-[#141210] hover:text-[#7A5B32]'
+              }`}
+            >
+              Engineered by Aniket Singh (knowme.love) ↗
+            </a>
+            <span>•</span>
             {isAquaticTheme ? (
               <span className="font-semibold text-emerald-700">
                 ● Live Fish Safe Arrival Guaranteed

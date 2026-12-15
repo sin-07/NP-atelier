@@ -19,6 +19,7 @@ const ArtisanSpotlight = dynamic(() => import('./ArtisanSpotlight'))
 const Testimonials = dynamic(() => import('./Testimonials'))
 const FaqSection = dynamic(() => import('./FaqSection'))
 const Newsletter = dynamic(() => import('./Newsletter'))
+const DeveloperSection = dynamic(() => import('./DeveloperSection'))
 
 export default function HomePage({ initialProducts = [] }: { initialProducts?: Product[] }) {
   const { activeDepartment, isAquaticTheme } = useMarketplace()
@@ -112,6 +113,7 @@ export default function HomePage({ initialProducts = [] }: { initialProducts?: P
                   <Testimonials />
                   <FaqSection />
                   <Newsletter />
+                  <DeveloperSection />
                 </>
               )}
             </>
