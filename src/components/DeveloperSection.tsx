@@ -56,7 +56,7 @@ export default function DeveloperSection() {
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.24em] text-[#7A5B32]">
                 <Terminal className="h-3.5 w-3.5 text-[#7A5B32]" />
-                <span>Crafted &amp; Engineered By</span>
+                <span>Engineering Credit</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50/90 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
@@ -66,10 +66,10 @@ export default function DeveloperSection() {
 
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="font-tagline text-2xl sm:text-3xl font-bold tracking-tight text-[#141210]">
-                Aniket <span className="italic font-normal text-gold-gradient">Singh</span>
+                Developer <span className="italic font-normal text-gold-gradient">Specification</span>
               </h2>
               <span className="text-xs font-semibold text-[#5C4D3C]">
-                · Java, Python &amp; MERN Stack Engineer · ITER &apos;25
+                · Aniket Singh · Java, Python &amp; MERN Stack · ITER &apos;25
               </span>
             </div>
 

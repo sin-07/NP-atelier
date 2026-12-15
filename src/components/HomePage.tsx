@@ -113,13 +113,15 @@ export default function HomePage({ initialProducts = [] }: { initialProducts?: P
                   <Testimonials />
                   <FaqSection />
                   <Newsletter />
-                  <DeveloperSection />
                 </>
               )}
             </>
           )}
         </div>
       </main>
+
+      {/* Developer Specification Strip (Directly Above Footer) */}
+      <DeveloperSection />
 
       {/* Footer */}
       <Footer />
