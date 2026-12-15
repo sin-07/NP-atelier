@@ -677,44 +677,48 @@ export default function Navbar() {
                               </span>
                             </div>
 
-                            <Link
-                              href="/profile"
-                              onClick={() => setUserDropdownOpen(false)}
-                              className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
-                                }`}
-                            >
-                              <User className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                              <span>My Profile &amp; Address</span>
-                            </Link>
+                            {!isAdmin && (
+                              <>
+                                <Link
+                                  href="/profile"
+                                  onClick={() => setUserDropdownOpen(false)}
+                                  className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
+                                    ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                    : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                    }`}
+                                >
+                                  <User className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                                  <span>My Profile &amp; Address</span>
+                                </Link>
 
-                            <Link
-                              href="/profile?tab=orders"
-                              onClick={() => setUserDropdownOpen(false)}
-                              className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
-                                }`}
-                            >
-                              <Package className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                              <span>My Bespoke Orders</span>
-                            </Link>
+                                <Link
+                                  href="/profile?tab=orders"
+                                  onClick={() => setUserDropdownOpen(false)}
+                                  className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
+                                    ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                    : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                    }`}
+                                >
+                                  <Package className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                                  <span>My Bespoke Orders</span>
+                                </Link>
 
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setUserDropdownOpen(false)
-                                setIsSellOpen(true)
-                              }}
-                              className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
-                                ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
-                                : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
-                                }`}
-                            >
-                              <Store className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                              <span>Artisan Studio Portal</span>
-                            </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUserDropdownOpen(false)
+                                    setIsSellOpen(true)
+                                  }}
+                                  className={`gsap-user-menu-item flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition cursor-pointer ${isAquaticTheme
+                                    ? 'text-[#0A2540] hover:bg-[#EBF6FD] hover:text-emerald-700'
+                                    : 'text-[#141210] hover:bg-[#EFE8DC] hover:text-[#7A5B32]'
+                                    }`}
+                                >
+                                  <Store className={`h-3.5 w-3.5 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                                  <span>Artisan Studio Portal</span>
+                                </button>
+                              </>
+                            )}
 
                             {isAdmin && (
                               <Link
@@ -1208,33 +1212,35 @@ export default function Navbar() {
                       </div>
                     </div>
 
-                    <div
-                      className={`grid grid-cols-2 gap-2 pt-2 border-t ${isAquaticTheme ? 'border-sky-200' : 'border-[#8C6D46]/20'
-                        }`}
-                    >
-                      <Link
-                        href="/profile"
-                        onClick={() => setIsMenuOpen(false)}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition ${isAquaticTheme
-                          ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
-                          : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
+                    {!isAdmin && (
+                      <div
+                        className={`grid grid-cols-2 gap-2 pt-2 border-t ${isAquaticTheme ? 'border-sky-200' : 'border-[#8C6D46]/20'
                           }`}
                       >
-                        <User className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                        <span>Profile</span>
-                      </Link>
-                      <Link
-                        href="/profile?tab=orders"
-                        onClick={() => setIsMenuOpen(false)}
-                        className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition ${isAquaticTheme
-                          ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
-                          : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
-                          }`}
-                      >
-                        <Package className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
-                        <span>Orders</span>
-                      </Link>
-                    </div>
+                        <Link
+                          href="/profile"
+                          onClick={() => setIsMenuOpen(false)}
+                          className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition ${isAquaticTheme
+                            ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
+                            : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
+                            }`}
+                        >
+                          <User className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                          <span>Profile</span>
+                        </Link>
+                        <Link
+                          href="/profile?tab=orders"
+                          onClick={() => setIsMenuOpen(false)}
+                          className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition ${isAquaticTheme
+                            ? 'border-sky-200 bg-[#F4FAFE] text-[#0A2540] hover:border-emerald-500'
+                            : 'border-[#8C6D46]/25 bg-[#FAF6EF] text-[#141210] hover:border-[#B8925A]'
+                            }`}
+                        >
+                          <Package className={`h-3 w-3 ${isAquaticTheme ? 'text-emerald-600' : 'text-[#7A5B32]'}`} />
+                          <span>Orders</span>
+                        </Link>
+                      </div>
+                    )}
 
                     {isAdmin && (
                       <Link
