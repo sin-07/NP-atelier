@@ -6,12 +6,14 @@ import { motion } from 'framer-motion'
 import {
   ArrowUpRight,
   Briefcase,
+  CheckCircle2,
   Code2,
   Cpu,
   ExternalLink,
   GraduationCap,
   Layers,
   Mail,
+  Sparkles,
   Terminal,
 } from 'lucide-react'
 
@@ -138,109 +140,190 @@ export default function DeveloperSection() {
   return (
     <section
       id="developer"
-      className="section-shell border-t border-[#8C6D46]/22 py-16 sm:py-22 scroll-mt-24 text-[#141210]"
+      className="relative w-full overflow-hidden border-t-2 border-[#B68D52]/35 bg-gradient-to-b from-[#EFE4D1] via-[#F4ECE0] to-[#F5F0E8] scroll-mt-24 text-[#141210]"
     >
-      {/* Top Open-Canvas Developer Masthead */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-[#8C6D46]/22">
-        <div className="max-w-2xl space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
-              <Terminal className="h-3.5 w-3.5 text-[#7A5B32]" />
-              <span>Full-Stack &amp; Systems Engineer</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              Available for Work
-            </span>
-          </div>
-
-          <h2 className="font-tagline text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight text-[#141210] leading-tight">
-            Engineered by{' '}
-            <span className="italic font-normal text-gold-gradient">Aniket Singh</span>
-          </h2>
-
-          <p className="text-sm sm:text-base text-[#524436] leading-relaxed">
-            Software Engineer with hands-on experience in <strong className="font-semibold text-[#141210]">Java, Python, and MERN stack</strong> development — architecting high-performance backend systems, RESTful APIs, and responsive interfaces from first commit to cloud launch.
-          </p>
-
-          {/* Direct Links Row */}
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <a
-              href="https://www.knowme.love/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary py-2.5 px-5 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
-            >
-              <span>knowme.love</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-
-            <Link
-              href="/developer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#B68D52] bg-[#EFE8DC] px-4 py-2 text-xs font-bold text-[#141210] hover:bg-[#D4AF78] transition"
-            >
-              <span>Full Developer Showcase</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-
-            <a
-              href="https://github.com/sin-07"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-[#FCF9F4] px-4 py-2 text-xs font-bold text-[#141210] hover:border-[#8C6D46] hover:bg-[#EFE8DC] transition"
-            >
-              <GitHubGlyph className="h-3.5 w-3.5 text-[#7A5B32]" />
-              <span>GitHub</span>
-            </a>
-
-            <a
-              href="https://linkedin.com/in/aniket-singhh"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-[#FCF9F4] px-4 py-2 text-xs font-bold text-[#141210] hover:border-[#8C6D46] hover:bg-[#EFE8DC] transition"
-            >
-              <LinkedInGlyph className="h-3.5 w-3.5 text-[#7A5B32]" />
-              <span>LinkedIn</span>
-            </a>
-
-            <a
-              href="mailto:aniket.singh07vs@gmail.com"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A5B32] hover:text-[#141210] underline underline-offset-4 transition ml-1"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              <span>aniket.singh07vs@gmail.com</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Open Horizontal Engineering Ledger (Zero Boxes) */}
-        <div className="grid grid-cols-3 divide-x divide-[#8C6D46]/22 w-full lg:w-80 shrink-0 py-1">
-          <div className="pr-4 text-center lg:text-right">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5B32]">
-              Experience
-            </p>
-            <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210] mt-0.5">
-              2+ Yrs
-            </p>
-          </div>
-          <div className="px-4 text-center lg:text-right">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5B32]">
-              Projects
-            </p>
-            <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210] mt-0.5">
-              04+
-            </p>
-          </div>
-          <div className="pl-4 text-center lg:text-right">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5B32]">
-              Credential
-            </p>
-            <p className="font-tagline text-xl sm:text-2xl font-bold text-[#141210] mt-1">
-              ITER &apos;25
-            </p>
-          </div>
-        </div>
+      {/* Architectural Warm Blueprint Watermark & Ambient Gold Wash (Zero Black) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-45"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(140, 109, 70, 0.22) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#D4AF78]/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none hidden xl:block absolute top-10 right-12 font-tagline text-[11rem] font-bold italic leading-none text-[#8C6D46]/[0.06] tracking-tighter"
+      >
+        AS
       </div>
+
+      <div className="section-shell relative z-10 py-16 sm:py-24">
+        {/* Top Architectural Chapter Divider */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-[#8C6D46]/25 pb-4">
+          <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.26em] text-[#7A5B32]">
+            <Sparkles className="h-3.5 w-3.5 text-[#B68D52]" />
+            <span>The Architect Behind NP Atelier</span>
+          </span>
+          <a
+            href="https://www.knowme.love/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7A5B32] hover:text-[#141210] transition inline-flex items-center gap-1"
+          >
+            <span>Portfolio · knowme.love</span>
+            <ArrowUpRight className="h-3 w-3" />
+          </a>
+        </div>
+
+        {/* Top Open-Canvas Developer Masthead + Warm Blueprint Spec */}
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start pb-10 border-b border-[#8C6D46]/22">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#7A5B32]">
+                <Terminal className="h-3.5 w-3.5 text-[#7A5B32]" />
+                <span>Full-Stack &amp; Systems Engineer</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50/90 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                Available for Work
+              </span>
+            </div>
+
+            <h2 className="font-tagline text-3xl sm:text-4xl lg:text-[3rem] font-bold tracking-tight text-[#141210] leading-[1.08]">
+              Engineered by{' '}
+              <span className="italic font-normal text-gold-gradient">Aniket Singh</span>
+            </h2>
+
+            <p className="text-sm sm:text-base text-[#4A3D30] leading-relaxed max-w-2xl">
+              Software Engineer with hands-on experience in <strong className="font-semibold text-[#141210]">Java, Python, and MERN stack</strong> development — architecting high-performance backend systems, RESTful APIs, and responsive interfaces from first commit to cloud launch.
+            </p>
+
+            <blockquote className="border-l-2 border-[#B68D52] pl-4 text-xs sm:text-[13px] italic text-[#5C4D3C] max-w-xl">
+              &ldquo;Every software project deserves better than an assembly of disconnected blocks. Direct engineering ownership from first commit to cloud launch.&rdquo;
+            </blockquote>
+
+            {/* Direct Links Row */}
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href="https://www.knowme.love/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary py-2.5 px-5 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <span>knowme.love</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+
+              <Link
+                href="/developer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#B68D52] bg-[#FAF6EF] px-4 py-2 text-xs font-bold text-[#141210] hover:bg-[#D4AF78] transition"
+              >
+                <span>Full Developer Showcase</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+
+              <a
+                href="https://github.com/sin-07"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-[#FCF9F4]/90 px-4 py-2 text-xs font-bold text-[#141210] hover:border-[#8C6D46] hover:bg-[#EFE8DC] transition"
+              >
+                <GitHubGlyph className="h-3.5 w-3.5 text-[#7A5B32]" />
+                <span>GitHub</span>
+              </a>
+
+              <a
+                href="https://linkedin.com/in/aniket-singhh"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#8C6D46]/30 bg-[#FCF9F4]/90 px-4 py-2 text-xs font-bold text-[#141210] hover:border-[#8C6D46] hover:bg-[#EFE8DC] transition"
+              >
+                <LinkedInGlyph className="h-3.5 w-3.5 text-[#7A5B32]" />
+                <span>LinkedIn</span>
+              </a>
+
+              <a
+                href="mailto:aniket.singh07vs@gmail.com"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A5B32] hover:text-[#141210] underline underline-offset-4 transition ml-1"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>aniket.singh07vs@gmail.com</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Right: Warm Parchment Engineering Blueprint + Ledger (No Black Boxes) */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="border-l-2 border-[#B68D52]/65 bg-[#FCF9F4]/80 backdrop-blur-sm px-5 py-4 space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#7A5B32] border-b border-[#8C6D46]/18 pb-2">
+                <span className="font-bold">aniket@engineer: ~/architecture</span>
+                <span className="text-[10px] font-sans font-bold text-emerald-700">
+                  zsh · system-active
+                </span>
+              </div>
+              <div className="space-y-1.5 text-[11px] sm:text-xs font-mono text-[#3B3026]">
+                <p className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#7A5B32] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#141210]">Core:</strong> Java SE · Python · MERN Stack
+                  </span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#7A5B32] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#141210]">Systems:</strong> OOPs · REST APIs · JWT Auth · Indexing
+                  </span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#7A5B32] shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#141210]">Degree:</strong> B.Tech CSE @ ITER, SOA University
+                  </span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#141210]">Prod:</strong> Vercel · MongoDB Atlas · Cloudinary
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {/* Open Horizontal Engineering Ledger */}
+            <div className="grid grid-cols-3 divide-x divide-[#8C6D46]/25 pt-1">
+              <div className="pr-3 text-left">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5B32]">
+                  Experience
+                </p>
+                <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210] mt-0.5">
+                  2+ Yrs
+                </p>
+              </div>
+              <div className="px-3 text-left">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5B32]">
+                  Projects
+                </p>
+                <p className="font-tagline text-2xl sm:text-3xl font-bold text-[#141210] mt-0.5">
+                  04+
+                </p>
+              </div>
+              <div className="pl-3 text-left">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7A5B32]">
+                  Credential
+                </p>
+                <p className="font-tagline text-xl sm:text-2xl font-bold text-[#141210] mt-1">
+                  ITER &apos;25
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
 
       {/* Editorial Underline Tab Navigation */}
       <div className="flex items-center gap-7 sm:gap-10 border-b border-[#8C6D46]/22 overflow-x-auto no-scrollbar">
@@ -478,6 +561,7 @@ export default function DeveloperSection() {
           </div>
         </div>
       )}
+      </div>
     </section>
   )
 }
