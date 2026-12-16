@@ -633,12 +633,22 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
           </div>
         </div>
 
-        {/* Value Perks Open Editorial Strip with GSAP Stagger */}
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#8C6D46]/18 border-t border-b border-[#8C6D46]/22">
+        {/* Value Perks Open Editorial Strip with Crisp Separation */}
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-b border-[#8C6D46]/35">
           {VALUE_PERKS.map((perk, i) => (
             <div
               key={i}
-              className="gsap-hero-perk group h-full flex flex-col justify-between py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0 transition-colors duration-200"
+              className={`gsap-hero-perk group h-full flex flex-col justify-between py-6 px-4 sm:px-6 lg:px-7 transition-colors duration-200 border-[#8C6D46]/28 ${
+                i < 3 ? 'border-b sm:border-b-0 lg:border-r' : ''
+              } ${
+                i < 2 ? 'sm:border-b lg:border-b-0' : ''
+              } ${
+                i % 2 === 0 ? 'sm:border-r' : 'sm:border-r-0'
+              } ${
+                i === 0 ? 'lg:pl-2' : ''
+              } ${
+                i === 3 ? 'lg:pr-2' : ''
+              }`}
             >
               <div className="flex items-start gap-3 min-w-0">
                 <div className="mt-0.5 shrink-0 text-[#7A5B32] group-hover:scale-105 transition-transform duration-300">
@@ -653,7 +663,7 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                   </p>
                 </div>
               </div>
-              <div className="mt-4 pt-2.5 border-t border-[#8C6D46]/14 flex items-center justify-between gap-2">
+              <div className="mt-4 pt-3 border-t border-[#8C6D46]/24 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#7A5B32] whitespace-normal break-words">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#8C6838] inline-block shrink-0" />
                   <span>{perk.highlight}</span>
