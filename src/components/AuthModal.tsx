@@ -27,7 +27,7 @@ import PasswordEyeToggle from './PasswordEyeToggle'
 
 export default function AuthModal() {
   const router = useRouter()
-  const { isAuthOpen, setIsAuthOpen, setIsCheckoutOpen, openProfile } = useUIModals()
+  const { isAuthOpen, setIsAuthOpen, setIsCheckoutOpen } = useUIModals()
   const {
     login,
     user,

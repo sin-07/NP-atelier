@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Compass,
-  Sparkles,
   Search,
   Heart,
   ShoppingBag,

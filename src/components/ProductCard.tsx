@@ -1,6 +1,6 @@
 "use client"
 import { useState, useEffect, memo } from 'react'
-import { ChevronLeft, ChevronRight, Eye, Heart, MessageCircle, Minus, Plus, ShoppingBag, Star, Sparkles } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react'
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
 import { Product } from '../data/products'
 import { useMarketplace } from '../context/MarketplaceContext'

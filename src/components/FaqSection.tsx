@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, HelpCircle, Plus, Minus, Mail, MessageCircle } from 'lucide-react'
+import { HelpCircle, Plus, Minus, Mail, MessageCircle } from 'lucide-react'
 import { useGsapReveal } from '../hooks/useGsapReveal'
 
 const FAQS = [

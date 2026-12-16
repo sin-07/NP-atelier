@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Heart, Search, ShoppingBag, X, Fish } from 'lucide-react'
+import { Heart, Search, ShoppingBag, X } from 'lucide-react'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackAquariumImage, fallbackCraftImage } from '../utils/fallbackImage'

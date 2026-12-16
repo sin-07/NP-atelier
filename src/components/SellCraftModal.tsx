@@ -4,14 +4,12 @@ import { useState, useRef, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Camera,
-  Check,
   CheckCircle2,
   Image as ImageIcon,
   Loader2,
   Lock,
   LogIn,
   PackagePlus,
-  Sparkles,
   Store,
   UploadCloud,
   X,
@@ -28,7 +26,6 @@ export default function SellCraftModal() {
   const {
     addProduct,
     user,
-    login,
     showToast,
     isAquaticTheme,
   } = useMarketplace()
@@ -37,7 +34,6 @@ export default function SellCraftModal() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [imageMode, setImageMode] = useState<'gallery' | 'url'>('gallery')
   const [isUploading, setIsUploading] = useState(false)
-  const [uploadSuccess, setUploadSuccess] = useState(false)
   const [uploadedProvider, setUploadedProvider] = useState<string | null>(null)
 
   useEffect(() => {
@@ -81,7 +77,6 @@ export default function SellCraftModal() {
     const localPreviewUrl = URL.createObjectURL(file)
     setFormState((prev) => ({ ...prev, image: localPreviewUrl }))
     setIsUploading(true)
-    setUploadSuccess(false)
 
     const formData = new FormData()
     formData.append('file', file)
@@ -95,7 +90,6 @@ export default function SellCraftModal() {
       const data = await res.json()
       if (data.success && data.url) {
         setFormState((prev) => ({ ...prev, image: data.url }))
-        setUploadSuccess(true)
         setUploadedProvider(data.provider || 'cloudinary')
         showToast?.({
           title: 'Photo Uploaded to Cloudinary',
@@ -113,7 +107,6 @@ export default function SellCraftModal() {
         type: 'warning',
       })
       // Keep local preview if cloud error
-      setUploadSuccess(true)
     } finally {
       setIsUploading(false)
     }
@@ -167,7 +160,6 @@ export default function SellCraftModal() {
       category: categories[0],
       price: '499',
     })
-    setUploadSuccess(false)
   }
 
   return (

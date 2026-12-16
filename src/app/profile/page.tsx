@@ -58,8 +58,6 @@ function ProfileContent() {
     cartCount,
     addToCart,
     showToast,
-    login,
-    triggerGlobalLoader,
     setIsAuthOpen,
   } = useMarketplace()
 

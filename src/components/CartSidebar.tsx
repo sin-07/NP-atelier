@@ -3,9 +3,6 @@
 import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowRight,
-  Gift,
-  Lock,
   Minus,
   Plus,
   ShoppingBag,
@@ -21,8 +18,7 @@ import {
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useUIModals } from '../context/UIModalContext'
 import { fallbackAquariumImage, fallbackCraftImage } from '../utils/fallbackImage'
-import { getSavedShippingAddress, formatAddressOneLine } from '../utils/addressStorage'
-import { buildCartWhatsAppMessage, sendWhatsAppOrder } from '../utils/whatsappOrder'
+import { getSavedShippingAddress } from '../utils/addressStorage'
 import { lockScroll, unlockScroll } from '../utils/scrollLock'
 import { getWorldContactEmail, getWorldModalTheme } from '../utils/worldTheme'
 
@@ -34,9 +30,6 @@ export default function CartSidebar() {
     cartFinalTotal,
     discountAmount,
     shippingCost,
-    giftWrapCost,
-    isGiftWrap,
-    setIsGiftWrap,
     showToast,
     user,
     setCartQuantity,
@@ -44,7 +37,6 @@ export default function CartSidebar() {
     appliedCoupon,
     applyCouponCode,
     removeCoupon,
-    createOrder,
     branding,
     selectedRegion,
     isAquaticTheme,

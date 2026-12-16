@@ -3,19 +3,14 @@
 import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Building2,
   CheckCircle2,
-  CreditCard,
   Edit3,
   Loader2,
-  Lock,
   MapPin,
   PackageCheck,
-  QrCode,
   ShieldCheck,
   Sparkles,
   Truck,
-  Waves,
   Mail,
   MessageCircle,
   X,
@@ -41,7 +36,6 @@ export default function CheckoutModal() {
     cartFinalTotal,
     discountAmount,
     shippingCost,
-    giftWrapCost,
     appliedCoupon,
     createOrder,
     user,
@@ -249,17 +243,6 @@ export default function CheckoutModal() {
     }
 
     setIsSubmitting(true)
-
-    // Build itemized list before clearing cart in createOrder
-    const itemsText = cartItems
-      .map((item: any, idx: number) => {
-        const customText = item.customization
-          ? ` [Custom: ${item.customization.palette || ''}${item.customization.personalization ? ` / "${item.customization.personalization}"` : ''
-          }]`
-          : ''
-        return `${idx + 1}. *${item.title}* x ${item.quantity} (${item.price})${customText}`
-      })
-      .join('\n')
 
     try {
       const order = await createOrder({

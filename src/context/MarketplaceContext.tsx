@@ -13,7 +13,6 @@ import {
 import { usePathname } from 'next/navigation'
 import {
   aquariumCategories,
-  craftCategories,
   Product,
 } from '../data/products'
 import { getSavedShippingAddress, saveShippingAddress } from '../utils/addressStorage'
@@ -548,7 +547,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         setIsProductsLoading(false)
       })
@@ -569,7 +568,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
               }
             }
           })
-          .catch(() => {})
+          .catch(() => { })
       }
     }
   }, [])
@@ -717,8 +716,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           if (customization) return false
           return (
             (String(item.productId) === targetProdId ||
-             String(item.cartItemId) === targetProdId ||
-             (product._id && (String(item.productId) === String(product._id) || String(item.cartItemId) === String(product._id)))) &&
+              String(item.cartItemId) === targetProdId ||
+              (product._id && (String(item.productId) === String(product._id) || String(item.cartItemId) === String(product._id)))) &&
             !item.customization
           )
         })
@@ -798,7 +797,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         const existingIdx = next.findIndex(
           (item) =>
             (String(item.productId) === String(prod.id) ||
-             (prod._id && String(item.productId) === String(prod._id))) &&
+              (prod._id && String(item.productId) === String(prod._id))) &&
             !item.customization
         )
         if (existingIdx > -1) {
@@ -984,7 +983,6 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
     const customerPhone = orderData?.phone || user?.phone || ''
 
-    const hasAquariumItem = cartItems.some((i: any) => i.department === 'aquarium')
     const regKey = (orderData?.deliveryRegion || selectedRegion || 'north').toLowerCase() as RegionKey
     const regionConfig = deliverySettings.regions?.[regKey] || deliverySettings.regions?.north
     const regionDisplayName = regionConfig?.name || 'North'
@@ -1031,7 +1029,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           list.unshift(newOrderId)
           window.localStorage.setItem('ateliernp-my-order-ids', JSON.stringify(list))
         }
-      } catch {}
+      } catch { }
     }
 
     try {
@@ -1161,7 +1159,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
             list.unshift(orderId)
             window.localStorage.setItem('ateliernp-my-order-ids', JSON.stringify(list))
           }
-        } catch {}
+        } catch { }
       }
 
       try {
@@ -1260,7 +1258,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           }
         }
       }
-    } catch {}
+    } catch { }
   }, [])
 
   const refreshProducts = useCallback(async (force = false) => {
@@ -1280,7 +1278,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           }
         }
       }
-    } catch {} finally {
+    } catch { } finally {
       setIsProductsLoading(false)
     }
   }, [])
@@ -1289,7 +1287,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     if (typeof window === 'undefined') return
     try {
       window.localStorage.setItem('ateliernp-catalog-sync-ts', String(Date.now()))
-    } catch {}
+    } catch { }
     try {
       if ('BroadcastChannel' in window) {
         const ch = new BroadcastChannel('ateliernp-catalog-sync')
@@ -1300,7 +1298,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         })
         ch.close()
       }
-    } catch {}
+    } catch { }
   }, [])
 
   // Real-time storefront catalog sync across tabs, focus switches, route changes, and active sessions
@@ -1320,7 +1318,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
             }
           }
         }
-      } catch {}
+      } catch { }
     }
 
     const handleStorage = (e: StorageEvent) => {
@@ -1605,15 +1603,15 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
             const normalizedImages =
               updatedData.image !== undefined || Array.isArray(updatedData.images)
                 ? Array.from(
-                    new Set(
-                      [
-                        updatedData.image,
-                        ...(Array.isArray(updatedData.images) ? updatedData.images : []),
-                      ]
-                        .map((u) => String(u || '').trim())
-                        .filter(Boolean)
-                    )
-                  ).slice(0, 5)
+                  new Set(
+                    [
+                      updatedData.image,
+                      ...(Array.isArray(updatedData.images) ? updatedData.images : []),
+                    ]
+                      .map((u) => String(u || '').trim())
+                      .filter(Boolean)
+                  )
+                ).slice(0, 5)
                 : undefined
 
             updatedItem = {

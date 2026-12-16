@@ -2,13 +2,8 @@
 
 import { FacebookIcon, InstagramIcon, PinterestIcon, WhatsAppIcon } from './Icons'
 import {
-  Mail,
-  MapPin,
   Phone,
   MessageCircle,
-  ArrowUpRight,
-  Fish,
-  Sparkles,
 } from 'lucide-react'
 import { useMarketplace } from '../context/MarketplaceContext'
 import { useGsapReveal } from '../hooks/useGsapReveal'
