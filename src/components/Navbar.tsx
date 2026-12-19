@@ -563,8 +563,8 @@ export default function Navbar() {
                     type="button"
                     aria-label="View Shopping Bag"
                     onClick={() => setIsCartOpen(true)}
-                    className={`group relative inline-flex h-10 items-center gap-2 rounded-full border px-3 lg:px-4 text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${isAquaticTheme
-                      ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] border-rose-500/60 text-white shadow-[0_6px_16px_rgba(225,29,72,0.28)] hover:brightness-105'
+                    className={`group relative inline-flex h-10 items-center gap-2 rounded-full border px-3 lg:px-4 text-xs font-bold transition-[transform,background-color,box-shadow] duration-150 hover:-translate-y-0.5 cursor-pointer ${isAquaticTheme
+                      ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] border-rose-500/60 text-white shadow-[0_6px_16px_rgba(225,29,72,0.28)] hover:opacity-95'
                       : 'bg-[#D4AF78] border-[#B8925A]/55 text-[#141210] shadow-[0_4px_14px_rgba(72,54,30,0.12)] hover:bg-[#E5C18A] hover:shadow-[0_6px_18px_rgba(212,175,120,0.28)]'
                       }`}
                   >
@@ -775,7 +775,7 @@ export default function Navbar() {
                     <div className="relative flex flex-col items-center justify-center w-5 h-5 pointer-events-none">
                       {/* Top Bar */}
                       <span
-                        className={`block h-[2px] w-5 rounded-full transition-all duration-300 ease-out origin-center ${isAquaticTheme ? 'bg-[#0A2540]' : 'bg-[#141210]'
+                        className={`block h-[2px] w-5 rounded-full transition-transform duration-200 ease-out origin-center ${isAquaticTheme ? 'bg-[#0A2540]' : 'bg-[#141210]'
                           } ${isMenuOpen
                             ? isAquaticTheme
                               ? 'rotate-45 translate-y-[6px] bg-[#E11D48]'
@@ -785,12 +785,12 @@ export default function Navbar() {
                       />
                       {/* Middle Bar */}
                       <span
-                        className={`block h-[2px] w-3.5 my-[4px] rounded-full transition-all duration-200 ease-out self-start ${isAquaticTheme ? 'bg-emerald-600' : 'bg-[#7A5B32]'
+                        className={`block h-[2px] w-3.5 my-[4px] rounded-full transition-[opacity,transform] duration-200 ease-out self-start ${isAquaticTheme ? 'bg-emerald-600' : 'bg-[#7A5B32]'
                           } ${isMenuOpen ? 'opacity-0 scale-x-0' : 'opacity-100'}`}
                       />
                       {/* Bottom Bar */}
                       <span
-                        className={`block h-[2px] w-5 rounded-full transition-all duration-300 ease-out origin-center ${isAquaticTheme ? 'bg-[#0A2540]' : 'bg-[#141210]'
+                        className={`block h-[2px] w-5 rounded-full transition-transform duration-200 ease-out origin-center ${isAquaticTheme ? 'bg-[#0A2540]' : 'bg-[#141210]'
                           } ${isMenuOpen
                             ? isAquaticTheme
                               ? '-rotate-45 -translate-y-[6px] bg-[#E11D48]'

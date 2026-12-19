@@ -1263,7 +1263,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
   const refreshProducts = useCallback(async (force = false) => {
     const now = Date.now()
-    if (!force && now - lastProductsFetchRef.current < 10000) return
+    if (!force && now - lastProductsFetchRef.current < 25000) return
     lastProductsFetchRef.current = now
 
     try {

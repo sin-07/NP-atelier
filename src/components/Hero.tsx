@@ -103,8 +103,8 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
       if (headerEls.length > 0) {
         tl.fromTo(
           headerEls,
-          { y: 20 },
-          { y: 0, duration: 0.78, stagger: 0.08, clearProps: 'transform' }
+          { y: 14 },
+          { y: 0, duration: 0.52, stagger: 0.055, clearProps: 'transform' }
         )
       }
 
@@ -112,26 +112,25 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
       if (riseLines.length > 0) {
         tl.fromTo(
           riseLines,
-          { yPercent: 105, rotate: 1.1, opacity: 0.45 },
+          { yPercent: 60, opacity: 0.6 },
           {
             yPercent: 0,
-            rotate: 0,
             opacity: 1,
-            duration: 0.96,
-            stagger: 0.14,
-            ease: 'power4.out',
+            duration: 0.62,
+            stagger: 0.09,
+            ease: 'power3.out',
             clearProps: 'transform,opacity',
           },
-          '<+0.04'
+          '<+0.03'
         )
       } else {
         const titleEls = root.querySelectorAll('.gsap-hero-title')
         if (titleEls.length > 0) {
           tl.fromTo(
             titleEls,
-            { y: 34 },
-            { y: 0, duration: 0.92, ease: 'power3.out', clearProps: 'transform' },
-            '<+0.06'
+            { y: 20 },
+            { y: 0, duration: 0.56, ease: 'power3.out', clearProps: 'transform' },
+            '<+0.04'
           )
         }
       }
@@ -140,9 +139,9 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
       if (ctaEls.length > 0) {
         tl.fromTo(
           ctaEls,
-          { y: 18 },
-          { y: 0, duration: 0.72, stagger: 0.07, clearProps: 'transform' },
-          '-=0.58'
+          { y: 12 },
+          { y: 0, duration: 0.48, stagger: 0.05, clearProps: 'transform' },
+          '-=0.38'
         )
       }
 
@@ -150,9 +149,9 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
       if (cardEls.length > 0) {
         tl.fromTo(
           cardEls,
-          { y: 18, scale: 0.975 },
-          { y: 0, scale: 1, duration: 0.62, stagger: 0.09, ease: 'power3.out', clearProps: 'transform' },
-          '-=0.55'
+          { y: 14, scale: 0.98 },
+          { y: 0, scale: 1, duration: 0.5, stagger: 0.07, ease: 'power3.out', clearProps: 'transform' },
+          '-=0.38'
         )
       }
 
@@ -160,9 +159,9 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
       if (perkEls.length > 0) {
         tl.fromTo(
           perkEls,
-          { y: 14, scale: 0.985 },
-          { y: 0, scale: 1, duration: 0.56, stagger: 0.06, clearProps: 'transform' },
-          '-=0.45'
+          { y: 10 },
+          { y: 0, duration: 0.42, stagger: 0.045, clearProps: 'transform' },
+          '-=0.32'
         )
       }
     }, heroContainerRef)
@@ -224,6 +223,7 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
   }, [activeTab, showcaseCards.length, reduced])
 
   const mouseRafRef = useRef<number | null>(null)
+  const stageRectRef = useRef<DOMRect | null>(null)
 
   useEffect(() => {
     return () => {
@@ -233,7 +233,12 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
     }
   }, [])
 
-  // GSAP Interactive 3D Parallax on Stage - Throttled with RAF for 60/120fps smoothness
+  const handleMouseEnter = () => {
+    if (!stageRef.current || typeof window === 'undefined' || window.innerWidth < 1024) return
+    stageRectRef.current = stageRef.current.getBoundingClientRect()
+  }
+
+  // GSAP Interactive 3D Parallax on Stage - Cached rect + RAF throttled (zero layout thrash)
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (reduced || !stageRef.current || typeof window === 'undefined' || window.innerWidth < 1024) return
     const clientX = e.clientX
@@ -245,26 +250,29 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
       mouseRafRef.current = null
       const stage = stageRef.current
       if (!stage) return
-      const rect = stage.getBoundingClientRect()
-      const xRatio = (clientX - rect.left) / rect.width - 0.5
-      const yRatio = (clientY - rect.top) / rect.height - 0.5
+      const rect = stageRectRef.current || stage.getBoundingClientRect()
+      stageRectRef.current = rect
+      const xRatio = (clientX - rect.left) / Math.max(1, rect.width) - 0.5
+      const yRatio = (clientY - rect.top) / Math.max(1, rect.height) - 0.5
       const cards = stage.querySelectorAll('.gsap-hero-card')
       if (cards.length === 0) return
 
       gsap.to(cards, {
-        x: xRatio * 8,
-        y: yRatio * 8,
-        rotateY: xRatio * 4,
-        rotateX: -yRatio * 4,
+        x: xRatio * 7,
+        y: yRatio * 7,
+        rotateY: xRatio * 3.5,
+        rotateX: -yRatio * 3.5,
         transformPerspective: 1000,
-        duration: 0.3,
+        duration: 0.28,
         ease: 'power1.out',
+        force3D: true,
         overwrite: 'auto',
       })
     })
   }
 
   const handleMouseLeave = () => {
+    stageRectRef.current = null
     if (mouseRafRef.current) {
       cancelAnimationFrame(mouseRafRef.current)
       mouseRafRef.current = null
@@ -424,6 +432,7 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
           {/* Right Dual-World Showcase Stage with Vertical Editorial Separator */}
           <div
             ref={stageRef}
+            onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
             className="relative lg:border-l lg:border-[#8C6D46]/22 lg:pl-10"
@@ -528,6 +537,7 @@ export default function Hero({ initialProducts = [] }: { initialProducts?: any[]
                           src={item.image || fallbackCraftImage}
                           alt={item.title}
                           loading="eager"
+                          fetchPriority={cardIdx === 0 ? 'high' : 'auto'}
                           decoding="async"
                           onError={(e) => {
                             e.currentTarget.src = fallbackCraftImage

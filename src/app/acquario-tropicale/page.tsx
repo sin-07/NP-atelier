@@ -28,10 +28,10 @@ export default function AcquarioTropicalePage() {
       {/* Main Content Flow with Slide Animation */}
       <main className="pt-28 sm:pt-32 pb-24 sm:pb-0 overflow-x-hidden">
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
+          initial={{ opacity: 0.4, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-          className="w-full will-change-transform"
+          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full"
         >
           <AcquarioTropicale />
         </motion.div>

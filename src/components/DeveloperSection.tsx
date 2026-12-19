@@ -59,7 +59,7 @@ export default function DeveloperSection() {
                 <span>Engineering Credit</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50/90 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                 Available for Work
               </span>
             </div>

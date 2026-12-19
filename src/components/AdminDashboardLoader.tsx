@@ -58,9 +58,9 @@ export default function AdminDashboardLoader({
           if (onCompleteRef.current) {
             onCompleteRef.current()
           }
-        }, 120)
+        }, 100)
       }
-    }, 20)
+    }, 60)
 
     // Hard fallback safety timer to ensure loader never hangs
     const safetyTimer = setTimeout(() => {
@@ -85,18 +85,23 @@ export default function AdminDashboardLoader({
       transition={{ duration: 0.25, ease: 'easeInOut' }}
       className="fixed inset-0 z-[999] flex flex-col items-center justify-center overflow-hidden bg-[#F5F0E8] p-4 text-[#141210] select-none"
     >
-      {/* Ambient Radiant Lighting Matching Website */}
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-gradient-to-tr from-[#D4AF78]/20 via-[#E5C18A]/10 to-transparent blur-[140px]" />
-      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#D4AF78]/12 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-[#EDE4DD]/70 blur-[120px]" />
+      {/* Ambient Radiant Lighting Matching Website (Zero GPU Blur Passes) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle 420px at 50% 48%, rgba(212,175,120,0.22), transparent 72%), radial-gradient(circle 340px at 90% 8%, rgba(212,175,120,0.14), transparent 70%), radial-gradient(circle 360px at 10% 92%, rgba(237,228,221,0.75), transparent 72%)',
+        }}
+      />
 
       {/* Floating Glassmorphic Atelier Card */}
       <motion.div
         initial={{ scale: 0.96, opacity: 0, y: 14 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.96, opacity: 0, y: -10 }}
-        transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-md rounded-[2.5rem] border border-[#6D5738]/25 bg-[#FCF9F4]/95 p-8 sm:p-10 shadow-[0_24px_70px_rgba(68,52,32,0.16),0_4px_24px_rgba(182,141,82,0.14)] backdrop-blur-xl text-center flex flex-col items-center"
+        transition={{ duration: 0.28, ease: 'easeOut' }}
+        className="relative z-10 w-full max-w-md rounded-[2.5rem] border border-[#6D5738]/25 bg-[#FCF9F4]/95 p-8 sm:p-10 shadow-[0_24px_70px_rgba(68,52,32,0.16),0_4px_24px_rgba(182,141,82,0.14)] backdrop-blur-md text-center flex flex-col items-center"
       >
         {/* Centerpiece: Gilded Astrolabe / Royal Seal */}
         <div className="relative mb-6 flex items-center justify-center">

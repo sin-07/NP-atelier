@@ -17,7 +17,7 @@ function scheduleScrollTriggerRefresh() {
   refreshTimer = window.setTimeout(() => {
     refreshTimer = null
     ScrollTrigger.refresh()
-  }, 140)
+  }, 160)
 }
 
 export interface GsapRevealOptions {
@@ -44,24 +44,28 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
   const containerRef = useRef<T | null>(null)
 
   const {
-    y = 38,
+    y = 22,
     yOffset,
-    scale = 0.965,
-    duration = 0.82,
-    stagger = 0.08,
+    scale = 0.985,
+    duration = 0.56,
+    stagger = 0.055,
     delay = 0,
     targetSelector,
     selector,
   } = options
 
-  const resolvedY = yOffset !== undefined ? Math.max(yOffset, 28) : y
-  const resolvedDuration = Math.max(duration, 0.72)
+  const resolvedY = yOffset !== undefined ? yOffset : y
+  const resolvedDuration = duration
   const resolvedSelector = selector || targetSelector || '.gsap-reveal-item'
 
   useEffect(() => {
     const node = containerRef.current
     if (!node || typeof window === 'undefined') return
     if (prefersReducedMotion()) return
+
+    let addedScrollTrigger = false
+    const isMobile = window.innerWidth < 768
+    const shiftY = isMobile ? Math.min(resolvedY, 16) : resolvedY
 
     const ctx = gsap.context(() => {
       const matched = resolvedSelector ? Array.from(node.querySelectorAll(resolvedSelector)) : []
@@ -72,7 +76,6 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
       const viewportThreshold = window.innerHeight * 0.94
 
       targets.forEach((el, idx) => {
-        // Avoid double-animating elements that are themselves headings handled below
         if (headingSet.has(el)) return
         const rect = el.getBoundingClientRect()
         const isInView = rect.top < viewportThreshold
@@ -80,39 +83,40 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
         if (isInView) {
           gsap.fromTo(
             el,
-            { opacity: 0.75, y: 18, scale: 0.985 },
+            { opacity: 0.78, y: Math.min(shiftY, 14), scale: 0.99 },
             {
               opacity: 1,
               y: 0,
               scale: 1,
-              duration: 0.65,
-              delay: delay + idx * 0.05,
+              duration: Math.min(resolvedDuration, 0.48),
+              delay: delay + Math.min(idx * 0.035, 0.14),
               ease: 'power3.out',
               force3D: true,
               clearProps: 'transform,opacity',
             }
           )
         } else {
-          gsap.set(el, { opacity: 0, y: resolvedY, scale })
+          addedScrollTrigger = true
+          gsap.set(el, { opacity: 0, y: shiftY, scale })
           gsap.to(el, {
             opacity: 1,
             y: 0,
             scale: 1,
             duration: resolvedDuration,
-            delay: delay + Math.min((idx % 4) * stagger, 0.24),
+            delay: delay + Math.min((idx % 4) * stagger, 0.18),
             ease: 'power3.out',
             force3D: true,
             clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: el,
-              start: 'top 92%',
+              start: 'top 93%',
               once: true,
             },
           })
         }
       })
 
-      // Masked rising text animation on headings
+      // Pure GPU-composited rising heading animation (zero clipPath repaint thrash)
       headings.forEach((h, idx) => {
         const rect = h.getBoundingClientRect()
         const isInView = rect.top < viewportThreshold
@@ -120,34 +124,33 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
         if (isInView) {
           gsap.fromTo(
             h,
-            { opacity: 0.5, y: 24 },
+            { opacity: 0.7, y: 16 },
             {
               opacity: 1,
               y: 0,
-              duration: 0.78,
-              delay: idx * 0.06,
+              duration: 0.52,
+              delay: Math.min(idx * 0.04, 0.12),
               ease: 'power3.out',
               force3D: true,
               clearProps: 'transform,opacity',
             }
           )
         } else {
+          addedScrollTrigger = true
           gsap.set(h, {
             opacity: 0,
-            y: 42,
-            clipPath: 'inset(0% 0% 100% 0%)',
+            y: isMobile ? 18 : 26,
           })
           gsap.to(h, {
             opacity: 1,
             y: 0,
-            clipPath: 'inset(-8% -4% -14% -4%)',
-            duration: resolvedDuration * 1.08,
+            duration: Math.min(resolvedDuration * 1.05, 0.64),
             ease: 'power3.out',
             force3D: true,
-            clearProps: 'transform,opacity,clipPath',
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: h,
-              start: 'top 93%',
+              start: 'top 94%',
               once: true,
             },
           })
@@ -155,7 +158,9 @@ export function useGsapReveal<T extends HTMLElement = HTMLElement>(
       })
     }, containerRef)
 
-    scheduleScrollTriggerRefresh()
+    if (addedScrollTrigger) {
+      scheduleScrollTriggerRefresh()
+    }
 
     return () => {
       ctx.revert()
@@ -182,16 +187,20 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
 ) {
   const containerRef = useRef<T | null>(null)
   const {
-    y = 42,
-    scale = 0.945,
-    duration = 0.72,
-    stagger = 0.075,
+    y = 22,
+    scale = 0.975,
+    duration = 0.48,
+    stagger = 0.045,
   } = options
 
   useEffect(() => {
     const node = containerRef.current
     if (!node || typeof window === 'undefined') return
     if (prefersReducedMotion()) return
+
+    let addedScrollTrigger = false
+    const isMobile = window.innerWidth < 768
+    const shiftY = isMobile ? Math.min(y, 14) : y
 
     const ctx = gsap.context(() => {
       const targets = Array.from(node.querySelectorAll(selector))
@@ -213,13 +222,13 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
       if (visibleNow.length > 0) {
         gsap.fromTo(
           visibleNow,
-          { opacity: 0.35, y: 26, scale: 0.96 },
+          { opacity: 0.55, y: Math.min(shiftY, 16), scale: 0.98 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 0.62,
-            stagger: Math.min(0.055, 0.32 / visibleNow.length),
+            duration: Math.min(duration, 0.46),
+            stagger: Math.min(0.04, 0.22 / visibleNow.length),
             ease: 'power3.out',
             force3D: true,
             overwrite: 'auto',
@@ -229,9 +238,10 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
       }
 
       if (belowFold.length > 0) {
-        gsap.set(belowFold, { opacity: 0, y, scale })
+        addedScrollTrigger = true
+        gsap.set(belowFold, { opacity: 0, y: shiftY, scale })
         ScrollTrigger.batch(belowFold, {
-          start: 'top 92%',
+          start: 'top 93%',
           once: true,
           onEnter: (batch) => {
             gsap.to(batch, {
@@ -250,7 +260,9 @@ export function useGsapStagger<T extends HTMLElement = HTMLElement>(
       }
     }, containerRef)
 
-    scheduleScrollTriggerRefresh()
+    if (addedScrollTrigger) {
+      scheduleScrollTriggerRefresh()
+    }
 
     return () => {
       ctx.revert()

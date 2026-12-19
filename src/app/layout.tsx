@@ -9,6 +9,7 @@ import {
   Allura,
 } from 'next/font/google'
 import '../index.css'
+import { MotionConfig } from 'framer-motion'
 import { MarketplaceProvider } from '../context/MarketplaceContext'
 import { UIModalProvider } from '../context/UIModalContext'
 import GlobalPageTransitionHandler from '../components/GlobalPageTransitionHandler'
@@ -228,7 +229,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${playfair.variable} ${jakarta.variable} ${cinzel.variable} ${cormorant.variable} ${allura.variable}`}
     >
       <head>
-        <link rel="preload" as="video" href="/np-atelier-loader.mp4" type="video/mp4" />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
       </head>
@@ -237,13 +237,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchemas) }}
         />
-        <UIModalProvider>
-          <MarketplaceProvider>
-            <GlobalPageTransitionHandler />
-            <GlobalModals />
-            {children}
-          </MarketplaceProvider>
-        </UIModalProvider>
+        <MotionConfig reducedMotion="user">
+          <UIModalProvider>
+            <MarketplaceProvider>
+              <GlobalPageTransitionHandler />
+              <GlobalModals />
+              {children}
+            </MarketplaceProvider>
+          </UIModalProvider>
+        </MotionConfig>
       </body>
     </html>
   )

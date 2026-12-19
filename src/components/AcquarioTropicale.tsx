@@ -280,6 +280,8 @@ export default function AcquarioTropicale({ initialProducts = [] }: { initialPro
             <img
               src="https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108781/atelier_craft_marketplace/acquario-tropicale-logo.jpg"
               alt="Acquario Tropicale Crest"
+              loading="eager"
+              decoding="async"
               className="h-6 w-6 rounded-full border border-emerald-500/50 object-cover scale-110 shadow-xs"
             />
             <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0369A1]">
@@ -291,7 +293,7 @@ export default function AcquarioTropicale({ initialProducts = [] }: { initialPro
             href={`mailto:${AQUATIC_CONTACT_EMAIL}`}
             className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-[#ECFDF5] px-3.5 py-1 text-[11px] font-bold text-emerald-800 shadow-2xs hover:bg-emerald-100/80 transition"
           >
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>Launching Soon • Pre-Book via Desk</span>
           </a>
         </div>
@@ -444,6 +446,7 @@ export default function AcquarioTropicale({ initialProducts = [] }: { initialPro
                       src={liveStageSelection.primary.image || fallbackAquariumImage}
                       alt={liveStageSelection.primary.title}
                       loading="eager"
+                      fetchPriority="high"
                       decoding="async"
                       onError={(e) => {
                         e.currentTarget.src = fallbackAquariumImage

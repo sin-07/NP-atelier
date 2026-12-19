@@ -1800,6 +1800,8 @@ export default function AdminPage() {
                         <img
                           src={p.image}
                           alt={p.title}
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             e.currentTarget.src = fallbackCraftImage
                           }}
@@ -2799,7 +2801,7 @@ export default function AdminPage() {
                 {/* VIEW 1: DESKTOP SIMULATOR */}
                 {/* ========================================================= */}
                 {previewDevice === 'desktop' && (
-                  <div className="rounded-2xl overflow-hidden border border-[rgba(122,91,50,0.25)] bg-[#F5F0E8] shadow-lg space-y-0 transition-all duration-300">
+                  <div className="rounded-2xl overflow-hidden border border-[rgba(122,91,50,0.25)] bg-[#F5F0E8] shadow-lg space-y-0">
                     {/* Desktop Browser Chrome */}
                     <div className="bg-[#EFE8DC] px-3.5 py-2.5 border-b border-[rgba(122,91,50,0.2)] flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -3404,9 +3406,9 @@ export default function AdminPage() {
             </div>
 
             {/* Bottom Save Action Bar */}
-            <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B68D52]/40 bg-[#FCF9F4]/95 px-5 py-4 shadow-[0_10px_35px_rgba(20,18,16,0.12)] backdrop-blur-md">
+            <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B68D52]/40 bg-[#FCF9F4] px-5 py-4 shadow-[0_10px_35px_rgba(20,18,16,0.12)]">
               <div className="flex items-center gap-2 text-xs text-[#141210]">
-                <span className="h-2 w-2 rounded-full bg-emerald-600 animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
                 <span className="font-bold">Database Delivery Rate Controller</span>
                 <span className="hidden sm:inline text-[#5C4D3C]">• All rates save live to MongoDB and Local Fallback</span>
               </div>
@@ -4705,6 +4707,8 @@ export default function AdminPage() {
                           <img
                             src={imgUrl}
                             alt={`Product photo ${slotIdx + 1}`}
+                            loading="lazy"
+                            decoding="async"
                             onError={(e) => {
                               e.currentTarget.src = fallbackCraftImage
                             }}
@@ -4873,6 +4877,8 @@ export default function AdminPage() {
                           <img
                             src={item.image}
                             alt={item.title}
+                            loading="lazy"
+                            decoding="async"
                             className="h-10 w-10 shrink-0 rounded-lg object-cover border border-[rgba(122,91,50,0.22)]"
                           />
                           <div className="min-w-0">

@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect, memo } from 'react'
+import { useState, useEffect, useMemo, useRef, memo } from 'react'
 import { ChevronLeft, ChevronRight, Eye, Heart, Minus, Plus, ShoppingBag, Star } from 'lucide-react'
 import { fallbackCraftImage, fallbackAquariumImage } from '../utils/fallbackImage'
 import { Product } from '../data/products'
@@ -49,18 +49,29 @@ function ProductCard({
   const { openQuickView, setIsAuthOpen, setIsCheckoutOpen } = useUIModals()
   const [plusPop, setPlusPop] = useState(false)
   const [activeImgIdx, setActiveImgIdx] = useState(0)
+  const popTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const cardImages = Array.from(
-    new Set(
-      [product?.image, ...(Array.isArray(product?.images) ? product.images : [])]
-        .map((u) => String(u || '').trim())
-        .filter(Boolean)
-    )
-  ).slice(0, 5)
+  const cardImages = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          [product?.image, ...(Array.isArray(product?.images) ? product.images : [])]
+            .map((u) => String(u || '').trim())
+            .filter(Boolean)
+        )
+      ).slice(0, 5),
+    [product?.image, product?.images]
+  )
 
   useEffect(() => {
     setActiveImgIdx(0)
   }, [product?.id, product?._id])
+
+  useEffect(() => {
+    return () => {
+      if (popTimerRef.current) clearTimeout(popTimerRef.current)
+    }
+  }, [])
 
   const displayedCardImage =
     cardImages[Math.min(activeImgIdx, Math.max(0, cardImages.length - 1))] || product.image
@@ -87,7 +98,8 @@ function ProductCard({
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation()
     setPlusPop(true)
-    setTimeout(() => setPlusPop(false), 800)
+    if (popTimerRef.current) clearTimeout(popTimerRef.current)
+    popTimerRef.current = setTimeout(() => setPlusPop(false), 750)
     if (onAddToCart) {
       onAddToCart(product, 1)
     } else {
@@ -99,7 +111,8 @@ function ProductCard({
     e.stopPropagation()
     const nextQty = (activeQuantity || 1) + 1
     setPlusPop(true)
-    setTimeout(() => setPlusPop(false), 800)
+    if (popTimerRef.current) clearTimeout(popTimerRef.current)
+    popTimerRef.current = setTimeout(() => setPlusPop(false), 750)
     const targetId = product.id ?? product._id
     setCartQuantity(targetId, nextQty)
   }
@@ -217,7 +230,7 @@ function ProductCard({
         isCompact
           ? 'rounded-[1.25rem] sm:rounded-[1.5rem] p-2 sm:p-2.5'
           : 'rounded-[1.5rem] sm:rounded-[1.85rem] p-2.5 sm:p-3.5'
-      } ring-1 ring-inset ring-white/80 border sm:hover:-translate-y-1.5 transition-all duration-300 ${
+      } ring-1 ring-inset ring-white/80 border sm:hover:-translate-y-1 transition-[transform,box-shadow,border-color] duration-200 ${
         useAquaticPalette
           ? 'border-sky-300/60 bg-gradient-to-b from-[#FFFFFF] via-[#F7FBFF] to-[#EAF5FC] shadow-[0_10px_28px_rgba(12,74,110,0.09)] sm:hover:shadow-[0_22px_44px_rgba(12,74,110,0.17),0_0_24px_rgba(16,185,129,0.18)] sm:hover:border-emerald-500/75'
           : 'border-[#8C6D46]/18 bg-gradient-to-b from-[#FFFFFF] via-[#FCF8F1] to-[#F4ECE0] shadow-[0_10px_28px_rgba(72,54,30,0.08)] sm:hover:shadow-[0_24px_46px_rgba(72,54,30,0.16),0_0_20px_rgba(212,175,120,0.18)] sm:hover:border-[#B8925A]/75'
@@ -248,6 +261,7 @@ function ProductCard({
               width={380}
               height={380}
               loading={priority ? 'eager' : 'lazy'}
+              fetchPriority={priority ? 'high' : 'auto'}
               decoding="async"
               onError={(event) => {
                 event.currentTarget.src = isCardComingSoon || product?.department === 'aquarium' ? fallbackAquariumImage : fallbackCraftImage
@@ -259,7 +273,7 @@ function ProductCard({
 
           {/* Hover Quick View Pill (Desktop, zero overlap when bag pill absent) */}
           {activeQuantity === 0 && (
-            <div className="pointer-events-none hidden sm:flex absolute bottom-2 left-2 z-10 items-center gap-1 rounded-full bg-[#141210]/80 backdrop-blur-md border border-white/15 px-2.5 py-1 text-[9.5px] font-bold text-[#FAF7F2] opacity-0 translate-y-1.5 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-300 shadow-sm">
+            <div className="pointer-events-none hidden sm:flex absolute bottom-2 left-2 z-10 items-center gap-1 rounded-full bg-[#141210]/85 border border-white/15 px-2.5 py-1 text-[9.5px] font-bold text-[#FAF7F2] opacity-0 translate-y-1.5 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-[opacity,transform] duration-200 shadow-sm">
               <Eye className="h-3 w-3 text-[#E5C18A]" />
               <span>Quick View</span>
             </div>
@@ -289,7 +303,7 @@ function ProductCard({
               >
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
-              <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full bg-[#141210]/75 px-1.5 py-1 backdrop-blur-xs">
+              <div className="absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full bg-[#141210]/80 px-1.5 py-1">
                 {cardImages.map((_, dotIdx) => (
                   <button
                     key={dotIdx}
@@ -299,7 +313,7 @@ function ProductCard({
                       e.stopPropagation()
                       setActiveImgIdx(dotIdx)
                     }}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    className={`h-1.5 rounded-full transition-[width,background-color] duration-200 cursor-pointer ${
                       dotIdx === activeImgIdx ? 'w-3 bg-[#D4AF78]' : 'w-1.5 bg-white/55 hover:bg-white'
                     }`}
                   />
@@ -352,7 +366,7 @@ function ProductCard({
                   }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full animate-pulse shrink-0 ${useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 ${useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
                     }`}
                 />
                 <span
@@ -374,7 +388,7 @@ function ProductCard({
                 }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full animate-pulse ${useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
+                className={`h-1.5 w-1.5 rounded-full ${useAquaticPalette ? 'bg-[#E11D48]' : 'bg-[#D4AF78]'
                   }`}
               />
               <span>+{activeQuantity} in Bag</span>
@@ -511,7 +525,7 @@ function ProductCard({
                 : 'text-emerald-700 bg-emerald-50 border-emerald-200'
                 }`}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               <span>In Stock</span>
             </span>
           )}
@@ -535,7 +549,7 @@ function ProductCard({
               <button
                 type="button"
                 onClick={handleWhatsAppAction}
-                className="w-full h-9 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 border border-emerald-500 text-white text-xs font-bold transition-all shadow-sm cursor-pointer active:scale-98"
+                className="w-full h-9 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 border border-emerald-500 text-white text-xs font-bold transition-[background-color,transform] duration-150 shadow-sm cursor-pointer active:scale-98"
                 title={`Inquire about ${product.title} on WhatsApp (${contactPhone})`}
               >
                 <WhatsAppIcon className="h-4 w-4 text-white shrink-0" />
@@ -545,7 +559,7 @@ function ProductCard({
               <>
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className={`w-full sm:flex-1 sm:min-w-0 h-9 flex items-center justify-between rounded-full border p-1 shadow-xs select-none transition-all duration-200 ${useAquaticPalette
+                  className={`w-full sm:flex-1 sm:min-w-0 h-9 flex items-center justify-between rounded-full border p-1 shadow-xs select-none transition-colors duration-150 ${useAquaticPalette
                     ? 'bg-[#EBF6FD] border-rose-400/70'
                     : 'bg-[#EFE8DC] border-[#B8925A]'
                     }`}
@@ -597,7 +611,7 @@ function ProductCard({
                 <button
                   type="button"
                   onClick={handleWhatsAppAction}
-                  className="w-full sm:flex-1 sm:min-w-0 h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-all duration-200 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 px-3 font-bold text-xs shadow-xs cursor-pointer group/wa"
+                  className="w-full sm:flex-1 sm:min-w-0 h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-[background-color,transform] duration-150 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 px-3 font-bold text-xs shadow-xs cursor-pointer group/wa"
                   title={`Order ${product.title} on WhatsApp (${contactPhone})`}
                   aria-label={`Order ${product.title} on WhatsApp`}
                 >
@@ -615,9 +629,9 @@ function ProductCard({
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className={`w-full sm:flex-1 sm:min-w-0 h-9 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 font-bold text-xs transition-all duration-200 active:scale-[0.98] cursor-pointer ${useAquaticPalette
-                    ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] hover:brightness-105 border-rose-500/60 text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]'
-                    : 'bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] hover:brightness-105 border-[#F5DC9A]/60 text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)]'
+                  className={`w-full sm:flex-1 sm:min-w-0 h-9 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 font-bold text-xs transition-[transform,opacity,box-shadow] duration-150 active:scale-[0.98] cursor-pointer ${useAquaticPalette
+                    ? 'bg-gradient-to-r from-[#E11D48] via-[#DC2626] to-[#F43F5E] hover:opacity-95 border-rose-500/60 text-white shadow-[0_4px_12px_rgba(225,29,72,0.25)]'
+                    : 'bg-gradient-to-r from-[#D4AF78] via-[#ECC872] to-[#D4AF78] hover:opacity-90 border-[#F5DC9A]/60 text-[#141210] shadow-[0_2px_10px_rgba(212,175,120,0.25)]'
                     }`}
                   title={`Add ${product.title} to Bag`}
                 >
@@ -631,7 +645,7 @@ function ProductCard({
                 <button
                   type="button"
                   onClick={handleWhatsAppAction}
-                  className="w-full sm:flex-1 sm:min-w-0 h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-all duration-200 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 px-3 font-bold text-xs shadow-xs cursor-pointer group/wa"
+                  className="w-full sm:flex-1 sm:min-w-0 h-9 rounded-full border border-emerald-500 bg-emerald-600 hover:bg-emerald-700 text-white transition-[background-color,transform] duration-150 active:scale-[0.98] inline-flex items-center justify-center gap-1.5 px-3 font-bold text-xs shadow-xs cursor-pointer group/wa"
                   title={`Order ${product.title} on WhatsApp (${contactPhone})`}
                   aria-label={`Order ${product.title} on WhatsApp`}
                 >

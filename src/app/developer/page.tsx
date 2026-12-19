@@ -213,10 +213,10 @@ export default function DeveloperPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#F5EFE5] via-[#F7F3EC] to-[#F5F0E8] text-[#141210] pb-24">
-      {/* Subtle Warm Blueprint Dot Grid & Ambient Gold Wash */}
+      {/* Subtle Warm Blueprint Dot Grid & Ambient Gold Wash (Zero fixed repaint or blur-3xl) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-35"
+        className="pointer-events-none absolute inset-0 opacity-35"
         style={{
           backgroundImage:
             'radial-gradient(rgba(140, 109, 70, 0.2) 1px, transparent 1px)',
@@ -225,11 +225,15 @@ export default function DeveloperPage() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-[#D4AF78]/18 blur-3xl"
+        className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(212,175,120,0.22) 0%, rgba(212,175,120,0) 70%)',
+        }}
       />
 
       {/* Minimal Sticky Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(122,91,50,0.2)] bg-[#F5F0E8]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[rgba(122,91,50,0.2)] bg-[#F5F0E8]/95 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
             <Link
@@ -386,7 +390,7 @@ export default function DeveloperPage() {
             transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT }}
             className="lg:col-span-5 space-y-5"
           >
-            <div className="border-l-2 border-[#B68D52] bg-[#FCF9F4]/88 backdrop-blur-sm p-5 sm:p-6 shadow-[0_14px_34px_rgba(72,54,30,0.06)] font-mono text-xs space-y-4">
+            <div className="border-l-2 border-[#B68D52] bg-[#FCF9F4]/95 p-5 sm:p-6 shadow-[0_14px_34px_rgba(72,54,30,0.06)] font-mono text-xs space-y-4">
               <div className="flex items-center justify-between border-b border-[rgba(122,91,50,0.18)] pb-3 text-[11px]">
                 <span className="inline-flex items-center gap-2 font-bold text-[#141210]">
                   <Terminal className="h-3.5 w-3.5 text-[#7A5B32]" />
@@ -570,16 +574,15 @@ export default function DeveloperPage() {
             </div>
           </div>
 
-          <motion.div layout className="grid md:grid-cols-2 gap-x-10 gap-y-8">
+          <div className="grid md:grid-cols-2 gap-x-10 gap-y-8">
             <AnimatePresence mode="popLayout">
               {filteredProjects.map((proj) => (
                 <motion.article
                   key={proj.num}
-                  layout
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.28, ease: EASE_OUT }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT }}
                   whileHover={{ x: 3 }}
                   className="flex flex-col justify-between border-l-2 border-[#D4AF78] border-b border-[rgba(122,91,50,0.2)] pl-5 pb-6 pt-1 transition-colors"
                 >
@@ -622,7 +625,7 @@ export default function DeveloperPage() {
                 </motion.article>
               ))}
             </AnimatePresence>
-          </motion.div>
+          </div>
         </section>
 
         {/* 03 / TECHNICAL STACK & CAPABILITIES */}

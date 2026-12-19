@@ -288,6 +288,8 @@ function ProfileContent() {
                 <img
                   src={currentUser.avatarImage}
                   alt={currentUser.name}
+                  loading="lazy"
+                  decoding="async"
                   className="h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover ring-1 ring-[#141210]/45 ring-offset-4 ring-offset-[#F5F0E8]"
                 />
               ) : (

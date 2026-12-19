@@ -365,7 +365,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                     setSearchTerm(e.target.value)
                   }}
                   placeholder="Search handmade jewelry, resin decor, DIY kits, keepsakes, artisan crafts..."
-                  className="h-11 w-full rounded-none border-0 border-b border-[#6D5738]/28 bg-transparent pl-7 pr-24 text-xs sm:text-sm font-medium text-[#141210] placeholder:text-[#5C4D3C]/65 focus:border-[#141210] outline-none transition-all"
+                  className="h-11 w-full rounded-none border-0 border-b border-[#6D5738]/28 bg-transparent pl-7 pr-24 text-xs sm:text-sm font-medium text-[#141210] placeholder:text-[#5C4D3C]/65 focus:border-[#141210] outline-none transition-colors"
                 />
                 {searchTerm ? (
                   <button
@@ -528,7 +528,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                       onClick={() => {
                         setActiveBadge(tag)
                       }}
-                      className={`rounded-full px-3.5 py-1.5 font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                      className={`rounded-full px-3.5 py-1.5 font-bold transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
                         isSelected
                           ? 'bg-[#D4AF78] border border-[#C69C5D] text-[#141210] shadow-sm'
                           : 'border border-[#6D5738]/25 bg-[#F5F0E8] text-[#5C4D3C] hover:border-[#B68D52]/60 hover:text-[#141210]'
@@ -588,7 +588,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
             <div
               id="collection-browse"
               ref={craftGridRef}
-              className={`grid transition-all duration-200 ${
+              className={`grid transition-[gap] duration-200 ${
                 layoutMode === 'grid'
                   ? 'grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5'
                   : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5'
@@ -621,7 +621,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                 {/* Gold Gradient Progress Bar */}
                 <div className="w-48 sm:w-64 h-1.5 rounded-full bg-[#E5DCCD] overflow-hidden shadow-inner">
                   <div
-                    className="h-full bg-gradient-to-r from-[#7A5B32] via-[#C69C5D] to-[#D4AF78] rounded-full transition-all duration-500 ease-out shadow-[0_0_8px_rgba(182,141,82,0.3)]"
+                    className="h-full bg-gradient-to-r from-[#7A5B32] via-[#C69C5D] to-[#D4AF78] rounded-full transition-[width] duration-300 ease-out shadow-[0_0_8px_rgba(182,141,82,0.3)]"
                     style={{
                       width: `${Math.min(100, Math.round((displayedEnd / Math.max(1, totalItems)) * 100))}%`,
                     }}
@@ -635,7 +635,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                   <button
                     type="button"
                     onClick={handleLoadMore}
-                    className="group inline-flex items-center gap-2 rounded-full bg-[#D4AF78] text-[#141210] hover:bg-[#E5C18A] border border-[#C69C5D]/60 px-6 py-2.5 text-xs font-bold shadow-md transition-all duration-200 active:scale-95 cursor-pointer"
+                    className="group inline-flex items-center gap-2 rounded-full bg-[#D4AF78] text-[#141210] hover:bg-[#E5C18A] border border-[#C69C5D]/60 px-6 py-2.5 text-xs font-bold shadow-md transition-[background-color,transform] duration-150 active:scale-95 cursor-pointer"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-[#141210] group-hover:rotate-12 transition-transform" />
                     <span>Load More Creations (+{Math.min(12, totalItems - displayedEnd)})</span>
@@ -668,7 +668,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                           key={pageNum}
                           type="button"
                           onClick={() => handlePageChange(pageNum)}
-                          className={`h-8 min-w-[32px] px-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                          className={`h-8 min-w-[32px] px-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                             isActive
                               ? 'bg-[#D4AF78] text-[#141210] border border-[#C69C5D]/50 shadow-xs'
                               : 'text-[#5C4D3C] hover:text-[#141210] hover:bg-[#EFE8DC]'
@@ -765,6 +765,7 @@ export default function HandmadeGallery({ initialProducts = [] }: { initialProdu
                     src={prod.image || fallbackCraftImage}
                     alt={prod.title}
                     loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.src = fallbackCraftImage
                     }}

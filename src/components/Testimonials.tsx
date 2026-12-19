@@ -129,30 +129,57 @@ export default function Testimonials() {
     }
   }, [branding?.googleReviews])
 
-  // Background automatic Google Reviews sync + Approved Website Customer Reviews
+  // Defer non-critical Google & website review fetches until section nears viewport
   useEffect(() => {
+    const node = containerRef.current
+    if (typeof window === 'undefined') return
     let active = true
-    fetch('/api/google-reviews')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data?.success || !data?.config) return
-        setLiveConfig(withDefaultGoogleReviews(data.config))
-        setAutoSyncActive(Boolean(data.autoSyncConfigured))
-      })
-      .catch(() => { })
+    let fetched = false
 
-    fetch('/api/reviews')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data?.success || !Array.isArray(data.reviews)) return
-        setWebsiteReviews(data.reviews)
-      })
-      .catch(() => { })
+    const loadReviews = () => {
+      if (fetched || !active) return
+      fetched = true
+      fetch('/api/google-reviews')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data?.success || !data?.config) return
+          setLiveConfig(withDefaultGoogleReviews(data.config))
+          setAutoSyncActive(Boolean(data.autoSyncConfigured))
+        })
+        .catch(() => {})
+
+      fetch('/api/reviews')
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data?.success || !Array.isArray(data.reviews)) return
+          setWebsiteReviews(data.reviews)
+        })
+        .catch(() => {})
+    }
+
+    if (!node || !('IntersectionObserver' in window)) {
+      loadReviews()
+      return () => {
+        active = false
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadReviews()
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '400px 0px' }
+    )
+    observer.observe(node)
 
     return () => {
       active = false
+      observer.disconnect()
     }
-  }, [])
+  }, [containerRef])
 
   useEffect(() => {
     if (isReviewModalOpen) {

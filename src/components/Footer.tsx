@@ -52,7 +52,7 @@ export default function Footer() {
             {/* Left Polaroid - Craft */}
             <div className="group relative -rotate-6 transition-transform duration-200 ease-out hover:rotate-0 hover:scale-105 hover:z-20">
               <div
-                className={`rounded-lg p-2 pb-5 border transition-all w-24 sm:w-28 ${
+                className={`rounded-lg p-2 pb-5 border transition-[border-color,box-shadow] w-24 sm:w-28 ${
                   isAquaticTheme
                     ? 'bg-white border-sky-300/75 shadow-[0_12px_28px_rgba(12,74,110,0.14)] group-hover:border-emerald-500'
                     : 'bg-gradient-to-b from-white to-[#FDFBF7] border-[#B68D52]/35 shadow-[0_14px_30px_rgba(68,52,32,0.14)] group-hover:border-[#B68D52] group-hover:shadow-[0_12px_30px_rgba(182,141,82,0.28)]'
@@ -84,7 +84,7 @@ export default function Footer() {
             {/* Center Polaroid - Exotic Fish */}
             <div className="group relative z-10 rotate-0 transition-transform duration-200 ease-out hover:scale-105 hover:z-20">
               <div
-                className={`rounded-lg p-2 pb-5 border transition-all w-24 sm:w-28 ${
+                className={`rounded-lg p-2 pb-5 border transition-[border-color,box-shadow] w-24 sm:w-28 ${
                   isAquaticTheme
                     ? 'bg-white border-rose-400/75 shadow-[0_14px_30px_rgba(225,29,72,0.16)] group-hover:border-[#E11D48]'
                     : 'bg-gradient-to-b from-white to-[#FDFBF7] border-[#B68D52]/55 shadow-[0_16px_32px_rgba(68,52,32,0.18)] group-hover:border-[#B68D52] group-hover:shadow-[0_12px_35px_rgba(182,141,82,0.32)]'
@@ -120,7 +120,7 @@ export default function Footer() {
             {/* Right Polaroid - Plaster Art Kit */}
             <div className="group relative rotate-6 transition-transform duration-200 ease-out hover:rotate-0 hover:scale-105 hover:z-20">
               <div
-                className={`rounded-lg p-2 pb-5 border transition-all w-24 sm:w-28 ${
+                className={`rounded-lg p-2 pb-5 border transition-[border-color,box-shadow] w-24 sm:w-28 ${
                   isAquaticTheme
                     ? 'bg-white border-emerald-400/65 shadow-[0_12px_28px_rgba(12,74,110,0.14)] group-hover:border-emerald-500'
                     : 'bg-gradient-to-b from-white to-[#FDFBF7] border-[#B68D52]/35 shadow-[0_14px_30px_rgba(68,52,32,0.14)] group-hover:border-[#B68D52] group-hover:shadow-[0_12px_30px_rgba(182,141,82,0.28)]'
@@ -218,6 +218,8 @@ export default function Footer() {
                   <img
                     src={isAquaticTheme ? 'https://res.cloudinary.com/dxli2mlbq/image/upload/v1796108781/atelier_craft_marketplace/acquario-tropicale-logo.jpg' : branding.logoImageUrl}
                     alt={isAquaticTheme ? 'Acquario Tropicale' : siteName}
+                    loading="lazy"
+                    decoding="async"
                     className={`h-full w-full object-cover ${isAquaticTheme ? 'scale-[1.28]' : 'scale-[1.06]'}`}
                   />
                 </div>

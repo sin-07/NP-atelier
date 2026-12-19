@@ -47,7 +47,7 @@ export default function GlobalPageTransitionHandler() {
   // Safety fallback: never let a global loader hang on screen
   useEffect(() => {
     if (!globalLoader?.isOpen) {
-      if (typeof document !== 'undefined') {
+      if (typeof document !== 'undefined' && document.body.style.overflow === 'hidden') {
         document.body.style.overflow = ''
       }
       return
@@ -61,7 +61,7 @@ export default function GlobalPageTransitionHandler() {
         } catch { }
       }
       hideGlobalLoader()
-      if (typeof document !== 'undefined') {
+      if (typeof document !== 'undefined' && document.body.style.overflow === 'hidden') {
         document.body.style.overflow = ''
       }
     }, maxWait)
@@ -76,7 +76,7 @@ export default function GlobalPageTransitionHandler() {
       } catch { }
     }
     hideGlobalLoader()
-    if (typeof document !== 'undefined') {
+    if (typeof document !== 'undefined' && document.body.style.overflow === 'hidden') {
       document.body.style.overflow = ''
     }
   }, [globalLoader, hideGlobalLoader])
